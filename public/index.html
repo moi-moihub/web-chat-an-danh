@@ -426,7 +426,7 @@
                 </div>
 
                 <div class="schools-grid">
-                    <div class="school-item" onclick="selectSchool(this, 'ICTU')">
+                    <div class="school-item" onclick="selectSchool(this, 'Tấu Hài')">
                         <div class="school-info">
                             <span class="school-icon">💻</span>
                             <div>
@@ -437,7 +437,7 @@
                         <div class="count-pill">•</div>
                     </div>
 
-                    <div class="school-item" onclick="selectSchool(this, 'TUEBA')">
+                    <div class="school-item" onclick="selectSchool(this, 'Bắt Trend')">
                         <div class="school-info">
                             <span class="school-icon">💼</span>
                             <div>
@@ -448,7 +448,7 @@
                         <div class="count-pill">•</div>
                     </div>
 
-                    <div class="school-item" onclick="selectSchool(this, 'TNUS')">
+                    <div class="school-item" onclick="selectSchool(this, 'Idol')">
                         <div class="school-info">
                             <span class="school-icon">🔬</span>
                             <div>
@@ -459,7 +459,7 @@
                         <div class="count-pill">•</div>
                     </div>
 
-                    <div class="school-item" onclick="selectSchool(this, 'TNUE')">
+                    <div class="school-item" onclick="selectSchool(this, 'Chuyên Gia')">
                         <div class="school-info">
                             <span class="school-icon">📚</span>
                             <div>
@@ -470,7 +470,7 @@
                         <div class="count-pill">•</div>
                     </div>
 
-                    <div class="school-item" onclick="selectSchool(this, 'TUAF')">
+                    <div class="school-item" onclick="selectSchool(this, 'Review')">
                         <div class="school-info">
                             <span class="school-icon">🌱</span>
                             <div>
@@ -481,7 +481,7 @@
                         <div class="count-pill">•</div>
                     </div>
 
-                    <div class="school-item" onclick="selectSchool(this, 'TUMP')">
+                    <div class="school-item" onclick="selectSchool(this, 'Livetream')">
                         <div class="school-info">
                             <span class="school-icon">💊</span>
                             <div>
@@ -560,7 +560,7 @@
             document.getElementById('chat-screen').style.display = 'flex';
             document.getElementById('chat-box').innerHTML = '';
             document.getElementById('partner-title').textContent = 'Đang tìm người lạ...';
-            document.getElementById('partner-subtitle').textContent = `Khu vực: ${selectedSchool}`;
+            document.getElementById('partner-subtitle').textContent = `Hệ: ${selectedSchool}`;
 
             socket.emit('find_partner', { nickname, gender: selectedGender, school: selectedSchool });
         }
@@ -608,7 +608,7 @@
             isChatting = true;
             partnerName = data.partner.nickname;
             document.getElementById('partner-title').textContent = `${partnerName} (${data.partner.gender})`;
-            document.getElementById('partner-subtitle').textContent = `Trường: ${data.partner.school}`;
+            document.getElementById('partner-subtitle').textContent = `Hệ: ${data.partner.school}`;
             appendMsg(data.message, 'sys');
 
             const input = document.getElementById('msg-input');

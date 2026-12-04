@@ -62,7 +62,7 @@ io.on('connection', (socket) => {
             });
         } else {
             waitingUsers.push(socket);
-            socket.emit('waiting', `Đang tìm bạn tám khu vực ${school}...`);
+            socket.emit('waiting', `Đang tìm bạn tám hệ ${school}...`);
         }
     });
 
