@@ -9,26 +9,40 @@ const io = new Server(server);
 
 app.use(express.static(path.join(__dirname, 'public')));
 
-let waitingUser = null;
+let waitingUsers = []; // Danh sách người đang chờ ghép đôi
+
+// Cập nhật số người online cho toàn bộ client
+function broadcastOnlineCount() {
+    io.emit('online_count', io.engine.clientsCount);
+}
 
 io.on('connection', (socket) => {
     socket.lastMsgTime = 0;
-    socket.nickname = 'Người lạ'; // Tên mặc định nếu không nhập
+    broadcastOnlineCount();
 
-    // 1. Tìm người lạ (nhận thêm tham số nickname từ client)
-    socket.on('find_partner', (nickname) => {
-        if (socket.room || (waitingUser && waitingUser.id === socket.id)) return;
+    // 1. Tìm người lạ (nhận nickname, gender, school)
+    socket.on('find_partner', (profile) => {
+        if (socket.room || waitingUsers.some(u => u.id === socket.id)) return;
 
-        // Xử lý làm sạch biệt danh (tối đa 20 ký tự)
-        if (typeof nickname === 'string' && nickname.trim().length > 0) {
-            socket.nickname = nickname.trim().slice(0, 20);
-        } else {
-            socket.nickname = 'Người lạ';
+        const nickname = (profile?.nickname || '').trim().slice(0, 25) || 'Người lạ ẩn danh';
+        const gender = profile?.gender || 'Khác';
+        const school = profile?.school || 'Ngẫu nhiên';
+
+        socket.userData = { nickname, gender, school };
+
+        // Tìm người phù hợp trong hàng đợi:
+        // Ưu tiên 1: Cùng trường (nếu không chọn Ngẫu nhiên)
+        // Ưu tiên 2: Người chọn Ngẫu nhiên hoặc bất kỳ ai nếu mình chọn Ngẫu nhiên
+        let matchIndex = -1;
+        if (school !== 'Ngẫu nhiên') {
+            matchIndex = waitingUsers.findIndex(u => u.userData.school === school);
+        }
+        if (matchIndex === -1) {
+            matchIndex = waitingUsers.findIndex(u => u.userData.school === 'Ngẫu nhiên' || school === 'Ngẫu nhiên');
         }
 
-        if (waitingUser) {
-            const partner = waitingUser;
-            waitingUser = null;
+        if (matchIndex !== -1) {
+            const partner = waitingUsers.splice(matchIndex, 1)[0];
 
             const room = `${partner.id}#${socket.id}`;
             socket.join(room);
@@ -37,29 +51,28 @@ io.on('connection', (socket) => {
             socket.room = room;
             partner.room = room;
 
-            // Gửi riêng tên của đối phương cho từng người
             socket.emit('matched', {
-                message: `Đã kết nối với "${partner.nickname}". Hãy gửi lời chào!`,
-                partnerName: partner.nickname
+                partner: partner.userData,
+                message: `Đã ghép đôi với ${partner.userData.nickname} (${partner.userData.school})`
             });
 
             partner.emit('matched', {
-                message: `Đã kết nối với "${socket.nickname}". Hãy gửi lời chào!`,
-                partnerName: socket.nickname
+                partner: socket.userData,
+                message: `Đã ghép đôi với ${socket.userData.nickname} (${socket.userData.school})`
             });
         } else {
-            waitingUser = socket;
-            socket.emit('waiting', `Đang tìm kiếm người lạ với tên "${socket.nickname}"...`);
+            waitingUsers.push(socket);
+            socket.emit('waiting', `Đang tìm bạn tám khu vực ${school}...`);
         }
     });
 
-    // 2. Gửi và nhận tin nhắn
+    // 2. Gửi tin nhắn
     socket.on('send_message', (msg) => {
         if (!socket.room || typeof msg !== 'string') return;
 
         const now = Date.now();
         if (now - socket.lastMsgTime < 500) {
-            return socket.emit('system_warning', 'Bạn thao tác quá nhanh, vui lòng chậm lại!');
+            return socket.emit('system_warning', 'Bạn gửi hơi nhanh, chậm lại chút nhé!');
         }
         socket.lastMsgTime = now;
 
@@ -69,21 +82,21 @@ io.on('connection', (socket) => {
         socket.to(socket.room).emit('receive_message', cleanMsg);
     });
 
-    // 3. Trạng thái đang gõ phím
+    // 3. Đang gõ phím
     socket.on('typing', (isTyping) => {
         if (socket.room) {
             socket.to(socket.room).emit('partner_typing', Boolean(isTyping));
         }
     });
 
-    // 4. Rời phòng hoặc ngắt kết nối
+    // 4. Rời phòng / Ngắt kết nối
     const handleLeave = () => {
-        if (waitingUser && waitingUser.id === socket.id) {
-            waitingUser = null;
-        }
+        waitingUsers = waitingUsers.filter(u => u.id !== socket.id);
+
         if (socket.room) {
-            socket.to(socket.room).emit('partner_disconnected', `${socket.nickname} đã ngắt kết nối.`);
-            
+            const name = socket.userData?.nickname || 'Người lạ';
+            socket.to(socket.room).emit('partner_disconnected', `${name} đã rời phòng trò chuyện.`);
+
             const clients = io.sockets.adapter.rooms.get(socket.room);
             if (clients) {
                 for (const clientId of clients) {
@@ -99,7 +112,10 @@ io.on('connection', (socket) => {
     };
 
     socket.on('leave_chat', handleLeave);
-    socket.on('disconnect', handleLeave);
+    socket.on('disconnect', () => {
+        handleLeave();
+        broadcastOnlineCount();
+    });
 });
 
 const PORT = process.env.PORT || 3000;

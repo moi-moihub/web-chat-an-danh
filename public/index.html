@@ -3,168 +3,638 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SonNamChiuChiu</title>
+    <title>Chat Chill - Tìm người lạ để tám</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-        body { background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; }
-        .chat-container { width: 100%; max-width: 500px; height: 90vh; background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden; }
-        .header { background: #0084ff; color: white; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-        .header-title { font-weight: bold; font-size: 17px; white-space: nowrap; }
-        #nickname-input { padding: 6px 10px; border: none; border-radius: 6px; font-size: 14px; width: 160px; outline: none; }
-        #nickname-input:disabled { background: rgba(255,255,255,0.7); color: #333; cursor: not-allowed; }
-        #chat-box { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #fafafa; }
-        .msg-wrapper { display: flex; flex-direction: column; max-width: 75%; }
-        .msg-wrapper.me { align-self: flex-end; align-items: flex-end; }
-        .msg-wrapper.stranger { align-self: flex-start; align-items: flex-start; }
-        .sender-name { font-size: 11px; color: #65676b; margin-bottom: 3px; padding: 0 4px; }
-        .msg { padding: 10px 14px; border-radius: 18px; font-size: 15px; line-height: 1.4; word-wrap: break-word; }
-        .me .msg { background: #0084ff; color: white; border-bottom-right-radius: 4px; }
-        .stranger .msg { background: #e4e6eb; color: #050505; border-bottom-left-radius: 4px; }
-        .sys { align-self: center; font-size: 13px; color: #65676b; background: #e9ecef; padding: 5px 12px; border-radius: 12px; text-align: center; }
-        #typing-indicator { font-size: 12px; color: #65676b; padding: 0 15px 5px; height: 20px; font-style: italic; }
-        .controls { display: flex; padding: 10px; border-top: 1px solid #ddd; gap: 8px; background: #fff; }
-        button { padding: 10px 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
-        #btn-action { background: #28a745; color: white; white-space: nowrap; }
-        #btn-action.danger { background: #dc3545; }
-        #msg-input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px; outline: none; font-size: 15px; }
-        #btn-send { background: #0084ff; color: white; }
-        button:disabled, input:disabled { opacity: 0.5; cursor: not-allowed; }
+        :root {
+            --bg-cream: #fbf5e6;
+            --card-bg: #f9f2e2;
+            --border-dark: #222222;
+            --accent-yellow: #e8b84b;
+            --accent-green: #93c59e;
+            --text-main: #222222;
+            --text-muted: #6e6a63;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Quicksand', sans-serif; }
+
+        body {
+            background-color: var(--bg-cream);
+            background-image: radial-gradient(#e0d6c3 1.5px, transparent 1.5px);
+            background-size: 20px 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-main);
+        }
+
+        /* Khung bao chính */
+        .main-wrapper {
+            width: 100%;
+            max-width: 960px;
+            background: var(--bg-cream);
+            border: 3px solid var(--border-dark);
+            border-radius: 28px;
+            box-shadow: 6px 6px 0 var(--border-dark);
+            padding: 28px 32px;
+            position: relative;
+        }
+
+        /* Header */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px;
+        }
+        .top-bar h1 { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+        .top-bar p { font-size: 14px; color: var(--text-muted); font-weight: 600; }
+
+        .brand-badge {
+            background: var(--accent-green);
+            border: 2.5px solid var(--border-dark);
+            border-radius: 999px;
+            padding: 6px 16px;
+            font-weight: 700;
+            font-size: 13px;
+            box-shadow: 3px 3px 0 var(--border-dark);
+            transform: rotate(3deg);
+            user-select: none;
+        }
+
+        /* Layout 2 cột màn hình chọn */
+        .setup-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 24px;
+        }
+
+        /* Cột trái: Hồ sơ ghép đôi */
+        .profile-card {
+            background: #f5efe0;
+            border: 2px solid #e2d8c5;
+            border-radius: 22px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .card-header-row h2 { font-size: 17px; font-weight: 700; }
+        .tag-anon {
+            background: #eadbc0;
+            color: #8c6d3f;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        /* Avatar & Giới tính */
+        .avatar-gender-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .avatar-circle {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: #efe5d1;
+            border: 2.5px solid var(--border-dark);
+            box-shadow: 3px 3px 0 var(--border-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            flex-shrink: 0;
+        }
+        .gender-box label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .gender-box label span { color: var(--text-muted); font-weight: 600; }
+        .gender-options { display: flex; gap: 6px; flex-wrap: wrap; }
+        .gender-btn {
+            background: #fff;
+            border: 1.5px solid #c9bfa9;
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .gender-btn.active {
+            background: var(--accent-yellow);
+            border-color: var(--border-dark);
+            box-shadow: 2px 2px 0 var(--border-dark);
+        }
+
+        /* Input biệt danh */
+        .nickname-section label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .nickname-input-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        #nickname-input {
+            flex: 1;
+            background: var(--bg-cream);
+            border: 2.5px solid var(--border-dark);
+            border-radius: 16px;
+            padding: 12px 16px;
+            font-size: 15px;
+            font-weight: 700;
+            box-shadow: 3px 3px 0 var(--border-dark);
+            outline: none;
+        }
+        .btn-random {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--bg-cream);
+            border: 2.5px solid var(--border-dark);
+            box-shadow: 3px 3px 0 var(--border-dark);
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.1s;
+        }
+        .btn-random:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--border-dark); }
+
+        /* Nút Bắt đầu tám */
+        .btn-start {
+            width: 100%;
+            background: var(--accent-yellow);
+            border: 2.5px solid var(--border-dark);
+            border-radius: 999px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 4px 4px 0 var(--border-dark);
+            transition: transform 0.1s;
+            margin-bottom: 10px;
+        }
+        .btn-start:hover { filter: brightness(1.03); }
+        .btn-start:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--border-dark); }
+        .terms-note { text-align: center; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+
+        /* Cột phải: Chọn trường */
+        .school-card {
+            background: var(--bg-cream);
+            border: 2.5px solid var(--border-dark);
+            border-radius: 22px;
+            padding: 20px;
+            box-shadow: 4px 4px 0 var(--border-dark);
+        }
+        .school-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 14px;
+        }
+        .school-header h2 { font-size: 17px; font-weight: 700; }
+        .school-header p { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+        .online-badge {
+            background: #fff;
+            border: 2px solid var(--border-dark);
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* Thẻ Ngẫu nhiên nổi bật */
+        .school-item {
+            background: #fff;
+            border: 2.5px solid var(--border-dark);
+            border-radius: 16px;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 3px 3px 0 var(--border-dark);
+            transition: 0.15s;
+        }
+        .school-item.random-featured {
+            margin-bottom: 12px;
+            transform: rotate(-0.8deg);
+        }
+        .school-item.selected {
+            background: var(--accent-green);
+        }
+        .school-info { display: flex; align-items: center; gap: 10px; }
+        .school-icon { font-size: 20px; }
+        .school-name { font-size: 14px; font-weight: 700; }
+        .school-sub { font-size: 11px; color: #4a4a4a; font-weight: 600; }
+        .count-pill {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--bg-cream);
+            border: 1.8px solid var(--border-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .schools-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        /* ================= MÀN HÌNH PHÒNG CHAT ================= */
+        #chat-screen { display: none; flex-direction: column; height: 72vh; }
+        .chat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 14px;
+            border-bottom: 2.5px solid var(--border-dark);
+            margin-bottom: 14px;
+        }
+        .partner-info h3 { font-size: 17px; font-weight: 700; }
+        .partner-info span { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+
+        .btn-leave {
+            background: #f28b82;
+            border: 2.5px solid var(--border-dark);
+            border-radius: 999px;
+            padding: 8px 18px;
+            font-weight: 700;
+            font-size: 13.5px;
+            cursor: pointer;
+            box-shadow: 3px 3px 0 var(--border-dark);
+        }
+
+        #chat-box {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 10px;
+            background: #f5efe0;
+            border: 2px solid var(--border-dark);
+            border-radius: 18px;
+            margin-bottom: 10px;
+        }
+        .msg-bubble {
+            max-width: 72%;
+            padding: 10px 15px;
+            border: 2px solid var(--border-dark);
+            border-radius: 16px;
+            font-size: 14.5px;
+            font-weight: 600;
+            box-shadow: 3px 3px 0 var(--border-dark);
+            word-wrap: break-word;
+        }
+        .msg-me { align-self: flex-end; background: var(--accent-yellow); }
+        .msg-stranger { align-self: flex-start; background: #fff; }
+        .msg-sys {
+            align-self: center;
+            background: #eadbc0;
+            border: 1.5px solid var(--border-dark);
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        #typing-indicator { height: 20px; font-size: 12.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; padding-left: 6px; }
+
+        .chat-input-bar { display: flex; gap: 10px; }
+        #msg-input {
+            flex: 1;
+            background: #fff;
+            border: 2.5px solid var(--border-dark);
+            border-radius: 999px;
+            padding: 12px 18px;
+            font-size: 15px;
+            font-weight: 600;
+            box-shadow: 3px 3px 0 var(--border-dark);
+            outline: none;
+        }
+        #btn-send {
+            background: var(--accent-green);
+            border: 2.5px solid var(--border-dark);
+            border-radius: 999px;
+            padding: 0 24px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 3px 3px 0 var(--border-dark);
+        }
+        #btn-send:disabled, #msg-input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Responsive cho điện thoại */
+        @media (max-width: 768px) {
+            .setup-grid { grid-template-columns: 1fr; }
+            .schools-grid { grid-template-columns: 1fr; }
+            .main-wrapper { padding: 20px 16px; }
+        }
     </style>
 </head>
 <body>
-    <div class="chat-container">
-        <div class="header">
-            <span class="header-title">SN_CFS</span>
-            <input type="text" id="nickname-input" placeholder="Nhập biệt danh..." maxlength="20">
+    <div class="main-wrapper">
+        <div class="top-bar">
+            <div>
+                <h1>Tìm người lạ để tám</h1>
+                <p>Chọn tên, hệ và bấm bắt đầu. Vào phòng 1-1 là chat liền.</p>
+            </div>
+            <div class="brand-badge">Chat Chill</div>
         </div>
-        <div id="chat-box">
-            <div class="sys">Nhập biệt danh (tùy chọn) và bấm "Tìm người lạ"!</div>
+
+        <div id="setup-screen" class="setup-grid">
+            <div class="profile-card">
+                <div>
+                    <div class="card-header-row">
+                        <h2>Hồ sơ ghép đôi</h2>
+                        <span class="tag-anon">ẩn danh</span>
+                    </div>
+
+                    <div class="avatar-gender-row">
+                        <div class="avatar-circle">👤</div>
+                        <div class="gender-box">
+                            <label>Bạn là... <span>(tuỳ chọn)</span></label>
+                            <div class="gender-options">
+                                <button type="button" class="gender-btn" onclick="selectGender(this, 'Nam')">♂ Nam</button>
+                                <button type="button" class="gender-btn" onclick="selectGender(this, 'Nữ')">♀ Nữ</button>
+                                <button type="button" class="gender-btn active" onclick="selectGender(this, 'Khác')">✨ Khác</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="nickname-section">
+                        <label>Gọi bạn là gì đây?</label>
+                        <div class="nickname-input-row">
+                            <input type="text" id="nickname-input" value="Chất Cún Con 33" maxlength="25">
+                            <button type="button" class="btn-random" onclick="generateRandomName()" title="Đổi tên ngẫu nhiên">↻</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <button type="button" class="btn-start" onclick="startChat()">Bắt đầu tám ➔</button>
+                    <div class="terms-note">Bấm bắt đầu là bạn OK với quy tắc cộng đồng.</div>
+                </div>
+            </div>
+
+            <div class="school-card">
+                <div class="school-header">
+                    <div>
+                        <h2>Bạn thuộc hệ gì ?</h2>
+                        <p>Chọn hệ để ưu tiên ghép đúng vibe hơn.</p>
+                    </div>
+                    <div class="online-badge"><span id="online-count">1</span> online</div>
+                </div>
+
+                <div class="school-item random-featured selected" onclick="selectSchool(this, 'Ngẫu nhiên')">
+                    <div class="school-info">
+                        <span class="school-icon">🎲</span>
+                        <div>
+                            <div class="school-name">Ngẫu nhiên</div>
+                            <div class="school-sub">ghép với bất kỳ bạn nào chọn ngẫu nhiên</div>
+                        </div>
+                    </div>
+                    <div class="count-pill">∞</div>
+                </div>
+
+                <div class="schools-grid">
+                    <div class="school-item" onclick="selectSchool(this, 'ICTU')">
+                        <div class="school-info">
+                            <span class="school-icon">💻</span>
+                            <div>
+                                <div class="school-name">Hệ tấu hài xuyên lục địa 🤡</div>
+                                <div class="school-sub">Không cần kịch bản, chỉ cần xuất hiện là dân tình cười đau bụng.</div>
+                            </div>
+                        </div>
+                        <div class="count-pill">•</div>
+                    </div>
+
+                    <div class="school-item" onclick="selectSchool(this, 'TUEBA')">
+                        <div class="school-info">
+                            <span class="school-icon">💼</span>
+                            <div>
+                                <div class="school-name">Hệ chiến thần bắt trend 📈</div>
+                                <div class="school-sub">Trend vừa ra 5 phút đã thấy mặt ở FYP.</div>
+                            </div>
+                        </div>
+                        <div class="count-pill">•</div>
+                    </div>
+
+                    <div class="school-item" onclick="selectSchool(this, 'TNUS')">
+                        <div class="school-info">
+                            <span class="school-icon">🔬</span>
+                            <div>
+                                <div class="school-name">Hệ idol triệu view ✨</div>
+                                <div class="school-sub">Đẹp là một chuyện, lên hình còn cuốn hơn nữa.</div>
+                            </div>
+                        </div>
+                        <div class="count-pill">•</div>
+                    </div>
+
+                    <div class="school-item" onclick="selectSchool(this, 'TNUE')">
+                        <div class="school-info">
+                            <span class="school-icon">📚</span>
+                            <div>
+                                <div class="school-name">Hệ chuyên gia online 🧠</div>
+                                <div class="school-sub">Chuyện gì cũng biết, lĩnh vực nào cũng có thể lên bài phân tích.</div>
+                            </div>
+                        </div>
+                        <div class="count-pill">•</div>
+                    </div>
+
+                    <div class="school-item" onclick="selectSchool(this, 'TUAF')">
+                        <div class="school-info">
+                            <span class="school-icon">🌱</span>
+                            <div>
+                                <div class="school-name">Hệ review không nể ai 🎤</div>
+                                <div class="school-sub">Ngon thì khen, dở thì nói thẳng, xem xong muốn đặt đơn ngay.</div>
+                            </div>
+                        </div>
+                        <div class="count-pill">•</div>
+                    </div>
+
+                    <div class="school-item" onclick="selectSchool(this, 'TUMP')">
+                        <div class="school-info">
+                            <span class="school-icon">💊</span>
+                            <div>
+                                <div class="school-name">Hệ livestream chốt đơn thần tốc 🛒</div>
+                                <div class="school-sub">"Còn đúng 10 giây nữa thôi cả nhà ơi!" nhưng 2 tiếng sau vẫn còn 10 giây.</div>
+                            </div>
+                        </div>
+                        <div class="count-pill">•</div>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div id="typing-indicator"></div>
-        <div class="controls">
-            <button id="btn-action" onclick="handleAction()">Tìm người lạ</button>
-            <input type="text" id="msg-input" placeholder="Nhập tin nhắn..." disabled autocomplete="off">
-            <button id="btn-send" onclick="sendMessage()" disabled>Gửi</button>
+
+        <div id="chat-screen">
+            <div class="chat-top">
+                <div class="partner-info">
+                    <h3 id="partner-title">Đang tìm người lạ...</h3>
+                    <span id="partner-subtitle">Vui lòng đợi trong giây lát</span>
+                </div>
+                <button type="button" class="btn-leave" onclick="leaveChat()">Thoát phòng</button>
+            </div>
+
+            <div id="chat-box"></div>
+            <div id="typing-indicator"></div>
+
+            <div class="chat-input-bar">
+                <input type="text" id="msg-input" placeholder="Nhập tin nhắn để tám..." disabled autocomplete="off">
+                <button type="button" id="btn-send" onclick="sendMessage()" disabled>Gửi</button>
+            </div>
         </div>
     </div>
 
     <script src="/socket.io/socket.io.js"></script>
     <script>
         const socket = io();
-        const chatBox = document.getElementById('chat-box');
-        const btnAction = document.getElementById('btn-action');
-        const msgInput = document.getElementById('msg-input');
-        const btnSend = document.getElementById('btn-send');
-        const nicknameInput = document.getElementById('nickname-input');
-        const typingIndicator = document.getElementById('typing-indicator');
-
-        let state = 'IDLE'; // IDLE | WAITING | CHATTING
+        let selectedGender = 'Khác';
+        let selectedSchool = 'Ngẫu nhiên';
         let partnerName = 'Người lạ';
+        let isChatting = false;
         let typingTimeout;
 
-        // Thêm tin nhắn an toàn (dùng textContent chống XSS)
-        function appendMessage(text, type, sender = '') {
-            if (type === 'sys') {
-                const div = document.createElement('div');
-                div.className = 'sys';
-                div.textContent = text;
-                chatBox.appendChild(div);
-            } else {
-                const wrapper = document.createElement('div');
-                wrapper.className = `msg-wrapper ${type}`;
+        const adjs = ['Chất', 'Ngầu', 'Chill', 'Dễ Thương', 'Lười', 'Vui Tính', 'Bí Ẩn', 'Ngây Thơ'];
+        const animals = ['Cún Con', 'Mèo Mướp', 'Gấu Trúc', 'Cáo Nhỏ', 'Cánh Cụt', 'Thỏ Trắng', 'Sóc Nâu'];
 
-                if (type === 'stranger' && sender) {
-                    const nameTag = document.createElement('span');
-                    nameTag.className = 'sender-name';
-                    nameTag.textContent = sender;
-                    wrapper.appendChild(nameTag);
-                }
+        function generateRandomName() {
+            const adj = adjs[Math.floor(Math.random() * adjs.length)];
+            const animal = animals[Math.floor(Math.random() * animals.length)];
+            const num = Math.floor(Math.random() * 90) + 10;
+            document.getElementById('nickname-input').value = `${adj} ${animal} ${num}`;
+        }
 
-                const bubble = document.createElement('div');
-                bubble.className = 'msg';
-                bubble.textContent = text;
-                wrapper.appendChild(bubble);
+        function selectGender(btn, gender) {
+            document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedGender = gender;
+        }
 
-                chatBox.appendChild(wrapper);
-            }
+        function selectSchool(el, school) {
+            document.querySelectorAll('.school-item').forEach(item => item.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedSchool = school;
+        }
+
+        function appendMsg(text, type) {
+            const chatBox = document.getElementById('chat-box');
+            const div = document.createElement('div');
+            div.className = type === 'sys' ? 'msg-sys' : `msg-bubble msg-${type}`;
+            div.textContent = text;
+            chatBox.appendChild(div);
             chatBox.scrollTop = chatBox.scrollHeight;
         }
 
-        function handleAction() {
-            if (state === 'IDLE') {
-                chatBox.innerHTML = '';
-                const myName = nicknameInput.value.trim();
-                socket.emit('find_partner', myName);
-                
-                state = 'WAITING';
-                nicknameInput.disabled = true; // Khóa ô nhập tên khi đang tìm/chat
-                btnAction.textContent = 'Hủy tìm';
-                btnAction.className = 'danger';
-            } else {
-                socket.emit('leave_chat');
-                resetToIdle('Bạn đã thoát cuộc trò chuyện.');
-            }
+        function startChat() {
+            const nickname = document.getElementById('nickname-input').value.trim();
+            document.getElementById('setup-screen').style.display = 'none';
+            document.getElementById('chat-screen').style.display = 'flex';
+            document.getElementById('chat-box').innerHTML = '';
+            document.getElementById('partner-title').textContent = 'Đang tìm người lạ...';
+            document.getElementById('partner-subtitle').textContent = `Khu vực: ${selectedSchool}`;
+
+            socket.emit('find_partner', { nickname, gender: selectedGender, school: selectedSchool });
         }
 
-        function resetToIdle(reason) {
-            state = 'IDLE';
-            partnerName = 'Người lạ';
-            msgInput.disabled = true;
-            btnSend.disabled = true;
-            nicknameInput.disabled = false; // Mở lại ô nhập tên
-            msgInput.value = '';
-            typingIndicator.textContent = '';
-            btnAction.textContent = 'Tìm người lạ';
-            btnAction.className = '';
-            if (reason) appendMessage(reason, 'sys');
+        function leaveChat() {
+            socket.emit('leave_chat');
+            isChatting = false;
+            document.getElementById('msg-input').disabled = true;
+            document.getElementById('btn-send').disabled = true;
+            document.getElementById('typing-indicator').textContent = '';
+            document.getElementById('chat-screen').style.display = 'none';
+            document.getElementById('setup-screen').style.display = 'grid';
         }
 
         function sendMessage() {
-            const text = msgInput.value.trim();
-            if (!text || state !== 'CHATTING') return;
-            
-            appendMessage(text, 'me');
+            const input = document.getElementById('msg-input');
+            const text = input.value.trim();
+            if (!text || !isChatting) return;
+
+            appendMsg(text, 'me');
             socket.emit('send_message', text);
             socket.emit('typing', false);
-            msgInput.value = '';
+            input.value = '';
         }
 
-        msgInput.addEventListener('keypress', (e) => {
+        document.getElementById('msg-input').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') sendMessage();
         });
 
-        msgInput.addEventListener('input', () => {
-            if (state !== 'CHATTING') return;
+        document.getElementById('msg-input').addEventListener('input', () => {
+            if (!isChatting) return;
             socket.emit('typing', true);
             clearTimeout(typingTimeout);
             typingTimeout = setTimeout(() => socket.emit('typing', false), 1500);
         });
 
-        // Lắng nghe sự kiện từ Server
-        socket.on('waiting', (msg) => appendMessage(msg, 'sys'));
-        
+        // Socket events
+        socket.on('online_count', (count) => {
+            document.getElementById('online-count').textContent = count;
+        });
+
+        socket.on('waiting', (msg) => appendMsg(msg, 'sys'));
+
         socket.on('matched', (data) => {
-            state = 'CHATTING';
-            partnerName = data.partnerName;
-            appendMessage(data.message, 'sys');
-            msgInput.disabled = false;
-            btnSend.disabled = false;
-            btnAction.textContent = 'Thoát';
-            btnAction.className = 'danger';
-            msgInput.focus();
+            isChatting = true;
+            partnerName = data.partner.nickname;
+            document.getElementById('partner-title').textContent = `${partnerName} (${data.partner.gender})`;
+            document.getElementById('partner-subtitle').textContent = `Trường: ${data.partner.school}`;
+            appendMsg(data.message, 'sys');
+
+            const input = document.getElementById('msg-input');
+            input.disabled = false;
+            document.getElementById('btn-send').disabled = false;
+            input.focus();
         });
 
         socket.on('receive_message', (msg) => {
-            typingIndicator.textContent = '';
-            appendMessage(msg, 'stranger', partnerName);
+            document.getElementById('typing-indicator').textContent = '';
+            appendMsg(msg, 'stranger');
         });
 
         socket.on('partner_typing', (isTyping) => {
-            typingIndicator.textContent = isTyping ? `${partnerName} đang soạn tin...` : '';
+            document.getElementById('typing-indicator').textContent = isTyping ? `${partnerName} đang gõ...` : '';
         });
 
-        socket.on('system_warning', (msg) => appendMessage(msg, 'sys'));
-        socket.on('partner_disconnected', (msg) => resetToIdle(msg));
+        socket.on('system_warning', (msg) => appendMsg(msg, 'sys'));
+
+        socket.on('partner_disconnected', (msg) => {
+            isChatting = false;
+            document.getElementById('msg-input').disabled = true;
+            document.getElementById('btn-send').disabled = true;
+            document.getElementById('typing-indicator').textContent = '';
+            appendMsg(msg, 'sys');
+        });
     </script>
 </body>
 </html>
