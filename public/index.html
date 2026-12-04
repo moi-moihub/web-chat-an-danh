@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Ẩn Danh</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .chat-container { width: 100%; max-width: 500px; height: 90vh; background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; flex-direction: column; overflow: hidden; }
+        .header { background: #0084ff; color: white; padding: 15px; text-align: center; font-weight: bold; font-size: 18px; }
+        #chat-box { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: #fafafa; }
+        .msg { max-width: 75%; padding: 10px 14px; border-radius: 18px; font-size: 15px; line-height: 1.4; word-wrap: break-word; }
+        .me { align-self: flex-end; background: #0084ff; color: white; border-bottom-right-radius: 4px; }
+        .stranger { align-self: flex-start; background: #e4e6eb; color: #050505; border-bottom-left-radius: 4px; }
+        .sys { align-self: center; font-size: 13px; color: #65676b; background: #e9ecef; padding: 5px 12px; border-radius: 12px; text-align: center; }
+        #typing-indicator { font-size: 12px; color: #65676b; padding: 0 15px 5px; height: 20px; font-style: italic; }
+        .controls { display: flex; padding: 10px; border-top: 1px solid #ddd; gap: 8px; background: #fff; }
+        button { padding: 10px 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        #btn-action { background: #28a745; color: white; white-space: nowrap; }
+        #btn-action.danger { background: #dc3545; }
+        #msg-input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px; outline: none; font-size: 15px; }
+        #btn-send { background: #0084ff; color: white; }
+        button:disabled, input:disabled { opacity: 0.5; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="header">Chat Ẩn Danh</div>
+        <div id="chat-box">
+            <div class="sys">Bấm "Tìm người lạ" để bắt đầu trò chuyện!</div>
+        </div>
+        <div id="typing-indicator"></div>
+        <div class="controls">
+            <button id="btn-action" onclick="handleAction()">Tìm người lạ</button>
+            <input type="text" id="msg-input" placeholder="Nhập tin nhắn..." disabled autocomplete="off">
+            <button id="btn-send" onclick="sendMessage()" disabled>Gửi</button>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const chatBox = document.getElementById('chat-box');
+        const btnAction = document.getElementById('btn-action');
+        const msgInput = document.getElementById('msg-input');
+        const btnSend = document.getElementById('btn-send');
+        const typingIndicator = document.getElementById('typing-indicator');
+
+        let state = 'IDLE'; // IDLE | WAITING | CHATTING
+        let typingTimeout;
+
+        // Hàm thêm tin nhắn an toàn (dùng textContent chống XSS tuyệt đối)
+        function appendMessage(text, type) {
+            const div = document.createElement('div');
+            div.className = type === 'sys' ? 'sys' : `msg ${type}`;
+            div.textContent = text; 
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function handleAction() {
+            if (state === 'IDLE') {
+                chatBox.innerHTML = '';
+                socket.emit('find_partner');
+                state = 'WAITING';
+                btnAction.textContent = 'Hủy tìm';
+                btnAction.className = 'danger';
+            } else {
+                socket.emit('leave_chat');
+                resetToIdle('Bạn đã thoát cuộc trò chuyện.');
+            }
+        }
+
+        function resetToIdle(reason) {
+            state = 'IDLE';
+            msgInput.disabled = true;
+            btnSend.disabled = true;
+            msgInput.value = '';
+            typingIndicator.textContent = '';
+            btnAction.textContent = 'Tìm người lạ';
+            btnAction.className = '';
+            if (reason) appendMessage(reason, 'sys');
+        }
+
+        function sendMessage() {
+            const text = msgInput.value.trim();
+            if (!text || state !== 'CHATTING') return;
+            
+            appendMessage(text, 'me');
+            socket.emit('send_message', text);
+            socket.emit('typing', false);
+            msgInput.value = '';
+        }
+
+        // Bắt sự kiện phím Enter và trạng thái đang gõ
+        msgInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        msgInput.addEventListener('input', () => {
+            if (state !== 'CHATTING') return;
+            socket.emit('typing', true);
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => socket.emit('typing', false), 1500);
+        });
+
+        // Lắng nghe sự kiện từ Server
+        socket.on('waiting', (msg) => appendMessage(msg, 'sys'));
+        
+        socket.on('matched', (msg) => {
+            state = 'CHATTING';
+            appendMessage(msg, 'sys');
+            msgInput.disabled = false;
+            btnSend.disabled = false;
+            btnAction.textContent = 'Thoát';
+            btnAction.className = 'danger';
+            msgInput.focus();
+        });
+
+        socket.on('receive_message', (msg) => {
+            typingIndicator.textContent = '';
+            appendMessage(msg, 'stranger');
+        });
+
+        socket.on('partner_typing', (isTyping) => {
+            typingIndicator.textContent = isTyping ? 'Người lạ đang soạn tin...' : '';
+        });
+
+        socket.on('system_warning', (msg) => appendMessage(msg, 'sys'));
+        socket.on('partner_disconnected', (msg) => resetToIdle(msg));
+    </script>
+</body>
+</html>
