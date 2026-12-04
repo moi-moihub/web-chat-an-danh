@@ -7,25 +7,29 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-// Trỏ thư mục chứa giao diện web vào folder 'public'
 app.use(express.static(path.join(__dirname, 'public')));
 
-let waitingUser = null; // Lưu socket của người đang đợi ghép đôi
+let waitingUser = null;
 
 io.on('connection', (socket) => {
-    console.log(`[+] Thiết bị kết nối: ${socket.id}`);
-    socket.lastMsgTime = 0; // Dùng để chống spam
+    socket.lastMsgTime = 0;
+    socket.nickname = 'Người lạ'; // Tên mặc định nếu không nhập
 
-    // 1. Tìm người lạ
-    socket.on('find_partner', () => {
-        // Tránh trường hợp 1 người bấm tìm nhiều lần
+    // 1. Tìm người lạ (nhận thêm tham số nickname từ client)
+    socket.on('find_partner', (nickname) => {
         if (socket.room || (waitingUser && waitingUser.id === socket.id)) return;
+
+        // Xử lý làm sạch biệt danh (tối đa 20 ký tự)
+        if (typeof nickname === 'string' && nickname.trim().length > 0) {
+            socket.nickname = nickname.trim().slice(0, 20);
+        } else {
+            socket.nickname = 'Người lạ';
+        }
 
         if (waitingUser) {
             const partner = waitingUser;
             waitingUser = null;
 
-            // Tạo phòng riêng cho 2 người
             const room = `${partner.id}#${socket.id}`;
             socket.join(room);
             partner.join(room);
@@ -33,10 +37,19 @@ io.on('connection', (socket) => {
             socket.room = room;
             partner.room = room;
 
-            io.to(room).emit('matched', 'Đã kết nối với một người lạ. Hãy gửi lời chào!');
+            // Gửi riêng tên của đối phương cho từng người
+            socket.emit('matched', {
+                message: `Đã kết nối với "${partner.nickname}". Hãy gửi lời chào!`,
+                partnerName: partner.nickname
+            });
+
+            partner.emit('matched', {
+                message: `Đã kết nối với "${socket.nickname}". Hãy gửi lời chào!`,
+                partnerName: socket.nickname
+            });
         } else {
             waitingUser = socket;
-            socket.emit('waiting', 'Đang tìm kiếm người lạ...');
+            socket.emit('waiting', `Đang tìm kiếm người lạ với tên "${socket.nickname}"...`);
         }
     });
 
@@ -44,37 +57,33 @@ io.on('connection', (socket) => {
     socket.on('send_message', (msg) => {
         if (!socket.room || typeof msg !== 'string') return;
 
-        // Bảo mật: Giới hạn tốc độ gửi (tối đa 1 tin / 500ms) chống spam
         const now = Date.now();
         if (now - socket.lastMsgTime < 500) {
             return socket.emit('system_warning', 'Bạn thao tác quá nhanh, vui lòng chậm lại!');
         }
         socket.lastMsgTime = now;
 
-        // Bảo mật: Cắt ngắn tin nhắn nếu vượt quá 500 ký tự
         const cleanMsg = msg.trim().slice(0, 500);
         if (!cleanMsg) return;
 
-        // Gửi tin nhắn cho người còn lại trong phòng
         socket.to(socket.room).emit('receive_message', cleanMsg);
     });
 
-    // 3. Hiệu ứng "Người lạ đang gõ..."
+    // 3. Trạng thái đang gõ phím
     socket.on('typing', (isTyping) => {
         if (socket.room) {
             socket.to(socket.room).emit('partner_typing', Boolean(isTyping));
         }
     });
 
-    // 4. Rời phòng hoặc ngắt kết nối mạng
+    // 4. Rời phòng hoặc ngắt kết nối
     const handleLeave = () => {
         if (waitingUser && waitingUser.id === socket.id) {
             waitingUser = null;
         }
         if (socket.room) {
-            socket.to(socket.room).emit('partner_disconnected', 'Người lạ đã ngắt kết nối.');
+            socket.to(socket.room).emit('partner_disconnected', `${socket.nickname} đã ngắt kết nối.`);
             
-            // Dọn dẹp trạng thái phòng của người còn lại
             const clients = io.sockets.adapter.rooms.get(socket.room);
             if (clients) {
                 for (const clientId of clients) {
@@ -90,10 +99,7 @@ io.on('connection', (socket) => {
     };
 
     socket.on('leave_chat', handleLeave);
-    socket.on('disconnect', () => {
-        handleLeave();
-        console.log(`[-] Thiết bị ngắt kết nối: ${socket.id}`);
-    });
+    socket.on('disconnect', handleLeave);
 });
 
 const PORT = process.env.PORT || 3000;
