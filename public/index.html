@@ -30,7 +30,6 @@
             color: var(--text-main);
         }
 
-        /* Khung bao chính */
         .main-wrapper {
             width: 100%;
             max-width: 960px;
@@ -42,7 +41,6 @@
             position: relative;
         }
 
-        /* Header */
         .top-bar {
             display: flex;
             justify-content: space-between;
@@ -64,14 +62,12 @@
             user-select: none;
         }
 
-        /* Layout 2 cột màn hình chọn */
         .setup-grid {
             display: grid;
             grid-template-columns: 1fr 1.25fr;
             gap: 24px;
         }
 
-        /* Cột trái: Hồ sơ ghép đôi */
         .profile-card {
             background: #f5efe0;
             border: 2px solid #e2d8c5;
@@ -98,7 +94,6 @@
             border-radius: 999px;
         }
 
-        /* Avatar & Giới tính */
         .avatar-gender-row {
             display: flex;
             align-items: center;
@@ -142,7 +137,6 @@
             box-shadow: 2px 2px 0 var(--border-dark);
         }
 
-        /* Input biệt danh */
         .nickname-section label {
             display: block;
             font-size: 13px;
@@ -181,7 +175,6 @@
         }
         .btn-random:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--border-dark); }
 
-        /* Nút Bắt đầu tám */
         .btn-start {
             width: 100%;
             background: var(--accent-yellow);
@@ -199,7 +192,6 @@
         .btn-start:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--border-dark); }
         .terms-note { text-align: center; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
 
-        /* Cột phải: Chọn trường */
         .school-card {
             background: var(--bg-cream);
             border: 2.5px solid var(--border-dark);
@@ -225,7 +217,6 @@
             white-space: nowrap;
         }
 
-        /* Thẻ Ngẫu nhiên nổi bật */
         .school-item {
             background: #fff;
             border: 2.5px solid var(--border-dark);
@@ -260,6 +251,7 @@
             align-items: center;
             font-size: 12px;
             font-weight: 700;
+            flex-shrink: 0;
         }
 
         .schools-grid {
@@ -268,7 +260,6 @@
             gap: 10px;
         }
 
-        /* ================= MÀN HÌNH PHÒNG CHAT ================= */
         #chat-screen { display: none; flex-direction: column; height: 72vh; }
         .chat-top {
             display: flex;
@@ -352,7 +343,6 @@
         }
         #btn-send:disabled, #msg-input:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        /* Responsive cho điện thoại */
         @media (max-width: 768px) {
             .setup-grid { grid-template-columns: 1fr; }
             .schools-grid { grid-template-columns: 1fr; }
@@ -393,8 +383,7 @@
                     <div class="nickname-section">
                         <label>Gọi bạn là gì đây?</label>
                         <div class="nickname-input-row">
-                            <!-- <input type="text" id="nickname-input" value="Chất Cún Con 33" maxlength="25"> -->
-                             <input type="text" id="nickname-input" placeholder="Nhập biệt danh..." maxlength="25">
+                            <input type="text" id="nickname-input" placeholder="Nhập biệt danh..." maxlength="25">
                             <button type="button" class="btn-random" onclick="generateRandomName()" title="Đổi tên ngẫu nhiên">↻</button>
                         </div>
                     </div>
@@ -517,139 +506,115 @@
 
     <script src="/socket.io/socket.io.js"></script>
     <script>
-        const socket = io();
+        const socket = typeof io !== 'undefined' ? io() : { on: () => {}, emit: () => {} };
         let selectedGender = 'Khác';
         let selectedSchool = 'Ngẫu nhiên';
         let partnerName = 'Người lạ';
         let isChatting = false;
         let typingTimeout;
+        let audioCtx = null;
 
-        // const adjs = ['Chất', 'Ngầu', 'Chill', 'Dễ Thương', 'Lười', 'Vui Tính', 'Bí Ẩn', 'Ngây Thơ'];
-        // const animals = ['Cún Con', 'Mèo Mướp', 'Gấu Trúc', 'Cáo Nhỏ', 'Cánh Cụt', 'Thỏ Trắng', 'Sóc Nâu'];
-
-        // function generateRandomName() {
-        //     const adj = adjs[Math.floor(Math.random() * adjs.length)];
-        //     const animal = animals[Math.floor(Math.random() * animals.length)];
-        //     const num = Math.floor(Math.random() * 90) + 10;
-        //     document.getElementById('nickname-input').value = `${adj} ${animal} ${num}`;
-        // }
-        // // Thêm dòng này để tự động tạo tên mới ngay khi trang vừa tải xong:
-        // generateRandomName();
         const adjs = [
-    'Chất', 'Ngầu', 'Chill', 'Dễ Thương', 'Lười', 'Vui Tính', 'Bí Ẩn', 'Ngây Thơ',
-    'Hướng Nội', 'Hướng Ngoại', 'Hay Dỗi', 'Thức Khuya', 'Tốt Bụng', 'Mỏ Hỗn', 'Lạnh Lùng',
-    'Overthinking', 'Vô Tri', 'Hệ Chiến', 'Lowkey', 'Simp Chúa', 'Đa Sầu', 'Mộng Mơ',
-    'Hài Hước', 'Nhây Nhựa', 'Tỉnh Táo', 'Ngáo Ngơ', 'Đáng Yêu', 'Chảnh Chọe', 'Hiền Lành'
-];
+            'Chất', 'Ngầu', 'Chill', 'Dễ Thương', 'Lười', 'Vui Tính', 'Bí Ẩn', 'Ngây Thơ',
+            'Hướng Nội', 'Hướng Ngoại', 'Hay Dỗi', 'Thức Khuya', 'Tốt Bụng', 'Mỏ Hỗn', 'Lạnh Lùng',
+            'Overthinking', 'Vô Tri', 'Hệ Chiến', 'Lowkey', 'Simp Chúa', 'Đa Sầu', 'Mộng Mơ',
+            'Hài Hước', 'Nhây Nhựa', 'Tỉnh Táo', 'Ngáo Ngơ', 'Đáng Yêu', 'Chảnh Chọe', 'Hiền Lành'
+        ];
 
-const nouns = [
-    'Cún Con', 'Mèo Mướp', 'Gấu Trúc', 'Cáo Nhỏ', 'Cánh Cụt', 'Thỏ Trắng', 'Sóc Nâu',
-    'Capybara', 'Mèo Béo', 'Chó Shiba', 'Vịt Vàng', 'Ếch Xanh', 'Khủng Long', 'Hải Cẩu',
-    'Trà Sữa', 'Bánh Tráng', 'Khoai Tây', 'Cà Phê Sữa', 'Mì Tôm', 'Xúc Xích', 'Bánh Bao',
-    'Phi Hành Gia', 'Ninja', 'Thám Tử', 'Tổng Tài', 'Pháp Sư', 'Chiến Thần', 'Chúa Hề'
-];
+        const nouns = [
+            'Cún Con', 'Mèo Mướp', 'Gấu Trúc', 'Cáo Nhỏ', 'Cánh Cụt', 'Thỏ Trắng', 'Sóc Nâu',
+            'Capybara', 'Mèo Béo', 'Chó Shiba', 'Vịt Vàng', 'Ếch Xanh', 'Khủng Long', 'Hải Cẩu',
+            'Trà Sữa', 'Bánh Tráng', 'Khoai Tây', 'Cà Phê Sữa', 'Mì Tôm', 'Xúc Xích', 'Bánh Bao',
+            'Phi Hành Gia', 'Ninja', 'Thám Tử', 'Tổng Tài', 'Pháp Sư', 'Chiến Thần', 'Chúa Hề'
+        ];
 
-const vibes = [
-    'Thích Ngủ Nướng', 'Sợ Deadline', 'Nghiện Trà Sữa', 'Hay Quên', 'Thích Đi Dạo',
-    'Đang Chán Đời', 'Cần Người Tám', 'Thức Đến 3h Sáng', 'Sắp Giàu', 'Vừa Chia Tay',
-    'Đang Đói Bụng', 'Thích Nghe Nhạc', 'Hay Cười Một Mình', 'Tâm Hồn Treo Ngược Cành Cây'
-];
+        const vibes = [
+            'Thích Ngủ Nướng', 'Sợ Deadline', 'Nghiện Trà Sữa', 'Hay Quên', 'Thích Đi Dạo',
+            'Đang Chán Đời', 'Cần Người Tám', 'Thức Đến 3h Sáng', 'Sắp Giàu', 'Vừa Chia Tay',
+            'Đang Đói Bụng', 'Thích Nghe Nhạc', 'Hay Cười Một Mình', 'Tâm Hồn Treo Ngược Cành Cây'
+        ];
 
-function generateRandomName() {
-    const input = document.getElementById('nickname-input');
-    if (!input) return;
+        function generateRandomName() {
+            const input = document.getElementById('nickname-input');
+            if (!input) return;
 
-    const pattern = Math.floor(Math.random() * 3); // Chọn ngẫu nhiên 1 trong 3 kiểu đặt tên
-    const noun = nouns[Math.floor(Math.random() * nouns.length)];
-    let finalName = '';
+            const pattern = Math.floor(Math.random() * 3);
+            const noun = nouns[Math.floor(Math.random() * nouns.length)];
+            let finalName = '';
 
-    if (pattern === 0) {
-        // Kiểu 1: [Tính từ] + [Danh từ] + [Số 2 chữ số] -> VD: "Vô Tri Capybara 68"
-        const adj = adjs[Math.floor(Math.random() * adjs.length)];
-        const num = Math.floor(Math.random() * 90) + 10;
-        finalName = `${adj} ${noun} ${num}`;
-    } else if (pattern === 1) {
-        // Kiểu 2: [Danh từ] + [Trạng thái/Vibe] -> VD: "Mèo Béo Sợ Deadline"
-        const vibe = vibes[Math.floor(Math.random() * vibes.length)];
-        finalName = `${noun} ${vibe}`;
-    } else {
-        // Kiểu 3: [Tính từ] + [Danh từ] (không số) -> VD: "Lowkey Phi Hành Gia"
-        const adj = adjs[Math.floor(Math.random() * adjs.length)];
-        finalName = `${adj} ${noun}`;
-    }
+            if (pattern === 0) {
+                const adj = adjs[Math.floor(Math.random() * adjs.length)];
+                const num = Math.floor(Math.random() * 90) + 10;
+                finalName = `${adj} ${noun} ${num}`;
+            } else if (pattern === 1) {
+                const vibe = vibes[Math.floor(Math.random() * vibes.length)];
+                finalName = `${noun} ${vibe}`;
+            } else {
+                const adj = adjs[Math.floor(Math.random() * adjs.length)];
+                finalName = `${adj} ${noun}`;
+            }
 
-    // Cắt tối đa 25 ký tự để vừa khung hiển thị
-    input.value = finalName.slice(0, 25);
-}
-
-generateRandomName();
-// Hàm tạo âm thanh "Ting-Ting" vui tai khi ghép đôi thành công (không cần file MP3)
-function playMatchSound() {
-    // Khai báo biến AudioContext dùng chung toàn trang
-let audioCtx = null;
-
-// Hàm mở khóa âm thanh ngay khi ngón tay chạm nút bấm trên điện thoại
-function unlockAudio() {
-    try {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (!audioCtx) {
-            audioCtx = new AudioContext();
+            input.value = finalName.slice(0, 25);
         }
-        if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
+
+        generateRandomName();
+
+        function unlockAudio() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!audioCtx) {
+                    audioCtx = new AudioContext();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const buffer = audioCtx.createBuffer(1, 1, 22050);
+                const source = audioCtx.createBufferSource();
+                source.buffer = buffer;
+                source.connect(audioCtx.destination);
+                source.start(0);
+            } catch (e) {
+                console.log('Lỗi mở khóa âm thanh:', e);
+            }
         }
-        // Phát một xung âm thanh câm (0 âm lượng) 0.01s để ép trình duyệt di động mở khóa phần cứng loa
-        const buffer = audioCtx.createBuffer(1, 1, 22050);
-        const source = audioCtx.createBufferSource();
-        source.buffer = buffer;
-        source.connect(audioCtx.destination);
-        source.start(0);
-    } catch (e) {
-        console.log('Lỗi mở khóa âm thanh:', e);
-    }
-}
 
-// Hàm phát tiếng Ting-Ting khi ghép đôi thành công
-function playMatchSound() {
-    try {
-        if (!audioCtx) unlockAudio();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        function playMatchSound() {
+            try {
+                if (!audioCtx) unlockAudio();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
 
-        const now = audioCtx.currentTime;
+                const now = audioCtx.currentTime;
 
-        // Nốt 1: Đô 5 (523.25 Hz)
-        const osc1 = audioCtx.createOscillator();
-        const gain1 = audioCtx.createGain();
-        osc1.type = 'triangle'; // Sóng tam giác nghe rõ và vang trên loa điện thoại hơn sóng sine
-        osc1.frequency.setValueAtTime(523.25, now);
-        gain1.gain.setValueAtTime(0.3, now);
-        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        osc1.connect(gain1);
-        gain1.connect(audioCtx.destination);
-        osc1.start(now);
-        osc1.stop(now + 0.25);
+                const osc1 = audioCtx.createOscillator();
+                const gain1 = audioCtx.createGain();
+                osc1.type = 'triangle';
+                osc1.frequency.setValueAtTime(523.25, now);
+                gain1.gain.setValueAtTime(0.3, now);
+                gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                osc1.connect(gain1);
+                gain1.connect(audioCtx.destination);
+                osc1.start(now);
+                osc1.stop(now + 0.25);
 
-        // Nốt 2: Mi 5 (659.25 Hz)
-        const osc2 = audioCtx.createOscillator();
-        const gain2 = audioCtx.createGain();
-        osc2.type = 'triangle';
-        osc2.frequency.setValueAtTime(659.25, now + 0.12);
-        gain2.gain.setValueAtTime(0.3, now + 0.12);
-        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-        osc2.connect(gain2);
-        gain2.connect(audioCtx.destination);
-        osc2.start(now + 0.12);
-        osc2.stop(now + 0.45);
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.type = 'triangle';
+                osc2.frequency.setValueAtTime(659.25, now + 0.12);
+                gain2.gain.setValueAtTime(0.3, now + 0.12);
+                gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                osc2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+                osc2.start(now + 0.12);
+                osc2.stop(now + 0.45);
 
-        // Rung nhẹ 2 nhịp trên điện thoại Android nếu hỗ trợ
-        if (navigator.vibrate) {
-            navigator.vibrate([100, 50, 100]);
+                if (navigator.vibrate) {
+                    navigator.vibrate([100, 50, 100]);
+                }
+            } catch (e) {
+                console.log('Không thể phát âm thanh:', e);
+            }
         }
-    } catch (e) {
-        console.log('Không thể phát âm thanh:', e);
-    }
-}
-}
+
         function selectGender(btn, gender) {
             document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
@@ -715,7 +680,6 @@ function playMatchSound() {
             typingTimeout = setTimeout(() => socket.emit('typing', false), 1500);
         });
 
-        // Socket events
         socket.on('online_count', (count) => {
             document.getElementById('online-count').textContent = count;
         });
@@ -723,7 +687,7 @@ function playMatchSound() {
         socket.on('waiting', (msg) => appendMsg(msg, 'sys'));
 
         socket.on('matched', (data) => {
-            playMatchSound(); // <-- dòng này để phát tiếng Ting-Ting
+            playMatchSound();
             isChatting = true;
             partnerName = data.partner.nickname;
             document.getElementById('partner-title').textContent = `${partnerName} (${data.partner.gender})`;
