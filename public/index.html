@@ -585,36 +585,70 @@ function generateRandomName() {
 generateRandomName();
 // Hàm tạo âm thanh "Ting-Ting" vui tai khi ghép đôi thành công (không cần file MP3)
 function playMatchSound() {
+    // Khai báo biến AudioContext dùng chung toàn trang
+let audioCtx = null;
+
+// Hàm mở khóa âm thanh ngay khi ngón tay chạm nút bấm trên điện thoại
+function unlockAudio() {
     try {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioContext();
+        if (!audioCtx) {
+            audioCtx = new AudioContext();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        // Phát một xung âm thanh câm (0 âm lượng) 0.01s để ép trình duyệt di động mở khóa phần cứng loa
+        const buffer = audioCtx.createBuffer(1, 1, 22050);
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(audioCtx.destination);
+        source.start(0);
+    } catch (e) {
+        console.log('Lỗi mở khóa âm thanh:', e);
+    }
+}
+
+// Hàm phát tiếng Ting-Ting khi ghép đôi thành công
+function playMatchSound() {
+    try {
+        if (!audioCtx) unlockAudio();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
 
         // Nốt 1: Đô 5 (523.25 Hz)
-        const osc1 = ctx.createOscillator();
-        const gain1 = ctx.createGain();
-        osc1.type = 'sine';
-        osc1.frequency.setValueAtTime(523.25, ctx.currentTime);
-        gain1.gain.setValueAtTime(0.15, ctx.currentTime);
-        gain1.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        const osc1 = audioCtx.createOscillator();
+        const gain1 = audioCtx.createGain();
+        osc1.type = 'triangle'; // Sóng tam giác nghe rõ và vang trên loa điện thoại hơn sóng sine
+        osc1.frequency.setValueAtTime(523.25, now);
+        gain1.gain.setValueAtTime(0.3, now);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
         osc1.connect(gain1);
-        gain1.connect(ctx.destination);
-        osc1.start(ctx.currentTime);
-        osc1.stop(ctx.currentTime + 0.25);
+        gain1.connect(audioCtx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.25);
 
-        // Nốt 2: Mi 5 (659.25 Hz) - vang lên sau nốt 1 khoảng 0.12 giây
-        const osc2 = ctx.createOscillator();
-        const gain2 = ctx.createGain();
-        osc2.type = 'sine';
-        osc2.frequency.setValueAtTime(659.25, ctx.currentTime + 0.12);
-        gain2.gain.setValueAtTime(0.15, ctx.currentTime + 0.12);
-        gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        // Nốt 2: Mi 5 (659.25 Hz)
+        const osc2 = audioCtx.createOscillator();
+        const gain2 = audioCtx.createGain();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(659.25, now + 0.12);
+        gain2.gain.setValueAtTime(0.3, now + 0.12);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
         osc2.connect(gain2);
-        gain2.connect(ctx.destination);
-        osc2.start(ctx.currentTime + 0.12);
-        osc2.stop(ctx.currentTime + 0.45);
+        gain2.connect(audioCtx.destination);
+        osc2.start(now + 0.12);
+        osc2.stop(now + 0.45);
+
+        // Rung nhẹ 2 nhịp trên điện thoại Android nếu hỗ trợ
+        if (navigator.vibrate) {
+            navigator.vibrate([100, 50, 100]);
+        }
     } catch (e) {
-        console.log('Trình duyệt không hỗ trợ phát âm thanh:', e);
+        console.log('Không thể phát âm thanh:', e);
     }
+}
 }
         function selectGender(btn, gender) {
             document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
@@ -638,6 +672,7 @@ function playMatchSound() {
         }
 
         function startChat() {
+            unlockAudio();
             const nickname = document.getElementById('nickname-input').value.trim();
             document.getElementById('setup-screen').style.display = 'none';
             document.getElementById('chat-screen').style.display = 'flex';
