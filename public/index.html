@@ -393,7 +393,8 @@
                     <div class="nickname-section">
                         <label>Gọi bạn là gì đây?</label>
                         <div class="nickname-input-row">
-                            <input type="text" id="nickname-input" value="Chất Cún Con 33" maxlength="25">
+                            <!-- <input type="text" id="nickname-input" value="Chất Cún Con 33" maxlength="25"> -->
+                             <input type="text" id="nickname-input" placeholder="Nhập biệt danh..." maxlength="25">
                             <button type="button" class="btn-random" onclick="generateRandomName()" title="Đổi tên ngẫu nhiên">↻</button>
                         </div>
                     </div>
@@ -523,16 +524,65 @@
         let isChatting = false;
         let typingTimeout;
 
-        const adjs = ['Chất', 'Ngầu', 'Chill', 'Dễ Thương', 'Lười', 'Vui Tính', 'Bí Ẩn', 'Ngây Thơ'];
-        const animals = ['Cún Con', 'Mèo Mướp', 'Gấu Trúc', 'Cáo Nhỏ', 'Cánh Cụt', 'Thỏ Trắng', 'Sóc Nâu'];
+        // const adjs = ['Chất', 'Ngầu', 'Chill', 'Dễ Thương', 'Lười', 'Vui Tính', 'Bí Ẩn', 'Ngây Thơ'];
+        // const animals = ['Cún Con', 'Mèo Mướp', 'Gấu Trúc', 'Cáo Nhỏ', 'Cánh Cụt', 'Thỏ Trắng', 'Sóc Nâu'];
 
-        function generateRandomName() {
-            const adj = adjs[Math.floor(Math.random() * adjs.length)];
-            const animal = animals[Math.floor(Math.random() * animals.length)];
-            const num = Math.floor(Math.random() * 90) + 10;
-            document.getElementById('nickname-input').value = `${adj} ${animal} ${num}`;
-        }
+        // function generateRandomName() {
+        //     const adj = adjs[Math.floor(Math.random() * adjs.length)];
+        //     const animal = animals[Math.floor(Math.random() * animals.length)];
+        //     const num = Math.floor(Math.random() * 90) + 10;
+        //     document.getElementById('nickname-input').value = `${adj} ${animal} ${num}`;
+        // }
+        // // Thêm dòng này để tự động tạo tên mới ngay khi trang vừa tải xong:
+        // generateRandomName();
+        const adjs = [
+    'Chất', 'Ngầu', 'Chill', 'Dễ Thương', 'Lười', 'Vui Tính', 'Bí Ẩn', 'Ngây Thơ',
+    'Hướng Nội', 'Hướng Ngoại', 'Hay Dỗi', 'Thức Khuya', 'Tốt Bụng', 'Mỏ Hỗn', 'Lạnh Lùng',
+    'Overthinking', 'Vô Tri', 'Hệ Chiến', 'Lowkey', 'Simp Chúa', 'Đa Sầu', 'Mộng Mơ',
+    'Hài Hước', 'Nhây Nhựa', 'Tỉnh Táo', 'Ngáo Ngơ', 'Đáng Yêu', 'Chảnh Chọe', 'Hiền Lành'
+];
 
+const nouns = [
+    'Cún Con', 'Mèo Mướp', 'Gấu Trúc', 'Cáo Nhỏ', 'Cánh Cụt', 'Thỏ Trắng', 'Sóc Nâu',
+    'Capybara', 'Mèo Béo', 'Chó Shiba', 'Vịt Vàng', 'Ếch Xanh', 'Khủng Long', 'Hải Cẩu',
+    'Trà Sữa', 'Bánh Tráng', 'Khoai Tây', 'Cà Phê Sữa', 'Mì Tôm', 'Xúc Xích', 'Bánh Bao',
+    'Phi Hành Gia', 'Ninja', 'Thám Tử', 'Tổng Tài', 'Pháp Sư', 'Chiến Thần', 'Chúa Hề'
+];
+
+const vibes = [
+    'Thích Ngủ Nướng', 'Sợ Deadline', 'Nghiện Trà Sữa', 'Hay Quên', 'Thích Đi Dạo',
+    'Đang Chán Đời', 'Cần Người Tám', 'Thức Đến 3h Sáng', 'Sắp Giàu', 'Vừa Chia Tay',
+    'Đang Đói Bụng', 'Thích Nghe Nhạc', 'Hay Cười Một Mình', 'Tâm Hồn Treo Ngược Cành Cây'
+];
+
+function generateRandomName() {
+    const input = document.getElementById('nickname-input');
+    if (!input) return;
+
+    const pattern = Math.floor(Math.random() * 3); // Chọn ngẫu nhiên 1 trong 3 kiểu đặt tên
+    const noun = nouns[Math.floor(Math.random() * nouns.length)];
+    let finalName = '';
+
+    if (pattern === 0) {
+        // Kiểu 1: [Tính từ] + [Danh từ] + [Số 2 chữ số] -> VD: "Vô Tri Capybara 68"
+        const adj = adjs[Math.floor(Math.random() * adjs.length)];
+        const num = Math.floor(Math.random() * 90) + 10;
+        finalName = `${adj} ${noun} ${num}`;
+    } else if (pattern === 1) {
+        // Kiểu 2: [Danh từ] + [Trạng thái/Vibe] -> VD: "Mèo Béo Sợ Deadline"
+        const vibe = vibes[Math.floor(Math.random() * vibes.length)];
+        finalName = `${noun} ${vibe}`;
+    } else {
+        // Kiểu 3: [Tính từ] + [Danh từ] (không số) -> VD: "Lowkey Phi Hành Gia"
+        const adj = adjs[Math.floor(Math.random() * adjs.length)];
+        finalName = `${adj} ${noun}`;
+    }
+
+    // Cắt tối đa 25 ký tự để vừa khung hiển thị
+    input.value = finalName.slice(0, 25);
+}
+
+generateRandomName();
         function selectGender(btn, gender) {
             document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
