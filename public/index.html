@@ -3,17 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chat Chill - Tìm người lạ để tám</title>
+    <title>SonNam chiuchiu - Tìm người lạ & Vua Trò Chơi</title>
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-cream: #fbf5e6;
             --card-bg: #f9f2e2;
+            --panel-bg: #f5efe0;
+            --white-box: #ffffff;
             --border-dark: #222222;
             --accent-yellow: #e8b84b;
             --accent-green: #93c59e;
             --text-main: #222222;
             --text-muted: #6e6a63;
+        }
+
+        body.night-mode {
+            --bg-cream: #1e1e2e;
+            --card-bg: #252538;
+            --panel-bg: #2a2a40;
+            --white-box: #31314a;
+            --border-dark: #9b87f5;
+            --accent-yellow: #f59e0b;
+            --accent-green: #10b981;
+            --text-main: #f3f4f6;
+            --text-muted: #a1a1aa;
+            background-image: radial-gradient(#383854 1.5px, transparent 1.5px);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Quicksand', sans-serif; }
@@ -24,11 +39,82 @@
             background-size: 20px 20px;
             min-height: 100vh;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
-            padding: 20px;
+            padding: 18px;
             color: var(--text-main);
+            transition: background-color 0.3s, color 0.3s;
         }
+
+        .nav-container {
+            width: 100%;
+            max-width: 960px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .nav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .logo-group { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+        .logo-icon {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: #e07a5f; color: #fff;
+            border: 2.5px solid var(--border-dark);
+            box-shadow: 2px 2px 0 var(--border-dark);
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .header-right-pills { display: flex; align-items: center; gap: 8px; }
+
+        .online-pill, .night-toggle-btn {
+            background: var(--white-box);
+            color: var(--text-main);
+            border: 2.5px solid var(--border-dark);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 12.5px;
+            font-weight: 700;
+            box-shadow: 3px 3px 0 var(--border-dark);
+            display: flex; align-items: center; gap: 6px;
+        }
+        .night-toggle-btn { cursor: pointer; }
+        .dot-green { width: 9px; height: 9px; border-radius: 50%; background: #4caf50; display: inline-block; }
+
+        .tab-bar {
+            background: var(--bg-cream);
+            border: 2.5px solid var(--border-dark);
+            border-radius: 999px;
+            padding: 5px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            box-shadow: 4px 4px 0 var(--border-dark);
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            border-radius: 999px;
+            padding: 10px 8px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.15s;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+        .tab-btn.active {
+            background: var(--border-dark);
+            color: #fff;
+        }
+        body.night-mode .tab-btn.active { color: #111; }
 
         .main-wrapper {
             width: 100%;
@@ -37,7 +123,7 @@
             border: 3px solid var(--border-dark);
             border-radius: 28px;
             box-shadow: 6px 6px 0 var(--border-dark);
-            padding: 28px 32px;
+            padding: 24px 28px;
             position: relative;
         }
 
@@ -45,13 +131,14 @@
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
-        .top-bar h1 { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
-        .top-bar p { font-size: 14px; color: var(--text-muted); font-weight: 600; }
+        .top-bar h1 { font-size: 25px; font-weight: 700; margin-bottom: 4px; }
+        .top-bar p { font-size: 13.5px; color: var(--text-muted); font-weight: 600; }
 
         .brand-badge {
             background: var(--accent-green);
+            color: #111;
             border: 2.5px solid var(--border-dark);
             border-radius: 999px;
             padding: 6px 16px;
@@ -65,14 +152,14 @@
         .setup-grid {
             display: grid;
             grid-template-columns: 1fr 1.25fr;
-            gap: 24px;
+            gap: 22px;
         }
 
         .profile-card {
-            background: #f5efe0;
-            border: 2px solid #e2d8c5;
+            background: var(--panel-bg);
+            border: 2px solid var(--border-dark);
             border-radius: 22px;
-            padding: 22px;
+            padding: 20px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -82,280 +169,399 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
+            gap: 8px;
         }
         .card-header-row h2 { font-size: 17px; font-weight: 700; }
         .tag-anon {
-            background: #eadbc0;
-            color: #8c6d3f;
-            font-size: 12px;
+            background: var(--accent-yellow);
+            color: #111;
+            border: 1.5px solid var(--border-dark);
+            font-size: 11.5px;
             font-weight: 700;
-            padding: 4px 12px;
+            padding: 3px 10px;
             border-radius: 999px;
         }
 
         .avatar-gender-row {
             display: flex;
             align-items: center;
-            gap: 16px;
-            margin-bottom: 20px;
+            gap: 14px;
+            margin-bottom: 18px;
         }
         .avatar-circle {
-            width: 68px;
-            height: 68px;
-            border-radius: 50%;
-            background: #efe5d1;
-            border: 2.5px solid var(--border-dark);
+            width: 64px; height: 64px; border-radius: 50%;
+            background: var(--white-box); border: 2.5px solid var(--border-dark);
             box-shadow: 3px 3px 0 var(--border-dark);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 30px;
-            flex-shrink: 0;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 28px; flex-shrink: 0;
         }
-        .gender-box label {
-            display: block;
-            font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-        .gender-box label span { color: var(--text-muted); font-weight: 600; }
+        .gender-box label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
         .gender-options { display: flex; gap: 6px; flex-wrap: wrap; }
         .gender-btn {
-            background: #fff;
-            border: 1.5px solid #c9bfa9;
-            border-radius: 999px;
-            padding: 5px 12px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: 0.15s;
+            background: var(--white-box); color: var(--text-main);
+            border: 1.5px solid var(--border-dark);
+            border-radius: 999px; padding: 5px 12px;
+            font-size: 13px; font-weight: 700; cursor: pointer;
         }
         .gender-btn.active {
             background: var(--accent-yellow);
-            border-color: var(--border-dark);
+            color: #111;
             box-shadow: 2px 2px 0 var(--border-dark);
         }
 
-        .nickname-section label {
-            display: block;
-            font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-        .nickname-input-row {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-        #nickname-input {
-            flex: 1;
-            background: var(--bg-cream);
-            border: 2.5px solid var(--border-dark);
-            border-radius: 16px;
-            padding: 12px 16px;
-            font-size: 15px;
-            font-weight: 700;
-            box-shadow: 3px 3px 0 var(--border-dark);
-            outline: none;
+        .nickname-section label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+        .nickname-input-row { display: flex; gap: 10px; margin-bottom: 18px; }
+        #nickname-input, #arena-nickname-input {
+            flex: 1; background: var(--white-box); color: var(--text-main);
+            border: 2.5px solid var(--border-dark); border-radius: 16px;
+            padding: 12px 16px; font-size: 15px; font-weight: 700;
+            box-shadow: 3px 3px 0 var(--border-dark); outline: none;
         }
         .btn-random {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: var(--bg-cream);
+            width: 48px; height: 48px; border-radius: 50%;
+            background: var(--white-box); color: var(--text-main);
             border: 2.5px solid var(--border-dark);
             box-shadow: 3px 3px 0 var(--border-dark);
-            font-size: 18px;
-            cursor: pointer;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: transform 0.1s;
+            font-size: 18px; cursor: pointer;
+            display: flex; justify-content: center; align-items: center;
         }
-        .btn-random:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--border-dark); }
 
         .btn-start {
-            width: 100%;
-            background: var(--accent-yellow);
-            border: 2.5px solid var(--border-dark);
-            border-radius: 999px;
-            padding: 14px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 4px 4px 0 var(--border-dark);
-            transition: transform 0.1s;
+            width: 100%; background: var(--accent-yellow); color: #111;
+            border: 2.5px solid var(--border-dark); border-radius: 999px;
+            padding: 14px; font-size: 16px; font-weight: 700;
+            cursor: pointer; box-shadow: 4px 4px 0 var(--border-dark);
             margin-bottom: 10px;
         }
-        .btn-start:hover { filter: brightness(1.03); }
-        .btn-start:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--border-dark); }
         .terms-note { text-align: center; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
 
         .school-card {
-            background: var(--bg-cream);
+            background: var(--panel-bg);
             border: 2.5px solid var(--border-dark);
             border-radius: 22px;
-            padding: 20px;
+            padding: 18px;
             box-shadow: 4px 4px 0 var(--border-dark);
         }
-        .school-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 14px;
-        }
+        .school-header { margin-bottom: 12px; }
         .school-header h2 { font-size: 17px; font-weight: 700; }
         .school-header p { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
-        .online-badge {
-            background: #fff;
-            border: 2px solid var(--border-dark);
-            border-radius: 999px;
-            padding: 4px 12px;
-            font-size: 12px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
 
         .school-item {
-            background: #fff;
+            background: var(--white-box); color: var(--text-main);
             border: 2.5px solid var(--border-dark);
-            border-radius: 16px;
-            padding: 10px 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-            box-shadow: 3px 3px 0 var(--border-dark);
-            transition: 0.15s;
+            border-radius: 16px; padding: 10px 14px;
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; box-shadow: 3px 3px 0 var(--border-dark); transition: 0.15s;
         }
-        .school-item.random-featured {
-            margin-bottom: 12px;
-            transform: rotate(-0.8deg);
-        }
-        .school-item.selected {
-            background: var(--accent-green);
-        }
+        .school-item.random-featured { margin-bottom: 12px; transform: rotate(-0.6deg); }
+        .school-item.selected { background: var(--accent-green); color: #111; }
+        .school-item.selected .school-sub { color: #222; }
         .school-info { display: flex; align-items: center; gap: 10px; }
         .school-icon { font-size: 20px; }
-        .school-name { font-size: 14px; font-weight: 700; }
-        .school-sub { font-size: 11px; color: #4a4a4a; font-weight: 600; }
+        .school-name { font-size: 13.5px; font-weight: 700; }
+        .school-sub { font-size: 11px; color: var(--text-muted); font-weight: 600; }
         .count-pill {
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            background: var(--bg-cream);
+            width: 24px; height: 24px; border-radius: 50%;
+            background: var(--bg-cream); color: var(--text-main);
             border: 1.8px solid var(--border-dark);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 12px;
-            font-weight: 700;
-            flex-shrink: 0;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 11px; font-weight: 700; flex-shrink: 0;
         }
+        .schools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-        .schools-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        #chat-screen { display: none; flex-direction: column; height: 72vh; }
+        /* ================= PHÒNG CHAT 1-1 ================= */
+        #chat-screen { display: none; flex-direction: column; height: 76vh; }
         .chat-top {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-bottom: 12px; border-bottom: 2.5px solid var(--border-dark); margin-bottom: 10px;
+            gap: 10px; flex-wrap: wrap;
+        }
+        .partner-info h3 { font-size: 16.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .badge-tag {
+            background: var(--accent-yellow); color: #111;
+            border: 1.5px solid var(--border-dark); border-radius: 999px;
+            padding: 2px 10px; font-size: 11.5px; font-weight: 700;
+        }
+        .partner-info span { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+        .chat-top-actions { display: flex; gap: 8px; }
+        .btn-heart {
+            background: var(--white-box); color: var(--text-main);
+            border: 2.5px solid var(--border-dark); border-radius: 999px;
+            padding: 7px 14px; font-weight: 700; font-size: 13px;
+            cursor: pointer; box-shadow: 3px 3px 0 var(--border-dark);
+        }
+        .btn-heart.liked { background: #ffccd5; color: #b91c1c; }
+        .btn-heart.mutual { background: #f43f5e; color: #fff; }
+
+        .btn-leave {
+            background: #f28b82; color: #111; border: 2.5px solid var(--border-dark);
+            border-radius: 999px; padding: 7px 16px;
+            font-weight: 700; font-size: 13px; cursor: pointer;
+            box-shadow: 3px 3px 0 var(--border-dark);
+        }
+
+        /* Bảng Game trong phòng chat */
+        .in-chat-game-box {
+            display: none;
+            background: #d8e8d2; color: #111;
+            border: 2.5px solid var(--border-dark);
+            border-radius: 18px;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            box-shadow: 3px 3px 0 var(--border-dark);
+        }
+        .game-panel-top {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;
+        }
+        .game-word-display {
+            font-size: 15px; font-weight: 700;
+            background: #fff; padding: 4px 12px; border-radius: 999px;
+            border: 2px solid var(--border-dark);
+        }
+        .game-word-display span { color: #d9534f; text-transform: uppercase; }
+        .game-controls-row { display: flex; gap: 8px; align-items: center; }
+        #word-input, #arena-word-input, #arena-kingvn-input {
+            flex: 1; background: #fff; color: #111; border: 2.5px solid var(--border-dark);
+            border-radius: 999px; padding: 9px 14px; font-size: 14px; font-weight: 700; outline: none;
+        }
+        .btn-game-submit {
+            background: var(--accent-yellow); color: #111; border: 2.5px solid var(--border-dark);
+            border-radius: 999px; padding: 9px 16px; font-weight: 700; font-size: 13px; cursor: pointer;
+        }
+        .btn-game-quit {
+            background: #f28b82; color: #111; border: 2.5px solid var(--border-dark);
+            border-radius: 999px; padding: 9px 12px; font-weight: 700; font-size: 12px; cursor: pointer;
+        }
+
+        /* Bàn cờ Caro 12x12 */
+        .caro-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 24px);
+            grid-template-rows: repeat(12, 24px);
+            gap: 2px;
+            justify-content: center;
+            background: #222;
+            padding: 4px;
+            border-radius: 10px;
+            margin: 8px auto 0;
+            width: fit-content;
+        }
+        .caro-cell {
+            width: 24px; height: 24px;
+            background: #fff;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 14px; font-weight: 700; cursor: pointer; user-select: none;
+        }
+        .caro-cell:hover { background: #fef3c7; }
+        .caro-cell.x { color: #dc2626; }
+        .caro-cell.o { color: #2563eb; }
+
+        #chat-box, #community-chat-box {
+            flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+            padding: 12px; background: var(--panel-bg); border: 2px solid var(--border-dark);
+            border-radius: 18px; margin-bottom: 8px;
+        }
+        .msg-bubble {
+            max-width: 76%; padding: 10px 15px; border: 2px solid var(--border-dark);
+            border-radius: 16px; font-size: 14px; font-weight: 600;
+            box-shadow: 3px 3px 0 var(--border-dark); word-wrap: break-word;
+        }
+        .msg-me { align-self: flex-end; background: var(--accent-yellow); color: #111; }
+        .msg-stranger { align-self: flex-start; background: var(--white-box); color: var(--text-main); }
+        .msg-meta { font-size: 11px; font-weight: 700; opacity: 0.85; margin-bottom: 3px; }
+        .msg-sys {
+            align-self: center; background: #eadbc0; color: #3f311d; border: 1.5px solid var(--border-dark);
+            padding: 6px 14px; border-radius: 16px; font-size: 12.5px; font-weight: 700; text-align: center;
+        }
+        .icebreaker-msg {
+            align-self: center; background: #fef08a; color: #111; border: 2px solid var(--border-dark);
+            padding: 10px 16px; border-radius: 18px; font-size: 13.5px; font-weight: 700;
+            box-shadow: 3px 3px 0 var(--border-dark); text-align: center; max-width: 88%;
+        }
+
+        #typing-indicator { height: 18px; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; padding-left: 6px; }
+
+        .quick-play-bar {
+            background: var(--white-box);
+            border: 2.5px solid var(--border-dark);
+            border-radius: 20px;
+            padding: 8px 12px;
+            margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding-bottom: 14px;
-            border-bottom: 2.5px solid var(--border-dark);
-            margin-bottom: 14px;
+            gap: 8px;
+            flex-wrap: wrap;
+            box-shadow: 3px 3px 0 var(--border-dark);
         }
-        .partner-info h3 { font-size: 17px; font-weight: 700; }
-        .partner-info span { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
-
-        .btn-leave {
-            background: #f28b82;
-            border: 2.5px solid var(--border-dark);
+        .quick-play-left { display: flex; align-items: center; gap: 8px; }
+        .gamepad-icon {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: var(--accent-yellow); color: #111; border: 2px solid var(--border-dark);
+            display: flex; justify-content: center; align-items: center; font-size: 15px;
+        }
+        .quick-play-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
+        .btn-quick-game {
+            background: var(--bg-cream); color: var(--text-main);
+            border: 2px solid var(--border-dark);
             border-radius: 999px;
-            padding: 8px 18px;
+            padding: 5px 12px;
+            font-size: 12px;
             font-weight: 700;
-            font-size: 13.5px;
             cursor: pointer;
-            box-shadow: 3px 3px 0 var(--border-dark);
+            box-shadow: 2px 2px 0 var(--border-dark);
         }
-
-        #chat-box {
-            flex: 1;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding: 10px;
-            background: #f5efe0;
-            border: 2px solid var(--border-dark);
-            border-radius: 18px;
-            margin-bottom: 10px;
-        }
-        .msg-bubble {
-            max-width: 72%;
-            padding: 10px 15px;
-            border: 2px solid var(--border-dark);
-            border-radius: 16px;
-            font-size: 14.5px;
-            font-weight: 600;
-            box-shadow: 3px 3px 0 var(--border-dark);
-            word-wrap: break-word;
-        }
-        .msg-me { align-self: flex-end; background: var(--accent-yellow); }
-        .msg-stranger { align-self: flex-start; background: #fff; }
-        .msg-sys {
-            align-self: center;
-            background: #eadbc0;
-            border: 1.5px solid var(--border-dark);
-            padding: 5px 14px;
-            border-radius: 999px;
-            font-size: 12.5px;
-            font-weight: 700;
-        }
-
-        #typing-indicator { height: 20px; font-size: 12.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; padding-left: 6px; }
+        .btn-quick-game:hover { background: var(--accent-green); color: #111; }
+        .btn-quick-game:disabled { opacity: 0.45; cursor: not-allowed; }
 
         .chat-input-bar { display: flex; gap: 10px; }
-        #msg-input {
-            flex: 1;
-            background: #fff;
+        #msg-input, #community-msg-input {
+            flex: 1; background: var(--white-box); color: var(--text-main);
             border: 2.5px solid var(--border-dark);
-            border-radius: 999px;
-            padding: 12px 18px;
-            font-size: 15px;
-            font-weight: 600;
-            box-shadow: 3px 3px 0 var(--border-dark);
-            outline: none;
+            border-radius: 999px; padding: 12px 18px; font-size: 14.5px; font-weight: 600;
+            box-shadow: 3px 3px 0 var(--border-dark); outline: none;
         }
-        #btn-send {
-            background: var(--accent-green);
-            border: 2.5px solid var(--border-dark);
-            border-radius: 999px;
-            padding: 0 24px;
-            font-weight: 700;
-            font-size: 15px;
-            cursor: pointer;
-            box-shadow: 3px 3px 0 var(--border-dark);
+        #btn-send, #btn-community-send {
+            background: var(--accent-green); color: #111; border: 2.5px solid var(--border-dark);
+            border-radius: 999px; padding: 0 22px; font-weight: 700; font-size: 14.5px;
+            cursor: pointer; box-shadow: 3px 3px 0 var(--border-dark);
         }
         #btn-send:disabled, #msg-input:disabled { opacity: 0.5; cursor: not-allowed; }
 
+        /* ================= CHAT CỘNG ĐỒNG ================= */
+        #community-view { display: none; }
+        .weekly-topic-card {
+            background: #fff3cd; color: #111;
+            border: 2.5px solid var(--border-dark);
+            border-radius: 20px; padding: 16px 20px; margin-bottom: 14px;
+            box-shadow: 4px 4px 0 var(--border-dark);
+        }
+        .weekly-topic-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 10px; }
+        .topic-badge {
+            background: var(--accent-yellow); border: 2px solid var(--border-dark);
+            border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700;
+        }
+        .btn-edit-topic {
+            background: #fff; border: 2px solid var(--border-dark);
+            border-radius: 999px; padding: 5px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+        }
+        #weekly-question-text { font-size: 16.5px; font-weight: 700; line-height: 1.4; margin-bottom: 6px; }
+        #weekly-question-meta { font-size: 12px; color: #555; font-weight: 600; }
+        #topic-editor-box { display: none; margin-top: 12px; padding-top: 12px; border-top: 2px dashed #222; gap: 8px; }
+        #new-topic-input { flex: 1; background: #fff; border: 2px solid #222; border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 600; outline: none; }
+        .btn-save-topic { background: var(--accent-green); border: 2px solid #222; border-radius: 999px; padding: 8px 18px; font-weight: 700; font-size: 13px; cursor: pointer; }
+        .community-chat-container { display: flex; flex-direction: column; height: 54vh; }
+
+        /* ================= TAB 3: ĐẤU TRƯỜNG VUA TRÒ CHƠI (3 BỘ MÔN) ================= */
+        #arena-view, #leaderboard-view { display: none; }
+        .arena-hero {
+            background: var(--panel-bg); border: 2.5px solid var(--border-dark);
+            border-radius: 22px; padding: 22px; box-shadow: 4px 4px 0 var(--border-dark);
+        }
+        .arena-games-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin: 16px 0;
+        }
+        .arena-mode-card {
+            background: var(--white-box);
+            border: 2.5px solid var(--border-dark);
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: 3px 3px 0 var(--border-dark);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .arena-mode-card h3 { font-size: 16px; font-weight: 700; }
+        .arena-mode-card p { font-size: 12.5px; color: var(--text-muted); font-weight: 600; line-height: 1.4; }
+        .btn-arena-play {
+            width: 100%;
+            background: var(--accent-yellow);
+            color: #111;
+            border: 2px solid var(--border-dark);
+            border-radius: 999px;
+            padding: 10px;
+            font-weight: 700;
+            font-size: 13.5px;
+            cursor: pointer;
+            box-shadow: 2px 2px 0 var(--border-dark);
+        }
+        .btn-arena-play:hover { background: var(--accent-green); }
+        .btn-arena-play:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        #arena-battle-box { display: none; flex-direction: column; gap: 12px; }
+        .arena-word-card {
+            background: #d8e8d2; color: #111; border: 2.5px solid var(--border-dark);
+            border-radius: 20px; padding: 18px; text-align: center; box-shadow: 4px 4px 0 var(--border-dark);
+        }
+        .arena-big-word { font-size: 26px; font-weight: 700; color: #d9534f; text-transform: uppercase; margin: 8px 0; }
+        #arena-history {
+            height: 180px; overflow-y: auto; background: var(--panel-bg);
+            border: 2px solid var(--border-dark); border-radius: 16px;
+            padding: 12px; display: flex; flex-direction: column; gap: 8px;
+        }
+
+        /* ================= TAB 4: BẢNG XẾP HẠNG ================= */
+        .lb-banner {
+            background: #d8e5cf; color: #111; border: 2.5px solid var(--border-dark);
+            border-radius: 20px; padding: 16px 20px; display: flex; align-items: center; gap: 12px;
+            margin-bottom: 20px; box-shadow: 4px 4px 0 var(--border-dark);
+        }
+        .crown-box {
+            width: 40px; height: 40px; border-radius: 12px; background: var(--accent-yellow);
+            border: 2px solid var(--border-dark); display: flex; justify-content: center; align-items: center; font-size: 20px;
+        }
+        .lb-card { background: var(--white-box); border: 2.5px solid var(--border-dark); border-radius: 20px; padding: 18px; box-shadow: 4px 4px 0 var(--border-dark); }
+        .lb-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .top10-pill { background: var(--bg-cream); border: 1.8px solid var(--border-dark); border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 700; }
+        .lb-empty { background: var(--panel-bg); border-radius: 14px; padding: 30px; text-align: center; color: var(--text-muted); font-weight: 700; font-size: 14px; }
+        .lb-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1.5px solid rgba(128,128,128,0.2); font-weight: 700; font-size: 14px; }
+        .lb-row:last-child { border-bottom: none; }
+        .lb-rank { width: 32px; display: inline-block; }
+        .lb-score { background: var(--accent-yellow); color: #111; border: 1.5px solid var(--border-dark); border-radius: 999px; padding: 3px 12px; font-size: 12.5px; }
+
         @media (max-width: 768px) {
-            .setup-grid { grid-template-columns: 1fr; }
-            .schools-grid { grid-template-columns: 1fr; }
-            .main-wrapper { padding: 20px 16px; }
+            .setup-grid, .schools-grid, .arena-games-grid { grid-template-columns: 1fr; }
+            .main-wrapper { padding: 18px 14px; }
+            .tab-bar { grid-template-columns: repeat(2, 1fr); border-radius: 22px; }
         }
     </style>
 </head>
 <body>
-    <div class="main-wrapper">
+    <div class="nav-container">
+        <div class="nav-header">
+            <div class="logo-group">
+                <div class="logo-icon">C</div>
+                <span>SonNam<span style="color:#e07a5f">Chill</span></span>
+            </div>
+            <div class="header-right-pills">
+                <button type="button" class="night-toggle-btn" id="btn-night-mode" onclick="toggleNightMode()">🌙 Chế độ Cú Đêm</button>
+                <div class="online-pill">
+                    <span class="dot-green"></span>
+                    <span><span id="online-count">1</span> online</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-bar">
+            <button type="button" id="tab-chat" class="tab-btn active" onclick="switchMainTab('chat')">💬 Tìm người lạ</button>
+            <button type="button" id="tab-community" class="tab-btn" onclick="switchMainTab('community')">🌐 Chat cộng đồng</button>
+            <button type="button" id="tab-arena" class="tab-btn" onclick="switchMainTab('arena')">🎮 Vua trò chơi</button>
+            <button type="button" id="tab-lb" class="tab-btn" onclick="switchMainTab('lb')">⭐ Bảng xếp hạng</button>
+        </div>
+    </div>
+
+    <!-- TAB 1: TÌM NGƯỜI LẠ -->
+    <div id="chat-view" class="main-wrapper">
         <div class="top-bar">
             <div>
                 <h1>SonNam chiuchiu</h1>
-                <p>Chọn tên, hệ và bấm bắt đầu. Vào phòng 1-1 là chat liền.</p>
+                <p id="night-bonus-banner">Chọn tên, hệ và bấm bắt đầu. Vào phòng 1-1 là chat liền.</p>
             </div>
             <div class="brand-badge">Chat Chill</div>
         </div>
@@ -365,7 +571,7 @@
                 <div>
                     <div class="card-header-row">
                         <h2>Hồ sơ ghép đôi</h2>
-                        <span class="tag-anon">ẩn danh</span>
+                        <span class="tag-anon" id="my-current-badge">🌱 Tân Binh Chill</span>
                     </div>
 
                     <div class="avatar-gender-row">
@@ -401,7 +607,6 @@
                         <h2>Bạn thuộc hệ gì ?</h2>
                         <p>Chọn hệ để ưu tiên ghép đúng vibe hơn.</p>
                     </div>
-                    <div class="online-badge"><span id="online-count">1</span> online</div>
                 </div>
 
                 <div class="school-item random-featured selected" onclick="selectSchool(this, 'Ngẫu nhiên')">
@@ -415,13 +620,13 @@
                     <div class="count-pill">∞</div>
                 </div>
 
-                <div class="schools-grid">
+                <div class="schools-grid" id="schools-list">
                     <div class="school-item" onclick="selectSchool(this, 'Tấu Hài')">
                         <div class="school-info">
-                            <span class="school-icon">💻</span>
+                            <span class="school-icon">🤡</span>
                             <div>
-                                <div class="school-name">Hệ tấu hài xuyên lục địa 🤡</div>
-                                <div class="school-sub">Không cần kịch bản, chỉ cần xuất hiện là dân tình cười đau bụng.</div>
+                                <div class="school-name">Hệ tấu hài xuyên lục địa</div>
+                                <div class="school-sub">Xuất hiện là dân tình cười đau bụng.</div>
                             </div>
                         </div>
                         <div class="count-pill">•</div>
@@ -429,9 +634,9 @@
 
                     <div class="school-item" onclick="selectSchool(this, 'Bắt Trend')">
                         <div class="school-info">
-                            <span class="school-icon">💼</span>
+                            <span class="school-icon">📈</span>
                             <div>
-                                <div class="school-name">Hệ chiến thần bắt trend 📈</div>
+                                <div class="school-name">Hệ chiến thần bắt trend</div>
                                 <div class="school-sub">Trend vừa ra 5 phút đã thấy mặt ở FYP.</div>
                             </div>
                         </div>
@@ -440,10 +645,10 @@
 
                     <div class="school-item" onclick="selectSchool(this, 'Idol')">
                         <div class="school-info">
-                            <span class="school-icon">🔬</span>
+                            <span class="school-icon">✨</span>
                             <div>
-                                <div class="school-name">Hệ idol triệu view ✨</div>
-                                <div class="school-sub">Đẹp là một chuyện, lên hình còn cuốn hơn nữa.</div>
+                                <div class="school-name">Hệ idol triệu view</div>
+                                <div class="school-sub">Đẹp là một chuyện, lên hình còn cuốn hơn.</div>
                             </div>
                         </div>
                         <div class="count-pill">•</div>
@@ -451,10 +656,10 @@
 
                     <div class="school-item" onclick="selectSchool(this, 'Chuyên Gia')">
                         <div class="school-info">
-                            <span class="school-icon">📚</span>
+                            <span class="school-icon">🧠</span>
                             <div>
-                                <div class="school-name">Hệ chuyên gia online 🧠</div>
-                                <div class="school-sub">Chuyện gì cũng biết, lĩnh vực nào cũng có thể lên bài phân tích.</div>
+                                <div class="school-name">Hệ chuyên gia online</div>
+                                <div class="school-sub">Lĩnh vực nào cũng có thể lên bài phân tích.</div>
                             </div>
                         </div>
                         <div class="count-pill">•</div>
@@ -462,24 +667,35 @@
 
                     <div class="school-item" onclick="selectSchool(this, 'Review')">
                         <div class="school-info">
-                            <span class="school-icon">🌱</span>
+                            <span class="school-icon">🎤</span>
                             <div>
-                                <div class="school-name">Hệ review không nể ai 🎤</div>
-                                <div class="school-sub">Ngon thì khen, dở thì nói thẳng, xem xong muốn đặt đơn ngay.</div>
+                                <div class="school-name">Hệ review không nể ai</div>
+                                <div class="school-sub">Ngon thì khen, dở thì nói thẳng.</div>
                             </div>
                         </div>
                         <div class="count-pill">•</div>
                     </div>
 
-                    <div class="school-item" onclick="selectSchool(this, 'Livetream')">
+                    <div class="school-item" onclick="selectSchool(this, 'Livestream')">
                         <div class="school-info">
-                            <span class="school-icon">💊</span>
+                            <span class="school-icon">🛒</span>
                             <div>
-                                <div class="school-name">Hệ livestream chốt đơn thần tốc 🛒</div>
-                                <div class="school-sub">"Còn đúng 10 giây nữa thôi cả nhà ơi!" nhưng 2 tiếng sau vẫn còn 10 giây.</div>
+                                <div class="school-name">Hệ livestream chốt đơn</div>
+                                <div class="school-sub">"Còn đúng 10 giây nữa thôi cả nhà ơi!"</div>
                             </div>
                         </div>
                         <div class="count-pill">•</div>
+                    </div>
+
+                    <div class="school-item" id="night-owl-school" style="display:none; border-color:#f59e0b;" onclick="selectSchool(this, 'Cú Đêm Tâm Sự')">
+                        <div class="school-info">
+                            <span class="school-icon">🌙</span>
+                            <div>
+                                <div class="school-name">Hệ Cú Đêm Tâm Sự</div>
+                                <div class="school-sub">Đặc quyền khung giờ vàng 21h–1h sáng.</div>
+                            </div>
+                        </div>
+                        <div class="count-pill">x2</div>
                     </div>
                 </div>
             </div>
@@ -488,14 +704,64 @@
         <div id="chat-screen">
             <div class="chat-top">
                 <div class="partner-info">
-                    <h3 id="partner-title">Đang tìm người lạ...</h3>
+                    <h3>
+                        <span id="partner-title">Đang tìm người lạ...</span>
+                        <span id="partner-badge" class="badge-tag" style="display:none;"></span>
+                    </h3>
                     <span id="partner-subtitle">Vui lòng đợi trong giây lát</span>
                 </div>
-                <button type="button" class="btn-leave" onclick="leaveChat()">Thoát phòng</button>
+                <div class="chat-top-actions">
+                    <button type="button" class="btn-heart" id="btn-heart" onclick="toggleHeart()" disabled>💖 Giữ liên lạc</button>
+                    <button type="button" class="btn-leave" onclick="leaveChat()">Thoát</button>
+                </div>
+            </div>
+
+            <div id="word-game-panel" class="in-chat-game-box">
+                <div class="game-panel-top">
+                    <div class="game-word-display">Từ hiện tại: <span id="current-game-word">...</span></div>
+                    <div style="font-size: 13px; font-weight: 700;" id="game-turn-status">Đợi lượt...</div>
+                </div>
+                <div class="game-controls-row">
+                    <input type="text" id="word-input" placeholder="Nhập từ nối 2 tiếng..." autocomplete="off">
+                    <button type="button" class="btn-game-submit" id="btn-submit-word" onclick="submitWord()">Nối từ</button>
+                    <button type="button" class="btn-game-quit" onclick="stopMinigame()">Dừng</button>
+                </div>
+            </div>
+
+            <div id="caro-game-panel" class="in-chat-game-box">
+                <div class="game-panel-top">
+                    <div class="game-word-display" id="caro-status-text">Cờ Caro 12x12</div>
+                    <button type="button" class="btn-game-quit" onclick="stopMinigame()">Đầu hàng</button>
+                </div>
+                <div id="caro-board" class="caro-grid"></div>
+            </div>
+
+            <div id="king-vn-panel" class="in-chat-game-box">
+                <div class="game-panel-top">
+                    <div class="game-word-display">Sắp xếp chữ: <span id="king-vn-scrambled">...</span></div>
+                    <button type="button" class="btn-game-quit" onclick="stopMinigame()">Bỏ cuộc</button>
+                </div>
+                <div style="font-size: 12.5px; font-weight: 700;">💡 Gõ đáp án đúng trực tiếp vào khung chat bên dưới!</div>
             </div>
 
             <div id="chat-box"></div>
             <div id="typing-indicator"></div>
+
+            <div class="quick-play-bar">
+                <div class="quick-play-left">
+                    <div class="gamepad-icon">🎮</div>
+                    <div>
+                        <div class="quick-play-title">Chơi nhanh & Phá băng</div>
+                        <div class="quick-play-sub">Tương tác trực tiếp với người lạ</div>
+                    </div>
+                </div>
+                <div class="quick-play-buttons">
+                    <button type="button" class="btn-quick-game" id="btn-icebreaker" onclick="drawIcebreaker()" disabled>🎲 Hỏi nhanh</button>
+                    <button type="button" class="btn-quick-game" id="btn-start-wordgame" onclick="startMinigame('word_chain')" disabled>➔ Nối từ</button>
+                    <button type="button" class="btn-quick-game" id="btn-start-caro" onclick="startMinigame('caro')" disabled>⊞ Caro</button>
+                    <button type="button" class="btn-quick-game" id="btn-start-kingvn" onclick="startMinigame('king_vn')" disabled>🔤 Vua TV</button>
+                </div>
+            </div>
 
             <div class="chat-input-bar">
                 <input type="text" id="msg-input" placeholder="Nhập tin nhắn để tám..." disabled autocomplete="off">
@@ -504,44 +770,205 @@
         </div>
     </div>
 
+    <!-- TAB 2: CHAT CỘNG ĐỒNG -->
+    <div id="community-view" class="main-wrapper">
+        <div class="weekly-topic-card">
+            <div class="weekly-topic-top">
+                <span class="topic-badge">🔥 CÂU HỎI HÀNG TUẦN</span>
+                <button type="button" class="btn-edit-topic" onclick="toggleTopicEditor()">✏️ Đổi câu hỏi</button>
+            </div>
+            <div id="weekly-question-text">Điều gì khiến bạn vui nhất trong tuần này? Chia sẻ ẩn danh cùng mọi người nhé!</div>
+            <div id="weekly-question-meta">Cập nhật bởi: SonNamChill • Tuần này</div>
+
+            <div id="topic-editor-box">
+                <input type="text" id="new-topic-input" placeholder="Nhập câu hỏi mới cho cả cộng đồng..." maxlength="200">
+                <button type="button" class="btn-save-topic" onclick="saveNewTopic()">Cập nhật</button>
+            </div>
+        </div>
+
+        <div class="community-chat-container">
+            <div id="community-chat-box">
+                <div class="msg-sys">Chào mừng đến phòng Chat Cộng Đồng! Hãy trả lời câu hỏi phía trên cùng mọi người nhé.</div>
+            </div>
+
+            <div class="chat-input-bar">
+                <input type="text" id="community-msg-input" placeholder="Trả lời câu hỏi hoặc trò chuyện cùng mọi người..." autocomplete="off">
+                <button type="button" id="btn-community-send" onclick="sendCommunityMessage()">Gửi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: ĐẤU TRƯỜNG VUA TRÒ CHƠI (CẢ 3 BỘ MÔN) -->
+    <div id="arena-view" class="main-wrapper">
+        <div class="top-bar">
+            <div>
+                <h1>Đấu trường Vua Trò Chơi</h1>
+                <p>Chọn bộ môn để ghép cặp thách đấu 1-1 và leo Top 10 bảng vàng.</p>
+            </div>
+            <div class="brand-badge" style="background: var(--accent-yellow);">⚔️ Thách đấu</div>
+        </div>
+
+        <div id="arena-setup" class="arena-hero">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+                <h2 style="font-size: 17px;">Biệt danh thi đấu của bạn</h2>
+                <span class="tag-anon" id="arena-my-badge">🌱 Tân Binh Chill</span>
+            </div>
+            <div class="nickname-input-row">
+                <input type="text" id="arena-nickname-input" placeholder="Nhập tên cao thủ..." maxlength="25">
+                <button type="button" class="btn-random" onclick="generateRandomName()" title="Đổi tên ngẫu nhiên">↻</button>
+            </div>
+
+            <div class="arena-games-grid">
+                <div class="arena-mode-card">
+                    <div>
+                        <h3>🔤 Nối Từ 1-1</h3>
+                        <p>Nối từ ghép 2 tiếng trong 15 giây/lượt. +10đ mỗi từ, +30đ khi thắng ván.</p>
+                    </div>
+                    <button type="button" class="btn-arena-play" id="btn-arena-word" onclick="findArenaMatch('word_chain')">Đấu Nối Từ ⚔️</button>
+                </div>
+
+                <div class="arena-mode-card">
+                    <div>
+                        <h3>⊞ Cờ Caro 12x12</h3>
+                        <p>Đấu trí X/O trực tiếp trên bàn cờ 12x12. Xếp đủ 5 ô liên tiếp thắng +35đ.</p>
+                    </div>
+                    <button type="button" class="btn-arena-play" id="btn-arena-caro" onclick="findArenaMatch('caro')">Đấu Cờ Caro ⚔️</button>
+                </div>
+
+                <div class="arena-mode-card">
+                    <div>
+                        <h3>🔤 Vua Tiếng Việt</h3>
+                        <p>Giải mã cụm từ bị đảo lộn chữ cái nhanh hơn đối thủ để ăn trọn +25đ.</p>
+                    </div>
+                    <button type="button" class="btn-arena-play" id="btn-arena-kingvn" onclick="findArenaMatch('king_vn')">Đấu Vua TV ⚔️</button>
+                </div>
+            </div>
+
+            <div id="arena-waiting-msg" style="text-align:center; font-weight:700; color:#d9534f; margin-top:8px;"></div>
+        </div>
+
+        <div id="arena-battle-box">
+            <div class="chat-top">
+                <div class="partner-info">
+                    <h3>
+                        <span id="arena-opponent-title">Đối thủ: ...</span>
+                        <span id="arena-opponent-badge" class="badge-tag"></span>
+                    </h3>
+                    <span id="arena-turn-label">Đang chuẩn bị...</span>
+                </div>
+                <button type="button" class="btn-leave" onclick="leaveArena()">Rời đấu trường</button>
+            </div>
+
+            <!-- Khu vực hiển thị riêng cho Nối Từ & Vua Tiếng Việt trên Đấu trường -->
+            <div id="arena-word-section" class="arena-word-card">
+                <div style="font-size: 12.5px; font-weight: 700; color: #555;" id="arena-card-subtitle">TỪ HIỆN TẠI CẦN NỐI</div>
+                <div class="arena-big-word" id="arena-current-word">...</div>
+                <div style="font-size: 13.5px; font-weight: 700;" id="arena-hint-text">Đợi lượt...</div>
+            </div>
+
+            <!-- Khu vực hiển thị riêng cho Cờ Caro trên Đấu trường -->
+            <div id="arena-caro-section" class="arena-word-card" style="display:none;">
+                <div style="font-size: 15px; font-weight: 700;" id="arena-caro-status">Bàn cờ Caro 12x12</div>
+                <div id="arena-caro-board" class="caro-grid"></div>
+            </div>
+
+            <div id="arena-history"></div>
+
+            <!-- Thanh nhập cho Nối Từ -->
+            <div id="arena-word-controls" class="game-controls-row">
+                <input type="text" id="arena-word-input" placeholder="Nhập từ nối 2 tiếng rồi nhấn Enter..." autocomplete="off">
+                <button type="button" class="btn-game-submit" id="btn-arena-submit" onclick="submitArenaWord()">Gửi từ ➔</button>
+                <button type="button" class="btn-game-quit" onclick="stopMinigame()">Đầu hàng</button>
+            </div>
+
+            <!-- Thanh nhập cho Vua Tiếng Việt -->
+            <div id="arena-kingvn-controls" class="game-controls-row" style="display:none;">
+                <input type="text" id="arena-kingvn-input" placeholder="Gõ cụm từ đúng rồi nhấn Enter..." autocomplete="off">
+                <button type="button" class="btn-game-submit" onclick="submitArenaKingVN()">Đoán từ ➔</button>
+                <button type="button" class="btn-game-quit" onclick="stopMinigame()">Bỏ cuộc</button>
+            </div>
+
+            <!-- Nút đầu hàng cho Caro trên Đấu trường -->
+            <div id="arena-caro-controls" style="display:none; justify-content:center;">
+                <button type="button" class="btn-game-quit" onclick="stopMinigame()">🏳️ Đầu hàng ván Caro</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: BẢNG XẾP HẠNG -->
+    <div id="leaderboard-view" class="main-wrapper">
+        <div class="lb-banner">
+            <div class="crown-box">👑</div>
+            <div>
+                <h2 style="font-size: 20px;">Vua trò chơi</h2>
+                <p style="font-size: 13px; color: #444; font-weight: 600;">Tổng hợp điểm từ Nối từ, Cờ Caro và Vua Tiếng Việt</p>
+            </div>
+        </div>
+
+        <div class="lb-card">
+            <div class="lb-card-header">
+                <div style="font-weight: 700; font-size: 16px;">🏆 Bảng Vàng Cao Thủ</div>
+                <span class="top10-pill">TOP 10</span>
+            </div>
+            <div id="lb-list">
+                <div class="lb-empty">Chưa có trận nào</div>
+            </div>
+        </div>
+    </div>
+
     <script src="/socket.io/socket.io.js"></script>
     <script>
-        const socket = typeof io !== 'undefined' ? io() : { on: () => {}, emit: () => {} };
+        const socket = typeof io !== 'undefined' ? io() : { on: () => {}, emit: () => {}, id: 'local' };
         let selectedGender = 'Khác';
         let selectedSchool = 'Ngẫu nhiên';
         let partnerName = 'Người lạ';
+        let arenaOpponentName = 'Đối thủ';
         let isChatting = false;
         let typingTimeout;
         let audioCtx = null;
+        let myCaroSymbol = 'X';
+        let isMyCaroTurn = false;
 
-        const adjs = [
-            'Chất', 'Ngầu', 'Chill', 'Dễ Thương', 'Lười', 'Vui Tính', 'Bí Ẩn', 'Ngây Thơ',
-            'Hướng Nội', 'Hướng Ngoại', 'Hay Dỗi', 'Thức Khuya', 'Tốt Bụng', 'Mỏ Hỗn', 'Lạnh Lùng',
-            'Overthinking', 'Vô Tri', 'Hệ Chiến', 'Lowkey', 'Simp Chúa', 'Đa Sầu', 'Mộng Mơ',
-            'Hài Hước', 'Nhây Nhựa', 'Tỉnh Táo', 'Ngáo Ngơ', 'Đáng Yêu', 'Chảnh Chọe', 'Hiền Lành'
-        ];
+        function checkAutoNightMode() {
+            const h = new Date().getHours();
+            if (h >= 21 || h < 1) enableNightUI(true);
+        }
 
-        const nouns = [
-            'Cún Con', 'Mèo Mướp', 'Gấu Trúc', 'Cáo Nhỏ', 'Cánh Cụt', 'Thỏ Trắng', 'Sóc Nâu',
-            'Capybara', 'Mèo Béo', 'Chó Shiba', 'Vịt Vàng', 'Ếch Xanh', 'Khủng Long', 'Hải Cẩu',
-            'Trà Sữa', 'Bánh Tráng', 'Khoai Tây', 'Cà Phê Sữa', 'Mì Tôm', 'Xúc Xích', 'Bánh Bao',
-            'Phi Hành Gia', 'Ninja', 'Thám Tử', 'Tổng Tài', 'Pháp Sư', 'Chiến Thần', 'Chúa Hề'
-        ];
+        function enableNightUI(isNight) {
+            const nightSchool = document.getElementById('night-owl-school');
+            const banner = document.getElementById('night-bonus-banner');
+            const btn = document.getElementById('btn-night-mode');
+            if (isNight) {
+                document.body.classList.add('night-mode');
+                nightSchool.style.display = 'flex';
+                banner.textContent = '🌙 Đang trong Khung Giờ Cú Đêm (21h–1h): Nhân đôi x2 điểm mọi trò chơi!';
+                btn.textContent = '☀️ Tắt Cú Đêm';
+            } else {
+                document.body.classList.remove('night-mode');
+                nightSchool.style.display = 'none';
+                banner.textContent = 'Chọn tên, hệ và bấm bắt đầu. Vào phòng 1-1 là chat liền.';
+                btn.textContent = '🌙 Chế độ Cú Đêm';
+            }
+        }
 
-        const vibes = [
-            'Thích Ngủ Nướng', 'Sợ Deadline', 'Nghiện Trà Sữa', 'Hay Quên', 'Thích Đi Dạo',
-            'Đang Chán Đời', 'Cần Người Tám', 'Thức Đến 3h Sáng', 'Sắp Giàu', 'Vừa Chia Tay',
-            'Đang Đói Bụng', 'Thích Nghe Nhạc', 'Hay Cười Một Mình', 'Tâm Hồn Treo Ngược Cành Cây'
-        ];
+        function toggleNightMode() {
+            enableNightUI(!document.body.classList.contains('night-mode'));
+        }
+        checkAutoNightMode();
+
+        const adjs = ['Chất', 'Ngầu', 'Chill', 'Dễ Thương', 'Lười', 'Vui Tính', 'Bí Ẩn', 'Hướng Nội', 'Hay Dỗi', 'Vô Tri', 'Hệ Chiến', 'Lowkey', 'Simp Chúa'];
+        const nouns = ['Cún Con', 'Mèo Mướp', 'Gấu Trúc', 'Cáo Nhỏ', 'Cánh Cụt', 'Capybara', 'Mèo Béo', 'Chó Shiba', 'Trà Sữa', 'Bánh Tráng', 'Phi Hành Gia', 'Chiến Thần'];
+        const vibes = ['Thích Ngủ Nướng', 'Sợ Deadline', 'Nghiện Trà Sữa', 'Cần Người Tám', 'Thức Đến 3h Sáng', 'Sắp Giàu'];
+
+        function refreshMyBadge() {
+            const name = document.getElementById('nickname-input').value.trim();
+            socket.emit('check_my_badge', name);
+        }
 
         function generateRandomName() {
-            const input = document.getElementById('nickname-input');
-            if (!input) return;
-
             const pattern = Math.floor(Math.random() * 3);
             const noun = nouns[Math.floor(Math.random() * nouns.length)];
             let finalName = '';
-
             if (pattern === 0) {
                 const adj = adjs[Math.floor(Math.random() * adjs.length)];
                 const num = Math.floor(Math.random() * 90) + 10;
@@ -553,48 +980,162 @@
                 const adj = adjs[Math.floor(Math.random() * adjs.length)];
                 finalName = `${adj} ${noun}`;
             }
+            const clean = finalName.slice(0, 25);
+            document.getElementById('nickname-input').value = clean;
+            document.getElementById('arena-nickname-input').value = clean;
+            refreshMyBadge();
+        }
+        generateRandomName();
 
-            input.value = finalName.slice(0, 25);
+        document.getElementById('nickname-input').addEventListener('input', (e) => {
+            document.getElementById('arena-nickname-input').value = e.target.value;
+            refreshMyBadge();
+        });
+        document.getElementById('arena-nickname-input').addEventListener('input', (e) => {
+            document.getElementById('nickname-input').value = e.target.value;
+            refreshMyBadge();
+        });
+
+        function switchMainTab(tab) {
+            ['chat-view', 'community-view', 'arena-view', 'leaderboard-view'].forEach(v => document.getElementById(v).style.display = 'none');
+            ['tab-chat', 'tab-community', 'tab-arena', 'tab-lb'].forEach(t => document.getElementById(t).classList.remove('active'));
+
+            if (tab === 'chat') {
+                document.getElementById('chat-view').style.display = 'block';
+                document.getElementById('tab-chat').classList.add('active');
+                refreshMyBadge();
+            } else if (tab === 'community') {
+                document.getElementById('community-view').style.display = 'block';
+                document.getElementById('tab-community').classList.add('active');
+                const box = document.getElementById('community-chat-box');
+                box.scrollTop = box.scrollHeight;
+            } else if (tab === 'arena') {
+                document.getElementById('arena-view').style.display = 'block';
+                document.getElementById('tab-arena').classList.add('active');
+                refreshMyBadge();
+            } else {
+                document.getElementById('leaderboard-view').style.display = 'block';
+                document.getElementById('tab-lb').classList.add('active');
+                socket.emit('get_leaderboard');
+            }
         }
 
-        generateRandomName();
+        // ================= CHAT CỘNG ĐỒNG =================
+        function toggleTopicEditor() {
+            const box = document.getElementById('topic-editor-box');
+            if (box.style.display === 'flex') {
+                box.style.display = 'none';
+            } else {
+                box.style.display = 'flex';
+                const input = document.getElementById('new-topic-input');
+                input.value = document.getElementById('weekly-question-text').textContent;
+                input.focus();
+            }
+        }
+
+        function saveNewTopic() {
+            const question = document.getElementById('new-topic-input').value.trim();
+            if (!question) return;
+            const nickname = document.getElementById('nickname-input').value.trim() || 'Thành viên ẩn danh';
+            socket.emit('update_weekly_question', { question, nickname });
+            document.getElementById('topic-editor-box').style.display = 'none';
+        }
+
+        function sendCommunityMessage() {
+            const input = document.getElementById('community-msg-input');
+            const text = input.value.trim();
+            if (!text) return;
+            const nickname = document.getElementById('nickname-input').value.trim() || 'Ẩn danh';
+            socket.emit('send_community_msg', { text, nickname });
+            input.value = '';
+        }
+
+        function appendCommunityMsg(msg) {
+            const box = document.getElementById('community-chat-box');
+            if (msg.isSystem) {
+                const div = document.createElement('div');
+                div.className = 'msg-sys';
+                div.textContent = msg.text;
+                box.appendChild(div);
+            } else {
+                const isMe = (msg.id === socket.id);
+                const wrapper = document.createElement('div');
+                wrapper.className = `msg-bubble ${isMe ? 'msg-me' : 'msg-stranger'}`;
+
+                const badgeText = msg.badge ? ` [${msg.badge}]` : '';
+                const meta = document.createElement('div');
+                meta.className = 'msg-meta';
+                meta.textContent = `${isMe ? 'Bạn (' + msg.nickname + ')' : msg.nickname}${badgeText} • ${msg.time}`;
+
+                const body = document.createElement('div');
+                body.textContent = msg.text;
+
+                wrapper.appendChild(meta);
+                wrapper.appendChild(body);
+                box.appendChild(wrapper);
+            }
+            box.scrollTop = box.scrollHeight;
+        }
+
+        document.getElementById('community-msg-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendCommunityMessage(); });
+        document.getElementById('new-topic-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') saveNewTopic(); });
+
+        // ================= BẢNG XẾP HẠNG & ÂM THANH =================
+        function renderLeaderboard(list) {
+            const container = document.getElementById('lb-list');
+            if (!list || list.length === 0) {
+                container.innerHTML = '<div class="lb-empty">Chưa có trận nào</div>';
+                return;
+            }
+            const medals = ['🥇', '🥈', '🥉'];
+            container.innerHTML = list.map((item, idx) => {
+                const streakBadge = item.streak >= 2 ? `<span style="color:#d9534f; font-size:12px;"> 🔥Chuỗi ${item.streak}</span>` : '';
+                return `
+                    <div class="lb-row">
+                        <div>
+                            <span class="lb-rank">${medals[idx] || '#' + (idx + 1)}</span>
+                            <span>${escapeHtml(item.name)}</span>
+                            ${streakBadge}
+                            <span style="font-size:12px; opacity:0.75; margin-left:6px;">(${item.wins} thắng)</span>
+                        </div>
+                        <span class="lb-score">${item.score} điểm</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
 
         function unlockAudio() {
             try {
                 const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (!audioCtx) {
-                    audioCtx = new AudioContext();
-                }
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
+                if (!audioCtx) audioCtx = new AudioContext();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
                 const buffer = audioCtx.createBuffer(1, 1, 22050);
                 const source = audioCtx.createBufferSource();
                 source.buffer = buffer;
                 source.connect(audioCtx.destination);
                 source.start(0);
-            } catch (e) {
-                console.log('Lỗi mở khóa âm thanh:', e);
-            }
+            } catch (e) {}
         }
 
         function playMatchSound() {
             try {
                 if (!audioCtx) unlockAudio();
                 if (audioCtx.state === 'suspended') audioCtx.resume();
-
                 const now = audioCtx.currentTime;
-
                 const osc1 = audioCtx.createOscillator();
                 const gain1 = audioCtx.createGain();
                 osc1.type = 'triangle';
                 osc1.frequency.setValueAtTime(523.25, now);
                 gain1.gain.setValueAtTime(0.3, now);
                 gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-                osc1.connect(gain1);
-                gain1.connect(audioCtx.destination);
-                osc1.start(now);
-                osc1.stop(now + 0.25);
+                osc1.connect(gain1); gain1.connect(audioCtx.destination);
+                osc1.start(now); osc1.stop(now + 0.25);
 
                 const osc2 = audioCtx.createOscillator();
                 const gain2 = audioCtx.createGain();
@@ -602,17 +1143,10 @@
                 osc2.frequency.setValueAtTime(659.25, now + 0.12);
                 gain2.gain.setValueAtTime(0.3, now + 0.12);
                 gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-                osc2.connect(gain2);
-                gain2.connect(audioCtx.destination);
-                osc2.start(now + 0.12);
-                osc2.stop(now + 0.45);
-
-                if (navigator.vibrate) {
-                    navigator.vibrate([100, 50, 100]);
-                }
-            } catch (e) {
-                console.log('Không thể phát âm thanh:', e);
-            }
+                osc2.connect(gain2); gain2.connect(audioCtx.destination);
+                osc2.start(now + 0.12); osc2.stop(now + 0.45);
+                if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+            } catch (e) {}
         }
 
         function selectGender(btn, gender) {
@@ -630,20 +1164,50 @@
         function appendMsg(text, type) {
             const chatBox = document.getElementById('chat-box');
             const div = document.createElement('div');
-            div.className = type === 'sys' ? 'msg-sys' : `msg-bubble msg-${type}`;
+            div.className = type === 'sys' ? 'msg-sys' : (type === 'icebreaker' ? 'icebreaker-msg' : `msg-bubble msg-${type}`);
             div.textContent = text;
             chatBox.appendChild(div);
             chatBox.scrollTop = chatBox.scrollHeight;
         }
 
+        function appendArenaLog(text) {
+            const box = document.getElementById('arena-history');
+            const div = document.createElement('div');
+            div.className = 'msg-sys';
+            div.textContent = text;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function setQuickButtonsState(disabled) {
+            ['btn-icebreaker', 'btn-start-wordgame', 'btn-start-caro', 'btn-start-kingvn'].forEach(id => {
+                document.getElementById(id).disabled = disabled;
+            });
+        }
+
+        function hideAllInChatGames() {
+            document.getElementById('word-game-panel').style.display = 'none';
+            document.getElementById('caro-game-panel').style.display = 'none';
+            document.getElementById('king-vn-panel').style.display = 'none';
+        }
+
+        // ================= CHAT 1-1 =================
         function startChat() {
             unlockAudio();
             const nickname = document.getElementById('nickname-input').value.trim();
             document.getElementById('setup-screen').style.display = 'none';
             document.getElementById('chat-screen').style.display = 'flex';
+            hideAllInChatGames();
             document.getElementById('chat-box').innerHTML = '';
             document.getElementById('partner-title').textContent = 'Đang tìm người lạ...';
+            document.getElementById('partner-badge').style.display = 'none';
             document.getElementById('partner-subtitle').textContent = `Hệ: ${selectedSchool}`;
+
+            const heartBtn = document.getElementById('btn-heart');
+            heartBtn.disabled = true;
+            heartBtn.className = 'btn-heart';
+            heartBtn.textContent = '💖 Giữ liên lạc';
+            setQuickButtonsState(true);
 
             socket.emit('find_partner', { nickname, gender: selectedGender, school: selectedSchool });
         }
@@ -653,10 +1217,17 @@
             isChatting = false;
             document.getElementById('msg-input').disabled = true;
             document.getElementById('btn-send').disabled = true;
+            document.getElementById('btn-heart').disabled = true;
+            setQuickButtonsState(true);
+            hideAllInChatGames();
             document.getElementById('typing-indicator').textContent = '';
             document.getElementById('chat-screen').style.display = 'none';
             document.getElementById('setup-screen').style.display = 'grid';
+            refreshMyBadge();
         }
+
+        function drawIcebreaker() { if (isChatting) socket.emit('draw_icebreaker'); }
+        function toggleHeart() { if (isChatting) socket.emit('toggle_heart'); }
 
         function sendMessage() {
             const input = document.getElementById('msg-input');
@@ -669,10 +1240,128 @@
             input.value = '';
         }
 
-        document.getElementById('msg-input').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') sendMessage();
-        });
+        // ================= ĐẤU TRƯỜNG VUA TRÒ CHƠI (3 BỘ MÔN) =================
+        function setArenaButtonsDisabled(disabled) {
+            ['btn-arena-word', 'btn-arena-caro', 'btn-arena-kingvn'].forEach(id => {
+                document.getElementById(id).disabled = disabled;
+            });
+        }
 
+        function findArenaMatch(gameType) {
+            unlockAudio();
+            const nickname = document.getElementById('arena-nickname-input').value.trim();
+            setArenaButtonsDisabled(true);
+            document.getElementById('arena-waiting-msg').textContent = 'Đang tìm đối thủ xứng tầm...';
+            socket.emit('find_arena_match', { nickname, gameType });
+        }
+
+        function leaveArena() {
+            socket.emit('leave_chat');
+            document.getElementById('arena-battle-box').style.display = 'none';
+            document.getElementById('arena-setup').style.display = 'block';
+            setArenaButtonsDisabled(false);
+            document.getElementById('arena-waiting-msg').textContent = '';
+            refreshMyBadge();
+        }
+
+        function submitArenaWord() {
+            const input = document.getElementById('arena-word-input');
+            const word = input.value.trim();
+            if (!word) return;
+            socket.emit('submit_word', word);
+            input.value = '';
+        }
+
+        function submitArenaKingVN() {
+            const input = document.getElementById('arena-kingvn-input');
+            const guess = input.value.trim();
+            if (!guess) return;
+            socket.emit('submit_arena_kingvn', guess);
+            input.value = '';
+        }
+
+        // ================= MINI-GAMES CHUNG =================
+        function startMinigame(type) { if (isChatting) socket.emit('start_minigame', type); }
+        function stopMinigame() { socket.emit('stop_minigame'); }
+
+        function submitWord() {
+            const input = document.getElementById('word-input');
+            const word = input.value.trim();
+            if (!word) return;
+            socket.emit('submit_word', word);
+            input.value = '';
+        }
+
+        function updateGameTurnUI(turnId, word, isChallengeMode) {
+            const isMyTurn = (turnId === socket.id);
+            const nextStart = word.split(' ')[1].toUpperCase();
+
+            if (isChallengeMode) {
+                document.getElementById('arena-current-word').textContent = word;
+                const hintEl = document.getElementById('arena-hint-text');
+                const aInput = document.getElementById('arena-word-input');
+                const aBtn = document.getElementById('btn-arena-submit');
+
+                if (isMyTurn) {
+                    hintEl.textContent = `🔥 LƯỢT CỦA BẠN! Nhập từ bắt đầu bằng "${nextStart}" (15s)`;
+                    hintEl.style.color = '#d9534f';
+                    aInput.disabled = false; aBtn.disabled = false; aInput.focus();
+                } else {
+                    hintEl.textContent = `⏳ Đang đợi ${arenaOpponentName} ra chiêu...`;
+                    hintEl.style.color = '#222';
+                    aInput.disabled = true; aBtn.disabled = true;
+                }
+            } else {
+                document.getElementById('current-game-word').textContent = word;
+                const statusEl = document.getElementById('game-turn-status');
+                const wordInput = document.getElementById('word-input');
+                const submitBtn = document.getElementById('btn-submit-word');
+
+                if (isMyTurn) {
+                    statusEl.textContent = `🔥 Lượt của bạn! Nối từ "${nextStart} ..." (15s)`;
+                    statusEl.style.color = '#d9534f';
+                    wordInput.disabled = false; submitBtn.disabled = false; wordInput.focus();
+                } else {
+                    statusEl.textContent = `⏳ Đang đợi ${partnerName} nối từ...`;
+                    statusEl.style.color = '#222';
+                    wordInput.disabled = true; submitBtn.disabled = true;
+                }
+            }
+        }
+
+        function buildCaroBoard(containerId, cellPrefix, size) {
+            const boardEl = document.getElementById(containerId);
+            boardEl.innerHTML = '';
+            for (let i = 0; i < size * size; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'caro-cell';
+                cell.id = `${cellPrefix}-${i}`;
+                cell.onclick = () => {
+                    if (isMyCaroTurn && !cell.textContent) {
+                        socket.emit('caro_move', i);
+                    }
+                };
+                boardEl.appendChild(cell);
+            }
+        }
+
+        function updateCaroTurnLabel(turnId, isChallengeMode) {
+            isMyCaroTurn = (turnId === socket.id);
+            const label = document.getElementById(isChallengeMode ? 'arena-caro-status' : 'caro-status-text');
+            const opp = isChallengeMode ? arenaOpponentName : partnerName;
+            if (isMyCaroTurn) {
+                label.textContent = `🔥 Lượt của bạn (${myCaroSymbol})`;
+                label.style.color = '#dc2626';
+            } else {
+                label.textContent = `⏳ Đợi ${opp} đánh...`;
+                label.style.color = '#222';
+            }
+        }
+
+        document.getElementById('word-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') submitWord(); });
+        document.getElementById('arena-word-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') submitArenaWord(); });
+        document.getElementById('arena-kingvn-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') submitArenaKingVN(); });
+        document.getElementById('msg-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
         document.getElementById('msg-input').addEventListener('input', () => {
             if (!isChatting) return;
             socket.emit('typing', true);
@@ -680,11 +1369,28 @@
             typingTimeout = setTimeout(() => socket.emit('typing', false), 1500);
         });
 
-        socket.on('online_count', (count) => {
-            document.getElementById('online-count').textContent = count;
+        // ================= SOCKET EVENTS =================
+        socket.on('online_count', (count) => { document.getElementById('online-count').textContent = count; });
+        socket.on('leaderboard_data', (data) => { renderLeaderboard(data); refreshMyBadge(); });
+        socket.on('my_badge_data', (badge) => {
+            document.getElementById('my-current-badge').textContent = badge;
+            document.getElementById('arena-my-badge').textContent = badge;
+        });
+        socket.on('waiting', (msg) => appendMsg(msg, 'sys'));
+
+        socket.on('community_init', (data) => {
+            if (data.topic) {
+                document.getElementById('weekly-question-text').textContent = data.topic.question;
+                document.getElementById('weekly-question-meta').textContent = `Cập nhật bởi: ${data.topic.updatedBy} • ${data.topic.updatedAt}`;
+            }
+            if (data.messages) data.messages.forEach(m => appendCommunityMsg(m));
         });
 
-        socket.on('waiting', (msg) => appendMsg(msg, 'sys'));
+        socket.on('new_community_msg', (msg) => appendCommunityMsg(msg));
+        socket.on('weekly_question_updated', (topic) => {
+            document.getElementById('weekly-question-text').textContent = topic.question;
+            document.getElementById('weekly-question-meta').textContent = `Cập nhật bởi: ${topic.updatedBy} • ${topic.updatedAt}`;
+        });
 
         socket.on('matched', (data) => {
             playMatchSound();
@@ -692,13 +1398,36 @@
             partnerName = data.partner.nickname;
             document.getElementById('partner-title').textContent = `${partnerName} (${data.partner.gender})`;
             document.getElementById('partner-subtitle').textContent = `Hệ: ${data.partner.school}`;
-            appendMsg(data.message, 'sys');
 
-            const input = document.getElementById('msg-input');
-            input.disabled = false;
+            const badgeEl = document.getElementById('partner-badge');
+            badgeEl.textContent = data.partner.badge || '🌱 Tân Binh Chill';
+            badgeEl.style.display = 'inline-block';
+
+            appendMsg(data.message, 'sys');
+            document.getElementById('msg-input').disabled = false;
             document.getElementById('btn-send').disabled = false;
-            input.focus();
+            document.getElementById('btn-heart').disabled = false;
+            setQuickButtonsState(false);
+            document.getElementById('msg-input').focus();
         });
+
+        socket.on('icebreaker_card', (data) => appendMsg(`🎲 [${data.sender} bốc thẻ hỏi nhanh]: ${data.question}`, 'icebreaker'));
+
+        socket.on('heart_status', (status) => {
+            const btn = document.getElementById('btn-heart');
+            if (status.mutual) {
+                btn.className = 'btn-heart mutual';
+                btn.textContent = '💞 Đã mở khóa Info';
+            } else if (status.liked) {
+                btn.className = 'btn-heart liked';
+                btn.textContent = '💗 Đã thả tim (chờ đối phương)';
+            } else {
+                btn.className = 'btn-heart';
+                btn.textContent = '💖 Giữ liên lạc';
+            }
+        });
+
+        socket.on('system_notice', (msg) => appendMsg(msg, 'sys'));
 
         socket.on('receive_message', (msg) => {
             document.getElementById('typing-indicator').textContent = '';
@@ -709,14 +1438,180 @@
             document.getElementById('typing-indicator').textContent = isTyping ? `${partnerName} đang gõ...` : '';
         });
 
-        socket.on('system_warning', (msg) => appendMsg(msg, 'sys'));
+        // Đấu trường Vua Trò Chơi khớp trận
+        socket.on('arena_waiting', (msg) => { document.getElementById('arena-waiting-msg').textContent = msg; });
+        socket.on('arena_matched', (data) => {
+            playMatchSound();
+            arenaOpponentName = data.partnerName;
+            document.getElementById('arena-setup').style.display = 'none';
+            document.getElementById('arena-battle-box').style.display = 'flex';
+            document.getElementById('arena-history').innerHTML = '';
+            document.getElementById('arena-opponent-title').textContent = `⚔️ Đối thủ: ${arenaOpponentName}`;
+            document.getElementById('arena-opponent-badge').textContent = data.partnerBadge || '🌱 Tân Binh Chill';
 
-        socket.on('partner_disconnected', (msg) => {
-            isChatting = false;
-            document.getElementById('msg-input').disabled = true;
-            document.getElementById('btn-send').disabled = true;
-            document.getElementById('typing-indicator').textContent = '';
-            appendMsg(msg, 'sys');
+            // Ẩn tất cả khu vực con rồi bật đúng khu vực bộ môn
+            document.getElementById('arena-word-section').style.display = 'none';
+            document.getElementById('arena-caro-section').style.display = 'none';
+            document.getElementById('arena-word-controls').style.display = 'none';
+            document.getElementById('arena-kingvn-controls').style.display = 'none';
+            document.getElementById('arena-caro-controls').style.display = 'none';
+
+            if (data.gameType === 'word_chain') {
+                document.getElementById('arena-turn-label').textContent = 'Bộ môn: Nối Từ 1-1';
+                document.getElementById('arena-card-subtitle').textContent = 'TỪ HIỆN TẠI CẦN NỐI';
+                document.getElementById('arena-word-section').style.display = 'block';
+                document.getElementById('arena-word-controls').style.display = 'flex';
+            } else if (data.gameType === 'caro') {
+                document.getElementById('arena-turn-label').textContent = 'Bộ môn: Cờ Caro 12x12';
+                document.getElementById('arena-caro-section').style.display = 'block';
+                document.getElementById('arena-caro-controls').style.display = 'flex';
+            } else if (data.gameType === 'king_vn') {
+                document.getElementById('arena-turn-label').textContent = 'Bộ môn: Vua Tiếng Việt';
+                document.getElementById('arena-card-subtitle').textContent = 'GIẢI MÃ CỤM TỪ BỊ ĐẢO CHỮ';
+                document.getElementById('arena-word-section').style.display = 'block';
+                document.getElementById('arena-kingvn-controls').style.display = 'flex';
+            }
+        });
+
+        // Sự kiện Nối Từ
+        socket.on('word_chain_started', (data) => {
+            if (data.isChallengeMode) {
+                appendArenaLog(`🔥 Khai cuộc! Từ đầu tiên: "${data.word}"`);
+                updateGameTurnUI(data.turnId, data.word, true);
+            } else {
+                hideAllInChatGames();
+                document.getElementById('word-game-panel').style.display = 'block';
+                appendMsg(`🎮 ${data.starterName} mở ván Nối Từ! Từ đầu tiên: "${data.word}"`, 'sys');
+                updateGameTurnUI(data.turnId, data.word, false);
+            }
+        });
+
+        socket.on('word_chain_update', (data) => {
+            if (data.isChallengeMode) {
+                appendArenaLog(`🔤 ${data.playerName}: ${data.word} (+${data.pts}đ)`);
+                updateGameTurnUI(data.turnId, data.word, true);
+            } else {
+                appendMsg(`🔤 ${data.playerName}: ${data.word} (+${data.pts}đ)`, 'sys');
+                updateGameTurnUI(data.turnId, data.word, false);
+            }
+        });
+
+        socket.on('word_chain_error', (errMsg) => {
+            if (document.getElementById('arena-battle-box').style.display === 'flex') appendArenaLog(`⚠️ ${errMsg}`);
+            else appendMsg(`⚠️ ${errMsg}`, 'sys');
+        });
+
+        socket.on('word_chain_ended', (data) => {
+            if (data.isChallengeMode) {
+                appendArenaLog(data.reason);
+                document.getElementById('arena-word-input').disabled = true;
+                document.getElementById('btn-arena-submit').disabled = true;
+            } else {
+                hideAllInChatGames();
+                appendMsg(data.reason, 'sys');
+            }
+            if (data.leaderboard) renderLeaderboard(data.leaderboard);
+        });
+
+        // Sự kiện Cờ Caro
+        socket.on('caro_started', (data) => {
+            myCaroSymbol = data.symbols[socket.id] || 'X';
+            if (data.isChallengeMode) {
+                buildCaroBoard('arena-caro-board', 'arena-caro-cell', data.size);
+                appendArenaLog(`⊞ Trận đấu bắt đầu! Bạn cầm quân ${myCaroSymbol}.`);
+                updateCaroTurnLabel(data.turnId, true);
+            } else {
+                hideAllInChatGames();
+                document.getElementById('caro-game-panel').style.display = 'block';
+                buildCaroBoard('caro-board', 'caro-cell', data.size);
+                appendMsg(`⊞ ${data.starterName} đã mở bàn Cờ Caro! Bạn cầm quân ${myCaroSymbol}.`, 'sys');
+                updateCaroTurnLabel(data.turnId, false);
+            }
+        });
+
+        socket.on('caro_update', (data) => {
+            const prefix = data.isChallengeMode ? 'arena-caro-cell' : 'caro-cell';
+            const cell = document.getElementById(`${prefix}-${data.index}`);
+            if (cell) {
+                cell.textContent = data.symbol;
+                cell.classList.add(data.symbol.toLowerCase());
+            }
+            updateCaroTurnLabel(data.turnId, data.isChallengeMode);
+        });
+
+        socket.on('caro_ended', (data) => {
+            if (data.isChallengeMode) {
+                isMyCaroTurn = false;
+                appendArenaLog(data.reason);
+            } else {
+                hideAllInChatGames();
+                appendMsg(data.reason, 'sys');
+            }
+            if (data.leaderboard) renderLeaderboard(data.leaderboard);
+        });
+
+        // Sự kiện Vua Tiếng Việt
+        socket.on('king_vn_started', (data) => {
+            if (data.isChallengeMode) {
+                document.getElementById('arena-current-word').textContent = data.scrambled;
+                document.getElementById('arena-hint-text').textContent = '⚡ Ai gõ đúng cụm từ nhanh nhất sẽ giành chiến thắng!';
+                document.getElementById('arena-kingvn-input').disabled = false;
+                document.getElementById('arena-kingvn-input').focus();
+                appendArenaLog(`🔤 Thử thách: [ ${data.scrambled} ]`);
+            } else {
+                hideAllInChatGames();
+                document.getElementById('king-vn-panel').style.display = 'block';
+                document.getElementById('king-vn-scrambled').textContent = data.scrambled;
+                appendMsg(`🔤 ${data.starterName} mở thử thách Vua Tiếng Việt: [ ${data.scrambled} ]`, 'sys');
+            }
+        });
+
+        socket.on('arena_kingvn_wrong', (data) => {
+            appendArenaLog(`❌ ${data.playerName} đoán "${data.guess}" chưa chính xác!`);
+        });
+
+        socket.on('king_vn_ended', (data) => {
+            if (data.isChallengeMode) {
+                document.getElementById('arena-kingvn-input').disabled = true;
+                appendArenaLog(data.reason);
+            } else {
+                hideAllInChatGames();
+                appendMsg(data.reason, 'sys');
+            }
+            if (data.leaderboard) renderLeaderboard(data.leaderboard);
+        });
+
+        socket.on('minigame_force_ended', (data) => {
+            if (data.isChallengeMode) {
+                isMyCaroTurn = false;
+                appendArenaLog(data.reason);
+                document.getElementById('arena-word-input').disabled = true;
+                document.getElementById('btn-arena-submit').disabled = true;
+                document.getElementById('arena-kingvn-input').disabled = true;
+            } else {
+                hideAllInChatGames();
+                appendMsg(data.reason, 'sys');
+            }
+            if (data.leaderboard) renderLeaderboard(data.leaderboard);
+        });
+
+        socket.on('partner_disconnected', (data) => {
+            if (data.isChallengeMode) {
+                isMyCaroTurn = false;
+                appendArenaLog(data.message);
+                document.getElementById('arena-word-input').disabled = true;
+                document.getElementById('btn-arena-submit').disabled = true;
+                document.getElementById('arena-kingvn-input').disabled = true;
+            } else {
+                isChatting = false;
+                document.getElementById('msg-input').disabled = true;
+                document.getElementById('btn-send').disabled = true;
+                document.getElementById('btn-heart').disabled = true;
+                setQuickButtonsState(true);
+                hideAllInChatGames();
+                document.getElementById('typing-indicator').textContent = '';
+                appendMsg(data.message, 'sys');
+            }
         });
     </script>
 </body>
