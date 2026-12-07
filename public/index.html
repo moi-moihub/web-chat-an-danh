@@ -72,9 +72,9 @@
             display: flex; justify-content: center; align-items: center;
         }
 
-        .header-right-pills { display: flex; align-items: center; gap: 8px; }
+        .header-right-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-        .online-pill, .night-toggle-btn {
+        .online-pill, .night-toggle-btn, .friends-toggle-btn {
             background: var(--white-box);
             color: var(--text-main);
             border: 2.5px solid var(--border-dark);
@@ -85,7 +85,8 @@
             box-shadow: 3px 3px 0 var(--border-dark);
             display: flex; align-items: center; gap: 6px;
         }
-        .night-toggle-btn { cursor: pointer; }
+        .night-toggle-btn, .friends-toggle-btn { cursor: pointer; }
+        .friends-toggle-btn { background: var(--accent-yellow); color: #111; }
         .dot-green { width: 9px; height: 9px; border-radius: 50%; background: #4caf50; display: inline-block; }
 
         .tab-bar {
@@ -115,6 +116,29 @@
             color: #fff;
         }
         body.night-mode .tab-btn.active { color: #111; }
+
+        /* Ngăn kéo Danh Sách Bạn Bè */
+        #friends-drawer {
+            display: none;
+            width: 100%;
+            max-width: 960px;
+            background: var(--white-box);
+            border: 3px solid var(--border-dark);
+            border-radius: 22px;
+            padding: 16px 20px;
+            margin-bottom: 14px;
+            box-shadow: 5px 5px 0 var(--border-dark);
+        }
+        .friend-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1.5px solid rgba(128,128,128,0.2);
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .friend-row:last-child { border-bottom: none; }
 
         .main-wrapper {
             width: 100%;
@@ -302,7 +326,6 @@
             box-shadow: 3px 3px 0 var(--border-dark);
         }
 
-        /* Bảng Game trong phòng chat */
         .in-chat-game-box {
             display: none;
             background: #d8e8d2; color: #111;
@@ -335,7 +358,6 @@
             border-radius: 999px; padding: 9px 12px; font-weight: 700; font-size: 12px; cursor: pointer;
         }
 
-        /* Bàn cờ Caro 12x12 */
         .caro-grid {
             display: grid;
             grid-template-columns: repeat(12, 24px);
@@ -454,7 +476,7 @@
         .btn-save-topic { background: var(--accent-green); border: 2px solid #222; border-radius: 999px; padding: 8px 18px; font-weight: 700; font-size: 13px; cursor: pointer; }
         .community-chat-container { display: flex; flex-direction: column; height: 54vh; }
 
-        /* ================= TAB 3: ĐẤU TRƯỜNG VUA TRÒ CHƠI (3 BỘ MÔN) ================= */
+        /* ================= TAB 3: ĐẤU TRƯỜNG VUA TRÒ CHƠI ================= */
         #arena-view, #leaderboard-view { display: none; }
         .arena-hero {
             background: var(--panel-bg); border: 2.5px solid var(--border-dark);
@@ -510,17 +532,43 @@
         .lb-banner {
             background: #d8e5cf; color: #111; border: 2.5px solid var(--border-dark);
             border-radius: 20px; padding: 16px 20px; display: flex; align-items: center; gap: 12px;
-            margin-bottom: 20px; box-shadow: 4px 4px 0 var(--border-dark);
+            margin-bottom: 16px; box-shadow: 4px 4px 0 var(--border-dark);
         }
         .crown-box {
             width: 40px; height: 40px; border-radius: 12px; background: var(--accent-yellow);
             border: 2px solid var(--border-dark); display: flex; justify-content: center; align-items: center; font-size: 20px;
         }
+        .lb-time-bar {
+            background: var(--panel-bg);
+            border: 2px solid var(--border-dark);
+            border-radius: 999px;
+            padding: 4px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            margin-bottom: 14px;
+        }
+        .lb-time-btn {
+            background: transparent;
+            border: none;
+            border-radius: 999px;
+            padding: 8px 6px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+        .lb-time-btn.active {
+            background: var(--accent-yellow);
+            color: #111;
+            border: 1.5px solid var(--border-dark);
+        }
+
         .lb-card { background: var(--white-box); border: 2.5px solid var(--border-dark); border-radius: 20px; padding: 18px; box-shadow: 4px 4px 0 var(--border-dark); }
         .lb-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
         .top10-pill { background: var(--bg-cream); border: 1.8px solid var(--border-dark); border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 700; }
         .lb-empty { background: var(--panel-bg); border-radius: 14px; padding: 30px; text-align: center; color: var(--text-muted); font-weight: 700; font-size: 14px; }
-        .lb-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1.5px solid rgba(128,128,128,0.2); font-weight: 700; font-size: 14px; }
+        .lb-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1.5px solid rgba(128,128,128,0.2); font-weight: 700; font-size: 14px; gap: 8px; flex-wrap: wrap; }
         .lb-row:last-child { border-bottom: none; }
         .lb-rank { width: 32px; display: inline-block; }
         .lb-score { background: var(--accent-yellow); color: #111; border: 1.5px solid var(--border-dark); border-radius: 999px; padding: 3px 12px; font-size: 12.5px; }
@@ -528,7 +576,7 @@
         @media (max-width: 768px) {
             .setup-grid, .schools-grid, .arena-games-grid { grid-template-columns: 1fr; }
             .main-wrapper { padding: 18px 14px; }
-            .tab-bar { grid-template-columns: repeat(2, 1fr); border-radius: 22px; }
+            .tab-bar, .lb-time-bar { grid-template-columns: repeat(2, 1fr); border-radius: 22px; }
         }
     </style>
 </head>
@@ -540,7 +588,8 @@
                 <span>SonNam<span style="color:#e07a5f">Chill</span></span>
             </div>
             <div class="header-right-pills">
-                <button type="button" class="night-toggle-btn" id="btn-night-mode" onclick="toggleNightMode()">🌙 Chế độ Cú Đêm</button>
+                <button type="button" class="friends-toggle-btn" onclick="toggleFriendsDrawer()">👥 Bạn bè (<span id="friends-count">0</span>)</button>
+                <button type="button" class="night-toggle-btn" id="btn-night-mode" onclick="toggleNightMode()">🌙 Cú Đêm</button>
                 <div class="online-pill">
                     <span class="dot-green"></span>
                     <span><span id="online-count">1</span> online</span>
@@ -553,6 +602,17 @@
             <button type="button" id="tab-community" class="tab-btn" onclick="switchMainTab('community')">🌐 Chat cộng đồng</button>
             <button type="button" id="tab-arena" class="tab-btn" onclick="switchMainTab('arena')">🎮 Vua trò chơi</button>
             <button type="button" id="tab-lb" class="tab-btn" onclick="switchMainTab('lb')">⭐ Bảng xếp hạng</button>
+        </div>
+    </div>
+
+    <!-- NGĂN DANH SÁCH BẠN BÈ -->
+    <div id="friends-drawer">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="font-size:16px;">👥 Danh sách Bạn bè của bạn</h3>
+            <button type="button" class="btn-quick-game" onclick="toggleFriendsDrawer()">✕ Đóng</button>
+        </div>
+        <div id="friends-list-container" style="font-size:13.5px; color:var(--text-muted); font-weight:600;">
+            Chưa có bạn bè nào. Hãy bấm "💖 Kết bạn" khi trò chuyện 1-1 để lưu bạn bè nhé!
         </div>
     </div>
 
@@ -711,7 +771,7 @@
                     <span id="partner-subtitle">Vui lòng đợi trong giây lát</span>
                 </div>
                 <div class="chat-top-actions">
-                    <button type="button" class="btn-heart" id="btn-heart" onclick="toggleHeart()" disabled>💖 Giữ liên lạc</button>
+                    <button type="button" class="btn-heart" id="btn-heart" onclick="toggleHeart()" disabled>💖 Kết bạn</button>
                     <button type="button" class="btn-leave" onclick="leaveChat()">Thoát</button>
                 </div>
             </div>
@@ -798,7 +858,7 @@
         </div>
     </div>
 
-    <!-- TAB 3: ĐẤU TRƯỜNG VUA TRÒ CHƠI (CẢ 3 BỘ MÔN) -->
+    <!-- TAB 3: ĐẤU TRƯỜNG VUA TRÒ CHƠI -->
     <div id="arena-view" class="main-wrapper">
         <div class="top-bar">
             <div>
@@ -890,16 +950,25 @@
         </div>
     </div>
 
-    <!-- TAB 4: BẢNG XẾP HẠNG NÂNG CAO -->
+    <!-- TAB 4: BẢNG XẾP HẠNG (NGÀY / TUẦN / THÁNG / KẺ THỐNG TRỊ) -->
     <div id="leaderboard-view" class="main-wrapper">
         <div class="lb-banner">
             <div class="crown-box">👑</div>
             <div>
                 <h2 style="font-size: 20px;">Vua Trò Chơi — Bảng Vàng Danh Dự</h2>
-                <p style="font-size: 13px; color: #444; font-weight: 600;">Vinh danh cao thủ Nối từ, Cờ Caro và Vua Tiếng Việt</p>
+                <p style="font-size: 13px; color: #444; font-weight: 600;">Vinh danh cao thủ theo Ngày, Tuần, Tháng và Kẻ Thống Trị mọi thời đại</p>
             </div>
         </div>
 
+        <!-- Thanh lọc 4 mốc thời gian -->
+        <div class="lb-time-bar">
+            <button type="button" class="lb-time-btn active" id="lb-time-today" onclick="switchLbTimeframe('today')">📅 Hôm nay</button>
+            <button type="button" class="lb-time-btn" id="lb-time-week" onclick="switchLbTimeframe('week')">🗓️ Tuần này</button>
+            <button type="button" class="lb-time-btn" id="lb-time-month" onclick="switchLbTimeframe('month')">📆 Tháng này</button>
+            <button type="button" class="lb-time-btn" id="lb-time-all" onclick="switchLbTimeframe('all')">👑 Kẻ thống trị</button>
+        </div>
+
+        <!-- Thanh lọc 4 bộ môn -->
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;">
             <button type="button" class="gender-btn active" id="lb-filter-overall" onclick="switchLbCategory('overall')">🏆 Tổng hợp</button>
             <button type="button" class="gender-btn" id="lb-filter-word_chain" onclick="switchLbCategory('word_chain')">🔤 Nối từ</button>
@@ -907,8 +976,10 @@
             <button type="button" class="gender-btn" id="lb-filter-king_vn" onclick="switchLbCategory('king_vn')">📚 Vua Tiếng Việt</button>
         </div>
 
+        <!-- Bục vinh danh Top 3 -->
         <div id="lb-podium" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-bottom:18px;"></div>
 
+        <!-- Danh sách Top 10 chi tiết -->
         <div class="lb-card">
             <div class="lb-card-header">
                 <div style="font-weight: 700; font-size: 16px;" id="lb-category-title">🏆 Bảng Xếp Hạng Tổng Hợp</div>
@@ -919,6 +990,7 @@
             </div>
         </div>
 
+        <!-- Ghim thứ hạng cá nhân -->
         <div id="my-rank-footer" style="margin-top:14px; background:var(--accent-yellow); color:#111; border:2.5px solid var(--border-dark); border-radius:16px; padding:12px 18px; font-weight:700; font-size:14px; display:none; justify-content:space-between; align-items:center; box-shadow:3px 3px 0 var(--border-dark);">
             <span id="my-rank-text">Hạng của bạn: #--</span>
             <span id="my-rank-score">0 điểm</span>
@@ -929,7 +1001,6 @@
     <script>
         const socket = typeof io !== 'undefined' ? io() : { on: () => {}, emit: () => {}, id: 'local' };
 
-        // 1. Khởi tạo ID tài khoản ẩn danh vĩnh viễn trên thiết bị
         let myUserId = localStorage.getItem('sonnam_user_id');
         if (!myUserId) {
             myUserId = 'usr_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
@@ -945,8 +1016,9 @@
         let audioCtx = null;
         let myCaroSymbol = 'X';
         let isMyCaroTurn = false;
-        let cachedLeaderboard = { overall: [], word_chain: [], caro: [], king_vn: [], myRank: null };
+        let cachedLeaderboard = { timeframe: 'today', overall: [], word_chain: [], caro: [], king_vn: [], myRank: null };
         let currentLbCategory = 'overall';
+        let currentLbTimeframe = 'today';
 
         function checkAutoNightMode() {
             const h = new Date().getHours();
@@ -966,7 +1038,7 @@
                 document.body.classList.remove('night-mode');
                 nightSchool.style.display = 'none';
                 banner.textContent = 'Chọn tên, hệ và bấm bắt đầu. Vào phòng 1-1 là chat liền.';
-                btn.textContent = '🌙 Chế độ Cú Đêm';
+                btn.textContent = '🌙 Cú Đêm';
             }
         }
 
@@ -979,9 +1051,9 @@
         const nouns = ['Cún Con', 'Mèo Mướp', 'Gấu Trúc', 'Cáo Nhỏ', 'Cánh Cụt', 'Capybara', 'Mèo Béo', 'Chó Shiba', 'Trà Sữa', 'Bánh Tráng', 'Phi Hành Gia', 'Chiến Thần'];
         const vibes = ['Thích Ngủ Nướng', 'Sợ Deadline', 'Nghiện Trà Sữa', 'Cần Người Tám', 'Thức Đến 3h Sáng', 'Sắp Giàu'];
 
-        function refreshMyBadge() {
+        function syncIdentityWithServer() {
             const name = document.getElementById('nickname-input').value.trim();
-            socket.emit('check_my_badge', { userId: myUserId, nickname: name });
+            socket.emit('register_user', { userId: myUserId, nickname: name });
         }
 
         function generateRandomName() {
@@ -1002,31 +1074,19 @@
             const clean = finalName.slice(0, 25);
             document.getElementById('nickname-input').value = clean;
             document.getElementById('arena-nickname-input').value = clean;
-            localStorage.setItem('sonnam_nickname', clean);
-            refreshMyBadge();
+            syncIdentityWithServer();
         }
 
-        // Khôi phục tên cũ nếu đã lưu, hoặc tạo mới nếu lần đầu truy cập
-        const savedName = localStorage.getItem('sonnam_nickname');
-        if (savedName) {
-            document.getElementById('nickname-input').value = savedName;
-            document.getElementById('arena-nickname-input').value = savedName;
-            refreshMyBadge();
-        } else {
-            generateRandomName();
-        }
+        // Tự động tạo biệt danh mới mỗi lần F5
+        generateRandomName();
 
         document.getElementById('nickname-input').addEventListener('input', (e) => {
-            const cleanName = e.target.value;
-            document.getElementById('arena-nickname-input').value = cleanName;
-            localStorage.setItem('sonnam_nickname', cleanName);
-            refreshMyBadge();
+            document.getElementById('arena-nickname-input').value = e.target.value;
+            syncIdentityWithServer();
         });
         document.getElementById('arena-nickname-input').addEventListener('input', (e) => {
-            const cleanName = e.target.value;
-            document.getElementById('nickname-input').value = cleanName;
-            localStorage.setItem('sonnam_nickname', cleanName);
-            refreshMyBadge();
+            document.getElementById('nickname-input').value = e.target.value;
+            syncIdentityWithServer();
         });
 
         function switchMainTab(tab) {
@@ -1036,7 +1096,7 @@
             if (tab === 'chat') {
                 document.getElementById('chat-view').style.display = 'block';
                 document.getElementById('tab-chat').classList.add('active');
-                refreshMyBadge();
+                syncIdentityWithServer();
             } else if (tab === 'community') {
                 document.getElementById('community-view').style.display = 'block';
                 document.getElementById('tab-community').classList.add('active');
@@ -1045,15 +1105,65 @@
             } else if (tab === 'arena') {
                 document.getElementById('arena-view').style.display = 'block';
                 document.getElementById('tab-arena').classList.add('active');
-                refreshMyBadge();
+                syncIdentityWithServer();
             } else {
                 document.getElementById('leaderboard-view').style.display = 'block';
                 document.getElementById('tab-lb').classList.add('active');
-                socket.emit('get_leaderboard', myUserId);
+                socket.emit('get_leaderboard', { timeframe: currentLbTimeframe, userId: myUserId });
             }
         }
 
-        // ================= BẢNG XẾP HẠNG NÂNG CAO =================
+        // ================= DANH SÁCH BẠN BÈ & LỜI MỜI TRỰC TIẾP =================
+        function toggleFriendsDrawer() {
+            const drawer = document.getElementById('friends-drawer');
+            if (drawer.style.display === 'block') {
+                drawer.style.display = 'none';
+            } else {
+                drawer.style.display = 'block';
+                socket.emit('get_friends');
+            }
+        }
+
+        function renderFriendsList(list) {
+            document.getElementById('friends-count').textContent = list.length;
+            const container = document.getElementById('friends-list-container');
+            if (!list || list.length === 0) {
+                container.innerHTML = 'Chưa có bạn bè nào. Hãy bấm "💖 Kết bạn" khi trò chuyện 1-1 để lưu bạn bè nhé!';
+                return;
+            }
+
+            container.innerHTML = list.map(f => `
+                <div class="friend-row">
+                    <div>
+                        <span style="color:${f.online ? '#16a34a' : '#9ca3af'}; font-size:14px;">●</span>
+                        <strong style="color:var(--text-main);">${escapeHtml(f.nickname)}</strong>
+                        <span class="badge-tag" style="margin-left:6px;">${f.badge}</span>
+                        <span style="font-size:11.5px; margin-left:6px;">(${f.online ? 'Đang online' : 'Offline'})</span>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="btn-quick-game" ${!f.online ? 'disabled' : ''} onclick="inviteUser('${f.userId}', 'chat')">💬 Nhắn tin</button>
+                        <button type="button" class="btn-quick-game" ${!f.online ? 'disabled' : ''} onclick="inviteUser('${f.userId}', 'word_chain')">⚔️ Nối từ</button>
+                        <button type="button" class="btn-quick-game" ${!f.online ? 'disabled' : ''} onclick="inviteUser('${f.userId}', 'caro')">⊞ Caro</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function inviteUser(targetUserId, mode) {
+            unlockAudio();
+            socket.emit('send_direct_invite', { targetUserId, mode });
+        }
+
+        // ================= BẢNG XẾP HẠNG (NGÀY / TUẦN / THÁNG / KẺ THỐNG TRỊ) =================
+        function switchLbTimeframe(tf) {
+            currentLbTimeframe = tf;
+            ['today', 'week', 'month', 'all'].forEach(t => {
+                document.getElementById(`lb-time-${t}`).classList.remove('active');
+            });
+            document.getElementById(`lb-time-${tf}`).classList.add('active');
+            socket.emit('get_leaderboard', { timeframe: tf, userId: myUserId });
+        }
+
         function switchLbCategory(cat) {
             currentLbCategory = cat;
             ['overall', 'word_chain', 'caro', 'king_vn'].forEach(c => {
@@ -1080,11 +1190,7 @@
         }
 
         function renderLeaderboard(payload) {
-            if (Array.isArray(payload)) {
-                cachedLeaderboard.overall = payload.map(u => ({ ...u, displayScore: u.score }));
-            } else if (payload) {
-                cachedLeaderboard = payload;
-            }
+            if (payload) cachedLeaderboard = payload;
 
             const list = cachedLeaderboard[currentLbCategory] || [];
             const podiumEl = document.getElementById('lb-podium');
@@ -1092,7 +1198,7 @@
 
             if (list.length === 0) {
                 podiumEl.innerHTML = '';
-                container.innerHTML = '<div class="lb-empty">Chưa có trận nào ở hạng mục này</div>';
+                container.innerHTML = '<div class="lb-empty">Chưa có trận nào trong khoảng thời gian này</div>';
             } else {
                 const top3Order = [
                     { item: list[1], rank: 2, medal: '🥈', bg: '#f1f5f9', scale: '0.96' },
@@ -1103,6 +1209,11 @@
                 podiumEl.innerHTML = top3Order.map(slot => {
                     if (!slot.item) return '<div></div>';
                     const winRate = slot.item.played > 0 ? Math.round((slot.item.wins / slot.item.played) * 100) : 100;
+                    const challengeMode = currentLbCategory === 'overall' ? 'word_chain' : currentLbCategory;
+                    const challengeBtn = (slot.item.online && slot.item.userId !== myUserId)
+                        ? `<button type="button" class="btn-quick-game" style="margin-top:6px;" onclick="inviteUser('${slot.item.userId}', '${challengeMode}')">⚔️ Thách đấu</button>`
+                        : '';
+
                     return `
                         <div style="background:${slot.bg}; color:#111; border:2.5px solid var(--border-dark); border-radius:18px; padding:14px 10px; text-align:center; box-shadow:4px 4px 0 var(--border-dark); transform:scale(${slot.scale});">
                             <div style="font-size:26px;">${slot.medal}</div>
@@ -1110,15 +1221,20 @@
                             <div style="font-size:11px; font-weight:700; background:#fff; border:1.5px solid #222; border-radius:999px; display:inline-block; padding:2px 8px; margin-bottom:6px;">${getBestSpecialty(slot.item.games)}</div>
                             <div style="font-weight:700; font-size:15px; color:#b91c1c;">${slot.item.displayScore} điểm</div>
                             <div style="font-size:11px; color:#444; font-weight:600;">${slot.item.wins} thắng (${winRate}%)</div>
+                            ${challengeBtn}
                         </div>
                     `;
                 }).join('');
 
                 const medals = ['🥇', '🥈', '🥉'];
+                const challengeMode = currentLbCategory === 'overall' ? 'word_chain' : currentLbCategory;
                 container.innerHTML = list.map((item, idx) => {
                     const winRate = item.played > 0 ? Math.round((item.wins / item.played) * 100) : 100;
                     const streakBadge = item.streak >= 2 ? `<span style="color:#d9534f; font-size:12px;"> 🔥Chuỗi ${item.streak}</span>` : '';
                     const specialty = `<span style="background:var(--bg-cream); border:1.5px solid var(--border-dark); border-radius:999px; padding:1px 8px; font-size:11px; margin-left:6px;">${getBestSpecialty(item.games)}</span>`;
+                    const challengeBtn = (item.online && item.userId !== myUserId)
+                        ? `<button type="button" class="btn-quick-game" onclick="inviteUser('${item.userId}', '${challengeMode}')">⚔️ Thách đấu</button>`
+                        : '';
 
                     return `
                         <div class="lb-row">
@@ -1129,7 +1245,10 @@
                                 ${streakBadge}
                                 <div style="font-size:11.5px; opacity:0.75; margin-left:36px;">${item.wins} trận thắng • Tỷ lệ thắng ${winRate}%</div>
                             </div>
-                            <span class="lb-score">${item.displayScore} điểm</span>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                ${challengeBtn}
+                                <span class="lb-score">${item.displayScore} điểm</span>
+                            </div>
                         </div>
                     `;
                 }).join('');
@@ -1140,6 +1259,8 @@
                 footer.style.display = 'flex';
                 document.getElementById('my-rank-text').textContent = `🏅 Thứ hạng của bạn: #${cachedLeaderboard.myRank.rank} (${cachedLeaderboard.myRank.name})`;
                 document.getElementById('my-rank-score').textContent = `${cachedLeaderboard.myRank.score} điểm`;
+            } else {
+                footer.style.display = 'none';
             }
         }
 
@@ -1305,7 +1426,7 @@
             const heartBtn = document.getElementById('btn-heart');
             heartBtn.disabled = true;
             heartBtn.className = 'btn-heart';
-            heartBtn.textContent = '💖 Giữ liên lạc';
+            heartBtn.textContent = '💖 Kết bạn';
             setQuickButtonsState(true);
 
             socket.emit('find_partner', { userId: myUserId, nickname, gender: selectedGender, school: selectedSchool });
@@ -1322,7 +1443,7 @@
             document.getElementById('typing-indicator').textContent = '';
             document.getElementById('chat-screen').style.display = 'none';
             document.getElementById('setup-screen').style.display = 'grid';
-            refreshMyBadge();
+            syncIdentityWithServer();
         }
 
         function drawIcebreaker() { if (isChatting) socket.emit('draw_icebreaker'); }
@@ -1339,7 +1460,7 @@
             input.value = '';
         }
 
-        // ================= ĐẤU TRƯỜNG VUA TRÒ CHƠI (3 BỘ MÔN) =================
+        // ================= ĐẤU TRƯỜNG VUA TRÒ CHƠI =================
         function setArenaButtonsDisabled(disabled) {
             ['btn-arena-word', 'btn-arena-caro', 'btn-arena-kingvn'].forEach(id => {
                 document.getElementById(id).disabled = disabled;
@@ -1360,7 +1481,7 @@
             document.getElementById('arena-setup').style.display = 'block';
             setArenaButtonsDisabled(false);
             document.getElementById('arena-waiting-msg').textContent = '';
-            refreshMyBadge();
+            syncIdentityWithServer();
         }
 
         function submitArenaWord() {
@@ -1379,7 +1500,6 @@
             input.value = '';
         }
 
-        // ================= MINI-GAMES CHUNG =================
         function startMinigame(type) { if (isChatting) socket.emit('start_minigame', type); }
         function stopMinigame() { socket.emit('stop_minigame'); }
 
@@ -1470,12 +1590,33 @@
 
         // ================= SOCKET EVENTS =================
         socket.on('online_count', (count) => { document.getElementById('online-count').textContent = count; });
-        socket.on('leaderboard_data', (data) => { renderLeaderboard(data); refreshMyBadge(); });
+        socket.on('friends_list_data', (list) => renderFriendsList(list));
+        socket.on('leaderboard_data', (data) => {
+            if (data.timeframe === currentLbTimeframe) renderLeaderboard(data);
+            syncIdentityWithServer();
+        });
         socket.on('my_badge_data', (badge) => {
             document.getElementById('my-current-badge').textContent = badge;
             document.getElementById('arena-my-badge').textContent = badge;
         });
         socket.on('waiting', (msg) => appendMsg(msg, 'sys'));
+        socket.on('toast_notice', (msg) => alert(msg));
+
+        socket.on('receive_direct_invite', (data) => {
+            const modeNames = { chat: 'Trò chuyện riêng', word_chain: 'Nối Từ 1-1', caro: 'Cờ Caro', king_vn: 'Vua Tiếng Việt' };
+            const ok = confirm(`⚔️ ${data.fromNickname} (${data.fromBadge}) mời bạn tham gia: ${modeNames[data.mode]}!\nBạn có đồng ý không?`);
+            socket.emit('respond_direct_invite', {
+                fromUserId: data.fromUserId,
+                mode: data.mode,
+                accepted: ok
+            });
+            if (ok && data.mode !== 'chat') switchMainTab('arena');
+            if (ok && data.mode === 'chat') {
+                document.getElementById('setup-screen').style.display = 'none';
+                document.getElementById('chat-screen').style.display = 'flex';
+                switchMainTab('chat');
+            }
+        });
 
         socket.on('community_init', (data) => {
             if (data.topic) {
@@ -1516,13 +1657,13 @@
             const btn = document.getElementById('btn-heart');
             if (status.mutual) {
                 btn.className = 'btn-heart mutual';
-                btn.textContent = '💞 Đã mở khóa Info';
+                btn.textContent = '💞 Đã là Bạn Bè';
             } else if (status.liked) {
                 btn.className = 'btn-heart liked';
-                btn.textContent = '💗 Đã thả tim (chờ đối phương)';
+                btn.textContent = '💗 Đã gửi lời mời (chờ đối phương)';
             } else {
                 btn.className = 'btn-heart';
-                btn.textContent = '💖 Giữ liên lạc';
+                btn.textContent = '💖 Kết bạn';
             }
         });
 
@@ -1606,7 +1747,7 @@
                 hideAllInChatGames();
                 appendMsg(data.reason, 'sys');
             }
-            if (data.leaderboard) renderLeaderboard(data.leaderboard);
+            socket.emit('get_leaderboard', { timeframe: currentLbTimeframe, userId: myUserId });
         });
 
         socket.on('caro_started', (data) => {
@@ -1642,7 +1783,7 @@
                 hideAllInChatGames();
                 appendMsg(data.reason, 'sys');
             }
-            if (data.leaderboard) renderLeaderboard(data.leaderboard);
+            socket.emit('get_leaderboard', { timeframe: currentLbTimeframe, userId: myUserId });
         });
 
         socket.on('king_vn_started', (data) => {
@@ -1672,7 +1813,7 @@
                 hideAllInChatGames();
                 appendMsg(data.reason, 'sys');
             }
-            if (data.leaderboard) renderLeaderboard(data.leaderboard);
+            socket.emit('get_leaderboard', { timeframe: currentLbTimeframe, userId: myUserId });
         });
 
         socket.on('minigame_force_ended', (data) => {
@@ -1686,7 +1827,7 @@
                 hideAllInChatGames();
                 appendMsg(data.reason, 'sys');
             }
-            if (data.leaderboard) renderLeaderboard(data.leaderboard);
+            socket.emit('get_leaderboard', { timeframe: currentLbTimeframe, userId: myUserId });
         });
 
         socket.on('partner_disconnected', (data) => {
