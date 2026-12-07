@@ -10,7 +10,6 @@ const io = new Server(server);
 app.use(express.static(path.join(__dirname, 'public')));
 
 let waitingUsers = [];
-// 3 hàng đợi riêng cho Đấu trường Vua Trò Chơi
 const waitingArenaQueues = {
     word_chain: [],
     caro: [],
@@ -19,7 +18,7 @@ const waitingArenaQueues = {
 
 const roomGames = new Map();
 const roomLikes = new Map();
-const leaderboard = new Map(); // nickname -> { name, score, wins, streak }
+const leaderboard = new Map(); // userId -> { userId, name, score, wins, played, streak, games }
 
 let weeklyTopic = {
     question: 'Điều gì khiến bạn vui nhất trong tuần này? Chia sẻ ẩn danh cùng mọi người nhé!',
@@ -60,38 +59,95 @@ function getMultiplier() {
     return isNightOwlHour() ? 2 : 1;
 }
 
-function addScore(nickname, basePoints, isWin = false) {
-    if (!nickname) return 0;
+function addScore(userId, nickname, basePoints, isWin = false, gameType = 'word_chain', isLoss = false) {
+    if (!userId) return 0;
+    const cleanName = (nickname || '').trim().slice(0, 25) || 'Người chơi ẩn danh';
     const earned = basePoints * getMultiplier();
-    const current = leaderboard.get(nickname) || { name: nickname, score: 0, wins: 0, streak: 0 };
+
+    const current = leaderboard.get(userId) || {
+        userId,
+        name: cleanName,
+        score: 0,
+        wins: 0,
+        played: 0,
+        streak: 0,
+        games: { word_chain: 0, caro: 0, king_vn: 0 }
+    };
+
+    current.name = cleanName;
     current.score += earned;
+    if (current.games[gameType] !== undefined) {
+        current.games[gameType] += earned;
+    }
+
     if (isWin) {
         current.wins += 1;
+        current.played += 1;
         current.streak += 1;
+    } else if (isLoss) {
+        current.played += 1;
+        current.streak = 0;
     }
-    leaderboard.set(nickname, current);
+
+    leaderboard.set(userId, current);
     return earned;
 }
 
-function resetStreak(nickname) {
-    if (!nickname || !leaderboard.has(nickname)) return;
-    const current = leaderboard.get(nickname);
+function recordLoss(userId, nickname) {
+    if (!userId) return;
+    const cleanName = (nickname || '').trim().slice(0, 25) || 'Người chơi ẩn danh';
+    const current = leaderboard.get(userId) || {
+        userId,
+        name: cleanName,
+        score: 0,
+        wins: 0,
+        played: 0,
+        streak: 0,
+        games: { word_chain: 0, caro: 0, king_vn: 0 }
+    };
+    current.name = cleanName;
+    current.played += 1;
     current.streak = 0;
-    leaderboard.set(nickname, current);
+    leaderboard.set(userId, current);
 }
 
-function getTop10() {
-    return Array.from(leaderboard.values())
+function getLeaderboardPayload(requestUserId = null) {
+    const allUsers = Array.from(leaderboard.values());
+
+    const overall = [...allUsers]
         .sort((a, b) => b.score - a.score || b.wins - a.wins)
-        .slice(0, 10);
+        .slice(0, 10)
+        .map(u => ({ ...u, displayScore: u.score }));
+
+    const byGame = (type) => [...allUsers]
+        .filter(u => (u.games?.[type] || 0) > 0)
+        .sort((a, b) => (b.games[type] || 0) - (a.games[type] || 0))
+        .slice(0, 10)
+        .map(u => ({ ...u, displayScore: u.games[type] }));
+
+    let myRank = null;
+    if (requestUserId) {
+        const sortedAll = [...allUsers].sort((a, b) => b.score - a.score || b.wins - a.wins);
+        const idx = sortedAll.findIndex(u => u.userId === requestUserId);
+        if (idx !== -1) {
+            myRank = { rank: idx + 1, ...sortedAll[idx] };
+        }
+    }
+
+    return {
+        overall,
+        word_chain: byGame('word_chain'),
+        caro: byGame('caro'),
+        king_vn: byGame('king_vn'),
+        myRank
+    };
 }
 
-// Danh hiệu hiển thị ngay từ 0 điểm
-function getUserBadge(nickname) {
-    const cleanName = (nickname || '').trim();
-    const top10 = getTop10();
-    const rankIndex = top10.findIndex(u => u.name === cleanName);
-    const stats = leaderboard.get(cleanName);
+function getUserBadge(userId) {
+    if (!userId) return '🌱 Tân Binh Chill';
+    const allSorted = Array.from(leaderboard.values()).sort((a, b) => b.score - a.score || b.wins - a.wins);
+    const rankIndex = allSorted.findIndex(u => u.userId === userId);
+    const stats = leaderboard.get(userId);
 
     if (rankIndex === 0 && stats && stats.score > 0) return '👑 Top 1 Vua Trò Chơi';
     if (rankIndex > 0 && rankIndex < 3 && stats && stats.score > 0) return '🥈 Top 3 Cao Thủ';
@@ -130,12 +186,16 @@ function initWordChainGame(room, firstTurnId, starterName, isChallengeMode = fal
             const winnerName = winnerSocket?.userData?.nickname || 'Đối phương';
             const loserName = loserSocket?.userData?.nickname || 'Người chơi';
 
-            resetStreak(loserName);
-            const pts = winnerSocket ? addScore(winnerName, 30, true) : 30;
+            if (loserSocket?.userData?.userId) {
+                recordLoss(loserSocket.userData.userId, loserName);
+            }
+            const pts = winnerSocket?.userData?.userId
+                ? addScore(winnerSocket.userData.userId, winnerName, 30, true, 'word_chain', false)
+                : 30;
 
             io.to(room).emit('word_chain_ended', {
                 reason: `⏰ Hết 15 giây! ${loserName} thua cuộc. ${winnerName} thắng (+${pts} điểm)!`,
-                leaderboard: getTop10(),
+                leaderboard: getLeaderboardPayload(),
                 isChallengeMode
             });
             roomGames.delete(room);
@@ -231,14 +291,22 @@ function initKingVietnameseGame(room, starterName, isChallengeMode = false) {
 io.on('connection', (socket) => {
     socket.lastMsgTime = 0;
     socket.emit('online_count', io.engine.clientsCount);
-    socket.emit('leaderboard_data', getTop10());
+    socket.emit('leaderboard_data', getLeaderboardPayload());
     socket.emit('community_init', { topic: weeklyTopic, messages: communityMessages });
 
-    socket.on('get_leaderboard', () => socket.emit('leaderboard_data', getTop10()));
+    socket.on('get_leaderboard', (userId) => {
+        socket.emit('leaderboard_data', getLeaderboardPayload(userId || socket.userData?.userId));
+    });
 
-    // Lấy danh hiệu hiện tại của người dùng
-    socket.on('check_my_badge', (nickname) => {
-        socket.emit('my_badge_data', getUserBadge(nickname));
+    socket.on('check_my_badge', (data) => {
+        const userId = typeof data === 'object' ? data.userId : null;
+        const nickname = typeof data === 'object' ? data.nickname : data;
+        if (userId && leaderboard.has(userId) && nickname) {
+            const entry = leaderboard.get(userId);
+            entry.name = nickname.trim().slice(0, 25) || entry.name;
+            leaderboard.set(userId, entry);
+        }
+        socket.emit('my_badge_data', getUserBadge(userId));
     });
 
     // --- CHAT CỘNG ĐỒNG ---
@@ -251,7 +319,8 @@ io.on('connection', (socket) => {
         if (!text) return;
 
         const nickname = (data?.nickname || '').trim().slice(0, 25) || 'Ẩn danh';
-        const badge = getUserBadge(nickname);
+        const userId = data?.userId || socket.id;
+        const badge = getUserBadge(userId);
         const timeStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 
         const msgObj = { id: socket.id, nickname, badge, text, time: timeStr };
@@ -284,12 +353,13 @@ io.on('connection', (socket) => {
     socket.on('find_partner', (profile) => {
         if (socket.room || waitingUsers.some(u => u.id === socket.id)) return;
 
+        const userId = profile?.userId || socket.id;
         const nickname = (profile?.nickname || '').trim().slice(0, 25) || 'Người lạ ẩn danh';
         const gender = profile?.gender || 'Khác';
         const school = profile?.school || 'Ngẫu nhiên';
-        const badge = getUserBadge(nickname);
+        const badge = getUserBadge(userId);
 
-        socket.userData = { nickname, gender, school, badge };
+        socket.userData = { userId, nickname, gender, school, badge };
 
         let matchIndex = -1;
         if (school !== 'Ngẫu nhiên') {
@@ -367,10 +437,18 @@ io.on('connection', (socket) => {
         if (activeGame && activeGame.type === 'king_vn' && !activeGame.isChallengeMode) {
             if (cleanMsg.toLowerCase() === activeGame.answer) {
                 const winnerName = socket.userData?.nickname || 'Người lạ';
-                const pts = addScore(winnerName, 25, true);
+                const winnerId = socket.userData?.userId || socket.id;
+                const clients = Array.from(io.sockets.adapter.rooms.get(socket.room) || []);
+                const loserSocket = io.sockets.sockets.get(clients.find(id => id !== socket.id));
+
+                if (loserSocket?.userData?.userId) {
+                    recordLoss(loserSocket.userData.userId, loserSocket.userData.nickname);
+                }
+                const pts = addScore(winnerId, winnerName, 25, true, 'king_vn', false);
+
                 io.to(socket.room).emit('king_vn_ended', {
                     reason: `🎉 Chính xác! Đáp án là "${activeGame.answer.toUpperCase()}". ${winnerName} giành chiến thắng (+${pts} điểm)!`,
-                    leaderboard: getTop10(),
+                    leaderboard: getLeaderboardPayload(),
                     isChallengeMode: false
                 });
                 roomGames.delete(socket.room);
@@ -393,15 +471,16 @@ io.on('connection', (socket) => {
         if (socket.room) socket.to(socket.room).emit('partner_typing', Boolean(isTyping));
     });
 
-    // --- ĐẤU TRƯỜNG VUA TRÒ CHƠI (3 BỘ MÔN: NỐI TỪ, CARO, VUA TIẾNG VIỆT) ---
+    // --- ĐẤU TRƯỜNG VUA TRÒ CHƠI ---
     socket.on('find_arena_match', (data) => {
         const gameType = data?.gameType || 'word_chain';
         if (!waitingArenaQueues[gameType]) return;
         if (socket.room || waitingArenaQueues[gameType].some(u => u.id === socket.id)) return;
 
+        const userId = data?.userId || socket.id;
         const nickname = (data?.nickname || '').trim().slice(0, 25) || 'Cao thủ ẩn danh';
-        const badge = getUserBadge(nickname);
-        socket.userData = { nickname, gender: 'Thách đấu', school: 'Đấu trường', badge };
+        const badge = getUserBadge(userId);
+        socket.userData = { userId, nickname, gender: 'Thách đấu', school: 'Đấu trường', badge };
 
         const queue = waitingArenaQueues[gameType];
         if (queue.length > 0) {
@@ -423,13 +502,9 @@ io.on('connection', (socket) => {
                 partnerBadge: socket.userData.badge
             });
 
-            if (gameType === 'word_chain') {
-                initWordChainGame(room, partner.id, 'Hệ thống', true);
-            } else if (gameType === 'caro') {
-                initCaroGame(room, partner.id, 'Hệ thống', true);
-            } else if (gameType === 'king_vn') {
-                initKingVietnameseGame(room, 'Hệ thống', true);
-            }
+            if (gameType === 'word_chain') initWordChainGame(room, partner.id, 'Hệ thống', true);
+            else if (gameType === 'caro') initCaroGame(room, partner.id, 'Hệ thống', true);
+            else if (gameType === 'king_vn') initKingVietnameseGame(room, 'Hệ thống', true);
         } else {
             queue.push(socket);
             const names = { word_chain: 'Nối Từ', caro: 'Cờ Caro', king_vn: 'Vua Tiếng Việt' };
@@ -437,7 +512,6 @@ io.on('connection', (socket) => {
         }
     });
 
-    // Nộp đáp án Vua Tiếng Việt trên Đấu trường
     socket.on('submit_arena_kingvn', (rawGuess) => {
         if (!socket.room || typeof rawGuess !== 'string') return;
         const game = roomGames.get(socket.room);
@@ -445,12 +519,19 @@ io.on('connection', (socket) => {
 
         const cleanGuess = rawGuess.trim().toLowerCase().replace(/\s+/g, ' ');
         const playerName = socket.userData?.nickname || 'Người chơi';
+        const playerId = socket.userData?.userId || socket.id;
 
         if (cleanGuess === game.answer) {
-            const pts = addScore(playerName, 25, true);
+            const clients = Array.from(io.sockets.adapter.rooms.get(socket.room) || []);
+            const loserSocket = io.sockets.sockets.get(clients.find(id => id !== socket.id));
+            if (loserSocket?.userData?.userId) {
+                recordLoss(loserSocket.userData.userId, loserSocket.userData.nickname);
+            }
+
+            const pts = addScore(playerId, playerName, 25, true, 'king_vn', false);
             io.to(socket.room).emit('king_vn_ended', {
                 reason: `🎉 Chính xác! Đáp án là "${game.answer.toUpperCase()}". ${playerName} chiến thắng (+${pts} điểm)!`,
-                leaderboard: getTop10(),
+                leaderboard: getLeaderboardPayload(),
                 isChallengeMode: game.isChallengeMode
             });
             roomGames.delete(socket.room);
@@ -502,13 +583,17 @@ io.on('connection', (socket) => {
 
         if (checkCaroWin(game.board, game.size, index, symbol)) {
             const winnerName = socket.userData?.nickname || 'Người lạ';
+            const winnerId = socket.userData?.userId || socket.id;
             const loserSocket = io.sockets.sockets.get(nextTurnId);
-            if (loserSocket?.userData?.nickname) resetStreak(loserSocket.userData.nickname);
 
-            const pts = addScore(winnerName, 35, true);
+            if (loserSocket?.userData?.userId) {
+                recordLoss(loserSocket.userData.userId, loserSocket.userData.nickname);
+            }
+
+            const pts = addScore(winnerId, winnerName, 35, true, 'caro', false);
             io.to(socket.room).emit('caro_ended', {
                 reason: `🏆 ${winnerName} (${symbol}) đã xếp đủ 5 ô và chiến thắng Cờ Caro (+${pts} điểm)!`,
-                leaderboard: getTop10(),
+                leaderboard: getLeaderboardPayload(),
                 isChallengeMode: game.isChallengeMode
             });
             roomGames.delete(socket.room);
@@ -543,7 +628,8 @@ io.on('connection', (socket) => {
         game.currentWord = cleanWord;
 
         const playerName = socket.userData?.nickname || 'Người lạ';
-        const pts = addScore(playerName, 10, false);
+        const playerId = socket.userData?.userId || socket.id;
+        const pts = addScore(playerId, playerName, 10, false, 'word_chain', false);
 
         const clients = Array.from(io.sockets.adapter.rooms.get(socket.room) || []);
         const nextTurnId = clients.find(id => id !== socket.id);
@@ -571,14 +657,16 @@ io.on('connection', (socket) => {
         const winnerSocket = io.sockets.sockets.get(winnerId);
 
         const loserName = socket.userData?.nickname || 'Người lạ';
+        const loserUserId = socket.userData?.userId || socket.id;
         const winnerName = winnerSocket?.userData?.nickname || 'Đối phương';
+        const winnerUserId = winnerSocket?.userData?.userId || winnerId;
 
-        resetStreak(loserName);
-        const pts = winnerSocket ? addScore(winnerName, 30, true) : 30;
+        recordLoss(loserUserId, loserName);
+        const pts = addScore(winnerUserId, winnerName, 30, true, game.type, false);
 
         io.to(socket.room).emit('minigame_force_ended', {
             reason: `🏳️ ${loserName} đã đầu hàng! ${winnerName} thắng (+${pts} điểm)!`,
-            leaderboard: getTop10(),
+            leaderboard: getLeaderboardPayload(),
             isChallengeMode: game.isChallengeMode || false
         });
         roomGames.delete(socket.room);
