@@ -41,7 +41,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 18px;
+            padding: 16px;
             color: var(--text-main);
             transition: background-color 0.3s, color 0.3s;
         }
@@ -146,7 +146,7 @@
             border: 3px solid var(--border-dark);
             border-radius: 28px;
             box-shadow: 6px 6px 0 var(--border-dark);
-            padding: 24px 28px;
+            padding: 22px 26px;
             position: relative;
         }
 
@@ -154,9 +154,9 @@
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
-        .top-bar h1 { font-size: 25px; font-weight: 700; margin-bottom: 4px; }
+        .top-bar h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
         .top-bar p { font-size: 13.5px; color: var(--text-muted); font-weight: 600; }
 
         .brand-badge {
@@ -293,36 +293,62 @@
         }
         .schools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
+        /* ================= ĐỒNG HỒ ĐẾM NGƯỢC & NHÁY CẢNH BÁO 3 GIÂY ================= */
+        .timer-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #fff;
+            color: #111;
+            border: 2px solid var(--border-dark);
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 13.5px;
+            font-weight: 700;
+            box-shadow: 2px 2px 0 var(--border-dark);
+            transition: background-color 0.15s, color 0.15s;
+        }
+        .timer-pill.urgent-3s {
+            background: #ef4444;
+            color: #ffffff;
+            border-color: #7f1d1d;
+            animation: blink3s 0.4s infinite alternate;
+        }
+        @keyframes blink3s {
+            from { transform: scale(1); opacity: 1; box-shadow: 0 0 8px #ef4444; }
+            to { transform: scale(1.12); opacity: 0.65; box-shadow: 0 0 18px #dc2626; }
+        }
+
         /* ================= PHÒNG CHAT 1-1 ================= */
-        #chat-screen { display: none; flex-direction: column; height: 76vh; }
+        #chat-screen { display: none; flex-direction: column; height: 78vh; }
         .chat-top {
             display: flex; justify-content: space-between; align-items: center;
-            padding-bottom: 12px; border-bottom: 2.5px solid var(--border-dark); margin-bottom: 10px;
-            gap: 10px; flex-wrap: wrap;
+            padding-bottom: 10px; border-bottom: 2.5px solid var(--border-dark); margin-bottom: 10px;
+            gap: 8px; flex-wrap: wrap;
         }
-        .partner-info h3 { font-size: 16.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .partner-info h3 { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .badge-tag {
             background: var(--accent-yellow); color: #111;
             border: 1.5px solid var(--border-dark); border-radius: 999px;
-            padding: 2px 10px; font-size: 11.5px; font-weight: 700;
+            padding: 2px 10px; font-size: 11px; font-weight: 700;
         }
         .partner-info span { font-size: 12px; color: var(--text-muted); font-weight: 600; }
 
-        .chat-top-actions { display: flex; gap: 8px; }
+        .chat-top-actions { display: flex; gap: 6px; flex-wrap: wrap; }
         .btn-heart {
             background: var(--white-box); color: var(--text-main);
             border: 2.5px solid var(--border-dark); border-radius: 999px;
-            padding: 7px 14px; font-weight: 700; font-size: 13px;
-            cursor: pointer; box-shadow: 3px 3px 0 var(--border-dark);
+            padding: 6px 12px; font-weight: 700; font-size: 12.5px;
+            cursor: pointer; box-shadow: 2px 2px 0 var(--border-dark);
         }
         .btn-heart.liked { background: #ffccd5; color: #b91c1c; }
         .btn-heart.mutual { background: #f43f5e; color: #fff; }
 
         .btn-leave {
             background: #f28b82; color: #111; border: 2.5px solid var(--border-dark);
-            border-radius: 999px; padding: 7px 16px;
-            font-weight: 700; font-size: 13px; cursor: pointer;
-            box-shadow: 3px 3px 0 var(--border-dark);
+            border-radius: 999px; padding: 6px 14px;
+            font-weight: 700; font-size: 12.5px; cursor: pointer;
+            box-shadow: 2px 2px 0 var(--border-dark);
         }
 
         .in-chat-game-box {
@@ -330,15 +356,15 @@
             background: #d8e8d2; color: #111;
             border: 2.5px solid var(--border-dark);
             border-radius: 18px;
-            padding: 12px 16px;
-            margin-bottom: 10px;
+            padding: 10px 14px;
+            margin-bottom: 8px;
             box-shadow: 3px 3px 0 var(--border-dark);
         }
         .game-panel-top {
             display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;
         }
         .game-word-display {
-            font-size: 15px; font-weight: 700;
+            font-size: 14.5px; font-weight: 700;
             background: #fff; padding: 4px 12px; border-radius: 999px;
             border: 2px solid var(--border-dark);
         }
@@ -347,37 +373,66 @@
         #word-input, #arena-word-input, #arena-kingvn-input {
             flex: 1; background: #fff; color: #111; border: 2.5px solid var(--border-dark);
             border-radius: 999px; padding: 9px 14px; font-size: 14px; font-weight: 700; outline: none;
+            min-width: 0;
         }
         .btn-game-submit {
             background: var(--accent-yellow); color: #111; border: 2.5px solid var(--border-dark);
-            border-radius: 999px; padding: 9px 16px; font-weight: 700; font-size: 13px; cursor: pointer;
+            border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 13px; cursor: pointer;
+            box-shadow: 2px 2px 0 var(--border-dark); white-space: nowrap;
         }
         .btn-game-quit {
             background: #f28b82; color: #111; border: 2.5px solid var(--border-dark);
-            border-radius: 999px; padding: 9px 12px; font-weight: 700; font-size: 12px; cursor: pointer;
+            border-radius: 999px; padding: 8px 12px; font-weight: 700; font-size: 12px; cursor: pointer;
+            box-shadow: 2px 2px 0 var(--border-dark); white-space: nowrap;
         }
 
-        .caro-grid {
-            display: grid;
-            grid-template-columns: repeat(12, 24px);
-            grid-template-rows: repeat(12, 24px);
-            gap: 2px;
-            justify-content: center;
+        /* ================= BÀN CỜ CARO 30x30 & NƯỚC ĐI CUỐI CÙNG ================= */
+        .caro-scroll-wrapper {
+            width: 100%;
+            max-width: 100%;
+            max-height: 56vh;
+            overflow: auto;
             background: #222;
             padding: 4px;
-            border-radius: 10px;
-            margin: 8px auto 0;
-            width: fit-content;
+            border-radius: 12px;
+            margin: 6px auto 0;
+            border: 2px solid var(--border-dark);
+        }
+        .caro-grid {
+            display: grid;
+            grid-template-columns: repeat(30, 26px);
+            grid-template-rows: repeat(30, 26px);
+            gap: 1px;
+            background: #333;
+            width: max-content;
+            margin: 0 auto;
         }
         .caro-cell {
-            width: 24px; height: 24px;
-            background: #fff;
-            display: flex; justify-content: center; align-items: center;
-            font-size: 14px; font-weight: 700; cursor: pointer; user-select: none;
+            width: 26px;
+            height: 26px;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.15s;
         }
         .caro-cell:hover { background: #fef3c7; }
         .caro-cell.x { color: #dc2626; }
         .caro-cell.o { color: #2563eb; }
+
+        .caro-cell.last-move {
+            background-color: #fde047 !important;
+            box-shadow: inset 0 0 0 2px #ca8a04;
+            animation: lastMovePop 0.35s ease-out;
+        }
+        @keyframes lastMovePop {
+            0% { transform: scale(1.25); background-color: #facc15; }
+            100% { transform: scale(1); }
+        }
 
         #chat-box, #community-chat-box {
             flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
@@ -385,7 +440,7 @@
             border-radius: 18px; margin-bottom: 8px;
         }
         .msg-bubble {
-            max-width: 76%; padding: 10px 15px; border: 2px solid var(--border-dark);
+            max-width: 78%; padding: 9px 14px; border: 2px solid var(--border-dark);
             border-radius: 16px; font-size: 14px; font-weight: 600;
             box-shadow: 3px 3px 0 var(--border-dark); word-wrap: break-word;
         }
@@ -394,7 +449,13 @@
         .msg-meta { font-size: 11px; font-weight: 700; opacity: 0.85; margin-bottom: 3px; }
         .msg-sys {
             align-self: center; background: #eadbc0; color: #3f311d; border: 1.5px solid var(--border-dark);
-            padding: 6px 14px; border-radius: 16px; font-size: 12.5px; font-weight: 700; text-align: center;
+            padding: 5px 12px; border-radius: 14px; font-size: 12.5px; font-weight: 700; text-align: center;
+            max-width: 94%;
+        }
+        .msg-mistake {
+            align-self: center; background: #fee2e2; color: #991b1b; border: 1.5px solid #dc2626;
+            padding: 5px 12px; border-radius: 14px; font-size: 12.5px; font-weight: 700; text-align: center;
+            max-width: 94%;
         }
         .icebreaker-msg {
             align-self: center; background: #fef08a; color: #111; border: 2px solid var(--border-dark);
@@ -402,14 +463,14 @@
             box-shadow: 3px 3px 0 var(--border-dark); text-align: center; max-width: 88%;
         }
 
-        #typing-indicator { height: 18px; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; padding-left: 6px; }
+        #typing-indicator { height: 18px; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; padding-left: 6px; }
 
         .quick-play-bar {
             background: var(--white-box);
             border: 2.5px solid var(--border-dark);
-            border-radius: 20px;
+            border-radius: 18px;
             padding: 8px 12px;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -419,16 +480,16 @@
         }
         .quick-play-left { display: flex; align-items: center; gap: 8px; }
         .gamepad-icon {
-            width: 32px; height: 32px; border-radius: 50%;
+            width: 30px; height: 30px; border-radius: 50%;
             background: var(--accent-yellow); color: #111; border: 2px solid var(--border-dark);
-            display: flex; justify-content: center; align-items: center; font-size: 15px;
+            display: flex; justify-content: center; align-items: center; font-size: 14px;
         }
         .quick-play-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
         .btn-quick-game {
             background: var(--bg-cream); color: var(--text-main);
             border: 2px solid var(--border-dark);
             border-radius: 999px;
-            padding: 5px 12px;
+            padding: 5px 11px;
             font-size: 12px;
             font-weight: 700;
             cursor: pointer;
@@ -437,17 +498,18 @@
         .btn-quick-game:hover { background: var(--accent-green); color: #111; }
         .btn-quick-game:disabled { opacity: 0.45; cursor: not-allowed; }
 
-        .chat-input-bar { display: flex; gap: 10px; }
-        #msg-input, #community-msg-input {
+        .chat-input-bar { display: flex; gap: 8px; }
+        #msg-input, #community-msg-input, #arena-chat-input {
             flex: 1; background: var(--white-box); color: var(--text-main);
             border: 2.5px solid var(--border-dark);
-            border-radius: 999px; padding: 12px 18px; font-size: 14.5px; font-weight: 600;
+            border-radius: 999px; padding: 10px 16px; font-size: 14px; font-weight: 600;
             box-shadow: 3px 3px 0 var(--border-dark); outline: none;
+            min-width: 0;
         }
-        #btn-send, #btn-community-send {
+        #btn-send, #btn-community-send, #btn-arena-chat-send {
             background: var(--accent-green); color: #111; border: 2.5px solid var(--border-dark);
-            border-radius: 999px; padding: 0 22px; font-weight: 700; font-size: 14.5px;
-            cursor: pointer; box-shadow: 3px 3px 0 var(--border-dark);
+            border-radius: 999px; padding: 0 20px; font-weight: 700; font-size: 14px;
+            cursor: pointer; box-shadow: 3px 3px 0 var(--border-dark); white-space: nowrap;
         }
         #btn-send:disabled, #msg-input:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -475,7 +537,7 @@
         .btn-save-topic { background: var(--accent-green); border: 2px solid #222; border-radius: 999px; padding: 8px 18px; font-weight: 700; font-size: 13px; cursor: pointer; }
         .community-chat-container { display: flex; flex-direction: column; height: 54vh; }
 
-        /* ================= TAB 3: ĐẤU TRƯỜNG VUA TRÒ CHƠI ================= */
+        /* ================= TAB 3: ĐẤU TRƯỜNG VUA TRÒ CHƠI & KHUNG CHAT CUỐI TRANG ================= */
         #arena-view, #leaderboard-view { display: none; }
         .arena-hero {
             background: var(--panel-bg); border: 2.5px solid var(--border-dark);
@@ -515,17 +577,44 @@
         .btn-arena-play:hover { background: var(--accent-green); }
         .btn-arena-play:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        #arena-battle-box { display: none; flex-direction: column; gap: 12px; }
+        #arena-battle-box { display: none; flex-direction: column; gap: 10px; }
         .arena-word-card {
             background: #d8e8d2; color: #111; border: 2.5px solid var(--border-dark);
-            border-radius: 20px; padding: 18px; text-align: center; box-shadow: 4px 4px 0 var(--border-dark);
+            border-radius: 20px; padding: 14px 16px; text-align: center; box-shadow: 4px 4px 0 var(--border-dark);
         }
-        .arena-big-word { font-size: 26px; font-weight: 700; color: #d9534f; text-transform: uppercase; margin: 8px 0; }
+        .arena-big-word { font-size: 24px; font-weight: 700; color: #d9534f; text-transform: uppercase; margin: 6px 0; }
+
+        .arena-chat-wrapper {
+            background: var(--panel-bg);
+            border: 2.5px solid var(--border-dark);
+            border-radius: 20px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 3px 3px 0 var(--border-dark);
+            margin-top: 4px;
+        }
+        .arena-chat-header {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 4px;
+        }
         #arena-history {
-            height: 180px; overflow-y: auto; background: var(--panel-bg);
-            border: 2px solid var(--border-dark); border-radius: 16px;
-            padding: 12px; display: flex; flex-direction: column; gap: 8px;
+            height: 165px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 6px;
+            background: rgba(255,255,255,0.45);
+            border-radius: 12px;
         }
+        body.night-mode #arena-history { background: rgba(0,0,0,0.2); }
 
         /* ================= TAB 4: BẢNG XẾP HẠNG ================= */
         .lb-banner {
@@ -592,10 +681,7 @@
             max-width: 340px;
             pointer-events: none;
         }
-        #custom-toast.show {
-            transform: translateY(0);
-            opacity: 1;
-        }
+        #custom-toast.show { transform: translateY(0); opacity: 1; }
 
         #invite-modal-overlay {
             display: none;
@@ -623,40 +709,27 @@
             from { transform: scale(0.88); opacity: 0; }
             to { transform: scale(1); opacity: 1; }
         }
-        .invite-modal-actions {
-            display: flex;
-            gap: 12px;
-            margin-top: 18px;
-        }
+        .invite-modal-actions { display: flex; gap: 12px; margin-top: 18px; }
         .btn-modal-accept {
-            flex: 1;
-            background: var(--accent-green);
-            color: #111;
-            border: 2.5px solid var(--border-dark);
-            border-radius: 999px;
-            padding: 10px;
-            font-weight: 700;
-            font-size: 14px;
-            cursor: pointer;
+            flex: 1; background: var(--accent-green); color: #111;
+            border: 2.5px solid var(--border-dark); border-radius: 999px;
+            padding: 10px; font-weight: 700; font-size: 14px; cursor: pointer;
             box-shadow: 3px 3px 0 var(--border-dark);
         }
         .btn-modal-decline {
-            flex: 1;
-            background: #f28b82;
-            color: #111;
-            border: 2.5px solid var(--border-dark);
-            border-radius: 999px;
-            padding: 10px;
-            font-weight: 700;
-            font-size: 14px;
-            cursor: pointer;
+            flex: 1; background: #f28b82; color: #111;
+            border: 2.5px solid var(--border-dark); border-radius: 999px;
+            padding: 10px; font-weight: 700; font-size: 14px; cursor: pointer;
             box-shadow: 3px 3px 0 var(--border-dark);
         }
 
         @media (max-width: 768px) {
+            body { padding: 10px; }
             .setup-grid, .schools-grid, .arena-games-grid { grid-template-columns: 1fr; }
-            .main-wrapper { padding: 18px 14px; }
-            .tab-bar, .lb-time-bar { grid-template-columns: repeat(2, 1fr); border-radius: 22px; }
+            .main-wrapper { padding: 16px 12px; border-radius: 22px; }
+            .tab-bar, .lb-time-bar { grid-template-columns: repeat(2, 1fr); border-radius: 20px; }
+            .caro-scroll-wrapper { max-height: 48vh; }
+            #arena-history { height: 140px; }
         }
     </style>
 </head>
@@ -856,10 +929,14 @@
                 </div>
             </div>
 
+            <!-- Nối từ trong Chat -->
             <div id="word-game-panel" class="in-chat-game-box">
                 <div class="game-panel-top">
                     <div class="game-word-display">Từ hiện tại: <span id="current-game-word">...</span></div>
-                    <div style="font-size: 13px; font-weight: 700;" id="game-turn-status">Đợi lượt...</div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span style="font-size: 13px; font-weight: 700;" id="game-turn-status">Đợi lượt...</span>
+                        <span class="timer-pill" id="chat-word-timer">⏱️ 15s</span>
+                    </div>
                 </div>
                 <div class="game-controls-row">
                     <input type="text" id="word-input" placeholder="Nhập từ nối 2 tiếng..." autocomplete="off">
@@ -868,18 +945,28 @@
                 </div>
             </div>
 
+            <!-- Caro 30x30 trong Chat -->
             <div id="caro-game-panel" class="in-chat-game-box">
                 <div class="game-panel-top">
-                    <div class="game-word-display" id="caro-status-text">Cờ Caro 12x12</div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <div class="game-word-display" id="caro-status-text">Cờ Caro 30x30</div>
+                        <span class="timer-pill" id="chat-caro-timer">⏱️ 20s</span>
+                    </div>
                     <button type="button" class="btn-game-quit" onclick="stopMinigame()">Đầu hàng</button>
                 </div>
-                <div id="caro-board" class="caro-grid"></div>
+                <div class="caro-scroll-wrapper">
+                    <div id="caro-board" class="caro-grid"></div>
+                </div>
             </div>
 
+            <!-- Vua Tiếng Việt trong Chat -->
             <div id="king-vn-panel" class="in-chat-game-box">
                 <div class="game-panel-top">
                     <div class="game-word-display">Sắp xếp chữ: <span id="king-vn-scrambled">...</span></div>
-                    <button type="button" class="btn-game-quit" onclick="stopMinigame()">Bỏ cuộc</button>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span class="timer-pill" id="chat-kingvn-timer">⏱️ 60s</span>
+                        <button type="button" class="btn-game-quit" onclick="stopMinigame()">Bỏ cuộc</button>
+                    </div>
                 </div>
                 <div style="font-size: 12.5px; font-weight: 700;">💡 Gõ đáp án đúng trực tiếp vào khung chat bên dưới!</div>
             </div>
@@ -898,7 +985,7 @@
                 <div class="quick-play-buttons">
                     <button type="button" class="btn-quick-game" id="btn-icebreaker" onclick="drawIcebreaker()" disabled>🎲 Hỏi nhanh</button>
                     <button type="button" class="btn-quick-game" id="btn-start-wordgame" onclick="startMinigame('word_chain')" disabled>➔ Nối từ</button>
-                    <button type="button" class="btn-quick-game" id="btn-start-caro" onclick="startMinigame('caro')" disabled>⊞ Caro</button>
+                    <button type="button" class="btn-quick-game" id="btn-start-caro" onclick="startMinigame('caro')" disabled>⊞ Caro 30x30</button>
                     <button type="button" class="btn-quick-game" id="btn-start-kingvn" onclick="startMinigame('king_vn')" disabled>🔤 Vua TV</button>
                 </div>
             </div>
@@ -969,8 +1056,8 @@
 
                 <div class="arena-mode-card">
                     <div>
-                        <h3>⊞ Cờ Caro 12x12</h3>
-                        <p>Đấu trí X/O trực tiếp trên bàn cờ 12x12. Xếp đủ 5 ô liên tiếp thắng +35đ.</p>
+                        <h3>⊞ Cờ Caro 30x30</h3>
+                        <p>Đấu trí X/O (20 giây/nước) trên bàn cờ lớn 30x30. Xếp đủ 5 ô liên tiếp thắng +35đ.</p>
                     </div>
                     <button type="button" class="btn-arena-play" id="btn-arena-caro" onclick="findArenaMatch('caro')">Đấu Cờ Caro ⚔️</button>
                 </div>
@@ -978,7 +1065,7 @@
                 <div class="arena-mode-card">
                     <div>
                         <h3>🔤 Vua Tiếng Việt</h3>
-                        <p>Giải mã cụm từ bị đảo lộn chữ cái nhanh hơn đối thủ để ăn trọn +25đ.</p>
+                        <p>Giải mã cụm từ bị đảo lộn chữ cái trong 1 phút (60s) để ăn trọn +25đ.</p>
                     </div>
                     <button type="button" class="btn-arena-play" id="btn-arena-kingvn" onclick="findArenaMatch('king_vn')">Đấu Vua TV ⚔️</button>
                 </div>
@@ -996,36 +1083,63 @@
                     </h3>
                     <span id="arena-turn-label">Đang chuẩn bị...</span>
                 </div>
-                <button type="button" class="btn-leave" onclick="leaveArena()">Rời đấu trường</button>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn-game-submit" id="btn-arena-play-again" style="display:none;" onclick="playAgainArena()">🔄 Chơi lại</button>
+                    <button type="button" class="btn-leave" onclick="leaveArena()">Rời đấu trường</button>
+                </div>
             </div>
 
+            <!-- Khu vực Nối Từ & Vua Tiếng Việt trên Đấu trường -->
             <div id="arena-word-section" class="arena-word-card">
-                <div style="font-size: 12.5px; font-weight: 700; color: #555;" id="arena-card-subtitle">TỪ HIỆN TẠI CẦN NỐI</div>
+                <div style="display:flex; justify-content:center; align-items:center; gap:8px; margin-bottom:4px;">
+                    <span style="font-size: 12.5px; font-weight: 700; color: #555;" id="arena-card-subtitle">TỪ HIỆN TẠI CẦN NỐI</span>
+                    <span class="timer-pill" id="arena-word-timer">⏱️ 15s</span>
+                </div>
                 <div class="arena-big-word" id="arena-current-word">...</div>
                 <div style="font-size: 13.5px; font-weight: 700;" id="arena-hint-text">Đợi lượt...</div>
             </div>
 
+            <!-- Khu vực Cờ Caro 30x30 trên Đấu trường -->
             <div id="arena-caro-section" class="arena-word-card" style="display:none;">
-                <div style="font-size: 15px; font-weight: 700;" id="arena-caro-status">Bàn cờ Caro 12x12</div>
-                <div id="arena-caro-board" class="caro-grid"></div>
+                <div style="display:flex; justify-content:center; align-items:center; gap:10px; margin-bottom:4px;">
+                    <span style="font-size: 15px; font-weight: 700;" id="arena-caro-status">Bàn cờ Caro 30x30</span>
+                    <span class="timer-pill" id="arena-caro-timer">⏱️ 20s</span>
+                </div>
+                <div class="caro-scroll-wrapper">
+                    <div id="arena-caro-board" class="caro-grid"></div>
+                </div>
             </div>
 
-            <div id="arena-history"></div>
-
+            <!-- Thanh nhập cho Nối Từ -->
             <div id="arena-word-controls" class="game-controls-row">
                 <input type="text" id="arena-word-input" placeholder="Nhập từ nối 2 tiếng rồi nhấn Enter..." autocomplete="off">
                 <button type="button" class="btn-game-submit" id="btn-arena-submit" onclick="submitArenaWord()">Gửi từ ➔</button>
                 <button type="button" class="btn-game-quit" onclick="stopMinigame()">Đầu hàng</button>
             </div>
 
+            <!-- Thanh nhập cho Vua Tiếng Việt -->
             <div id="arena-kingvn-controls" class="game-controls-row" style="display:none;">
                 <input type="text" id="arena-kingvn-input" placeholder="Gõ cụm từ đúng rồi nhấn Enter..." autocomplete="off">
                 <button type="button" class="btn-game-submit" onclick="submitArenaKingVN()">Đoán từ ➔</button>
                 <button type="button" class="btn-game-quit" onclick="stopMinigame()">Bỏ cuộc</button>
             </div>
 
+            <!-- Nút đầu hàng cho Caro -->
             <div id="arena-caro-controls" style="display:none; justify-content:center;">
                 <button type="button" class="btn-game-quit" onclick="stopMinigame()">🏳️ Đầu hàng ván Caro</button>
+            </div>
+
+            <!-- Khung Chat & Nhật ký trận đấu ở cuối trang cho tất cả trò chơi -->
+            <div class="arena-chat-wrapper">
+                <div class="arena-chat-header">
+                    <span>💬 Trò chuyện & Diễn biến trận đấu</span>
+                    <span>Nhấn Enter để gửi</span>
+                </div>
+                <div id="arena-history"></div>
+                <div class="chat-input-bar">
+                    <input type="text" id="arena-chat-input" placeholder="Nhắn tin với đối thủ trong lúc đấu..." autocomplete="off">
+                    <button type="button" id="btn-arena-chat-send" onclick="sendArenaChat()">Gửi</button>
+                </div>
             </div>
         </div>
     </div>
@@ -1101,6 +1215,7 @@
         let selectedSchool = 'Ngẫu nhiên';
         let partnerName = 'Người lạ';
         let arenaOpponentName = 'Đối thủ';
+        let currentArenaGameType = 'word_chain';
         let isChatting = false;
         let typingTimeout;
         let audioCtx = null;
@@ -1110,15 +1225,48 @@
         let currentLbCategory = 'overall';
         let currentLbTimeframe = 'today';
         let toastTimer = null;
+        let activeCountdownInterval = null;
 
         function showCustomToast(msg) {
             const toast = document.getElementById('custom-toast');
             toast.textContent = msg;
             toast.classList.add('show');
             if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.remove('show');
-            }, 3500);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        // ================= ĐỒNG HỒ ĐẾM NGƯỢC & NHẤP NHÁY KHI CÒN <= 3 GIÂY =================
+        function startVisualTimer(elementId, deadlineMs) {
+            if (activeCountdownInterval) clearInterval(activeCountdownInterval);
+            const el = document.getElementById(elementId);
+            if (!el || !deadlineMs) return;
+
+            const updateTick = () => {
+                const remainMs = deadlineMs - Date.now();
+                const remainSec = Math.max(0, Math.ceil(remainMs / 1000));
+                el.textContent = `⏱️ ${remainSec}s`;
+
+                if (remainSec <= 3 && remainSec > 0) {
+                    el.classList.add('urgent-3s');
+                } else {
+                    el.classList.remove('urgent-3s');
+                }
+
+                if (remainSec <= 0) {
+                    clearInterval(activeCountdownInterval);
+                }
+            };
+
+            updateTick();
+            activeCountdownInterval = setInterval(updateTick, 200);
+        }
+
+        function stopVisualTimer() {
+            if (activeCountdownInterval) clearInterval(activeCountdownInterval);
+            ['chat-word-timer', 'chat-caro-timer', 'chat-kingvn-timer', 'arena-word-timer', 'arena-caro-timer'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('urgent-3s');
+            });
         }
 
         function checkAutoNightMode() {
@@ -1180,10 +1328,7 @@
 
         generateRandomName();
 
-        // Tự động đăng ký lại khi Socket kết nối/reconnect
-        socket.on('connect', () => {
-            syncIdentityWithServer();
-        });
+        socket.on('connect', () => syncIdentityWithServer());
 
         document.getElementById('nickname-input').addEventListener('input', (e) => {
             document.getElementById('arena-nickname-input').value = e.target.value;
@@ -1279,7 +1424,7 @@
             const titles = {
                 overall: '🏆 Bảng Xếp Hạng Tổng Hợp',
                 word_chain: '🔤 Cao Thủ Nối Từ',
-                caro: '⊞ Kỳ Thủ Cờ Caro 12x12',
+                caro: '⊞ Kỳ Thủ Cờ Caro 30x30',
                 king_vn: '📚 Trạng Nguyên Vua Tiếng Việt'
             };
             document.getElementById('lb-category-title').textContent = titles[cat];
@@ -1490,17 +1635,40 @@
         function appendMsg(text, type) {
             const chatBox = document.getElementById('chat-box');
             const div = document.createElement('div');
-            div.className = type === 'sys' ? 'msg-sys' : (type === 'icebreaker' ? 'icebreaker-msg' : `msg-bubble msg-${type}`);
+            if (type === 'sys') div.className = 'msg-sys';
+            else if (type === 'mistake') div.className = 'msg-mistake';
+            else if (type === 'icebreaker') div.className = 'icebreaker-msg';
+            else div.className = `msg-bubble msg-${type}`;
+
             div.textContent = text;
             chatBox.appendChild(div);
             chatBox.scrollTop = chatBox.scrollHeight;
         }
 
-        function appendArenaLog(text) {
+        function appendArenaLog(text, isMistake = false) {
             const box = document.getElementById('arena-history');
             const div = document.createElement('div');
-            div.className = 'msg-sys';
+            div.className = isMistake ? 'msg-mistake' : 'msg-sys';
             div.textContent = text;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function appendArenaChatBubble(senderId, senderName, text) {
+            const box = document.getElementById('arena-history');
+            const isMe = (senderId === socket.id);
+            const div = document.createElement('div');
+            div.className = `msg-bubble ${isMe ? 'msg-me' : 'msg-stranger'}`;
+
+            const meta = document.createElement('div');
+            meta.className = 'msg-meta';
+            meta.textContent = isMe ? 'Bạn' : senderName;
+
+            const body = document.createElement('div');
+            body.textContent = text;
+
+            div.appendChild(meta);
+            div.appendChild(body);
             box.appendChild(div);
             box.scrollTop = box.scrollHeight;
         }
@@ -1540,6 +1708,7 @@
 
         function leaveChat() {
             socket.emit('leave_chat');
+            stopVisualTimer();
             isChatting = false;
             document.getElementById('msg-input').disabled = true;
             document.getElementById('btn-send').disabled = true;
@@ -1581,8 +1750,13 @@
             socket.emit('find_arena_match', { userId: myUserId, nickname, gameType });
         }
 
+        function playAgainArena() {
+            socket.emit('play_again_arena', currentArenaGameType);
+        }
+
         function leaveArena() {
             socket.emit('leave_chat');
+            stopVisualTimer();
             document.getElementById('arena-battle-box').style.display = 'none';
             document.getElementById('arena-setup').style.display = 'block';
             setArenaButtonsDisabled(false);
@@ -1603,6 +1777,14 @@
             const guess = input.value.trim();
             if (!guess) return;
             socket.emit('submit_arena_kingvn', guess);
+            input.value = '';
+        }
+
+        function sendArenaChat() {
+            const input = document.getElementById('arena-chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            socket.emit('send_arena_chat', text);
             input.value = '';
         }
 
@@ -1628,7 +1810,7 @@
                 const aBtn = document.getElementById('btn-arena-submit');
 
                 if (isMyTurn) {
-                    hintEl.textContent = `🔥 LƯỢT CỦA BẠN! Nhập từ bắt đầu bằng "${nextStart}" (15s)`;
+                    hintEl.textContent = `🔥 LƯỢT CỦA BẠN! Nhập từ bắt đầu bằng "${nextStart}"`;
                     hintEl.style.color = '#d9534f';
                     aInput.disabled = false; aBtn.disabled = false; aInput.focus();
                 } else {
@@ -1643,7 +1825,7 @@
                 const submitBtn = document.getElementById('btn-submit-word');
 
                 if (isMyTurn) {
-                    statusEl.textContent = `🔥 Lượt của bạn! Nối từ "${nextStart} ..." (15s)`;
+                    statusEl.textContent = `🔥 Lượt của bạn! Nối từ "${nextStart} ..."`;
                     statusEl.style.color = '#d9534f';
                     wordInput.disabled = false; submitBtn.disabled = false; wordInput.focus();
                 } else {
@@ -1668,6 +1850,11 @@
                 };
                 boardEl.appendChild(cell);
             }
+            // Cuộn bàn cờ về khu vực trung tâm (hàng 15, cột 15) khi mới mở ván
+            const centerCell = document.getElementById(`${cellPrefix}-${Math.floor((size * size) / 2) + Math.floor(size / 2)}`);
+            if (centerCell) {
+                setTimeout(() => centerCell.scrollIntoView({ block: 'center', inline: 'center' }), 50);
+            }
         }
 
         function updateCaroTurnLabel(turnId, isChallengeMode) {
@@ -1686,6 +1873,7 @@
         document.getElementById('word-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') submitWord(); });
         document.getElementById('arena-word-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') submitArenaWord(); });
         document.getElementById('arena-kingvn-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') submitArenaKingVN(); });
+        document.getElementById('arena-chat-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendArenaChat(); });
         document.getElementById('msg-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
         document.getElementById('msg-input').addEventListener('input', () => {
             if (!isChatting) return;
@@ -1708,13 +1896,12 @@
         socket.on('waiting', (msg) => appendMsg(msg, 'sys'));
         socket.on('toast_notice', (msg) => showCustomToast(msg));
 
-        // Hộp thoại lời mời trực tiếp
         socket.on('receive_direct_invite', (data) => {
             playMatchSound();
             const modeNames = {
                 chat: 'Trò chuyện riêng 1-1',
                 word_chain: 'Đấu Nối Từ 1-1',
-                caro: 'Đấu Cờ Caro 12x12',
+                caro: 'Đấu Cờ Caro 30x30',
                 king_vn: 'Đấu Vua Tiếng Việt'
             };
 
@@ -1757,7 +1944,6 @@
             document.getElementById('weekly-question-meta').textContent = `Cập nhật bởi: ${topic.updatedBy} • ${topic.updatedAt}`;
         });
 
-        // Mở khung chat cho CẢ BÊN GỬI LẪN BÊN NHẬN
         socket.on('matched', (data) => {
             playMatchSound();
             isChatting = true;
@@ -1818,21 +2004,27 @@
             appendMsg(msg, 'stranger');
         });
 
+        socket.on('receive_arena_chat', (data) => {
+            appendArenaChatBubble(data.senderId, data.senderName, data.text);
+        });
+
         socket.on('partner_typing', (isTyping) => {
             document.getElementById('typing-indicator').textContent = isTyping ? `${partnerName} đang gõ...` : '';
         });
 
-        // Mở Đấu trường cho CẢ BÊN GỬI LẪN BÊN NHẬN
+        // Đấu trường Vua Trò Chơi
         socket.on('arena_waiting', (msg) => { document.getElementById('arena-waiting-msg').textContent = msg; });
         socket.on('arena_matched', (data) => {
             playMatchSound();
             arenaOpponentName = data.partnerName;
+            currentArenaGameType = data.gameType;
 
             document.getElementById('friends-drawer').style.display = 'none';
             switchMainTab('arena');
             document.getElementById('arena-setup').style.display = 'none';
             document.getElementById('arena-battle-box').style.display = 'flex';
             document.getElementById('arena-history').innerHTML = '';
+            document.getElementById('btn-arena-play-again').style.display = 'none';
             document.getElementById('arena-opponent-title').textContent = `⚔️ Đối thủ: ${arenaOpponentName}`;
             document.getElementById('arena-opponent-badge').textContent = data.partnerBadge || '🌱 Tân Binh Chill';
 
@@ -1848,7 +2040,7 @@
                 document.getElementById('arena-word-section').style.display = 'block';
                 document.getElementById('arena-word-controls').style.display = 'flex';
             } else if (data.gameType === 'caro') {
-                document.getElementById('arena-turn-label').textContent = 'Bộ môn: Cờ Caro 12x12';
+                document.getElementById('arena-turn-label').textContent = 'Bộ môn: Cờ Caro 30x30';
                 document.getElementById('arena-caro-section').style.display = 'block';
                 document.getElementById('arena-caro-controls').style.display = 'flex';
             } else if (data.gameType === 'king_vn') {
@@ -1859,38 +2051,56 @@
             }
         });
 
+        socket.on('arena_rematch_started', (data) => {
+            document.getElementById('btn-arena-play-again').style.display = 'none';
+            appendArenaLog(`🔄 ${data.starterName} đã mở ván mới! Sẵn sàng chiến tiếp!`);
+        });
+
+        // Sự kiện Nối Từ
         socket.on('word_chain_started', (data) => {
             if (data.isChallengeMode) {
                 appendArenaLog(`🔥 Khai cuộc! Từ đầu tiên: "${data.word}"`);
                 updateGameTurnUI(data.turnId, data.word, true);
+                startVisualTimer('arena-word-timer', data.deadline);
             } else {
                 hideAllInChatGames();
                 document.getElementById('word-game-panel').style.display = 'block';
                 appendMsg(`🎮 ${data.starterName} mở ván Nối Từ! Từ đầu tiên: "${data.word}"`, 'sys');
                 updateGameTurnUI(data.turnId, data.word, false);
+                startVisualTimer('chat-word-timer', data.deadline);
             }
         });
 
         socket.on('word_chain_update', (data) => {
             if (data.isChallengeMode) {
-                appendArenaLog(`🔤 ${data.playerName}: ${data.word} (+${data.pts}đ)`);
+                appendArenaLog(`✅ ${data.playerName}: ${data.word} (+${data.pts}đ)`);
                 updateGameTurnUI(data.turnId, data.word, true);
+                startVisualTimer('arena-word-timer', data.deadline);
             } else {
-                appendMsg(`🔤 ${data.playerName}: ${data.word} (+${data.pts}đ)`, 'sys');
+                appendMsg(`✅ ${data.playerName}: ${data.word} (+${data.pts}đ)`, 'sys');
                 updateGameTurnUI(data.turnId, data.word, false);
+                startVisualTimer('chat-word-timer', data.deadline);
             }
         });
 
+        socket.on('word_chain_mistake', (data) => {
+            const text = `❌ ${data.playerName} nối từ "${data.word}" chưa hợp lệ (${data.reason})`;
+            if (data.isChallengeMode) appendArenaLog(text, true);
+            else appendMsg(text, 'mistake');
+        });
+
         socket.on('word_chain_error', (errMsg) => {
-            if (document.getElementById('arena-battle-box').style.display === 'flex') appendArenaLog(`⚠️ ${errMsg}`);
-            else appendMsg(`⚠️ ${errMsg}`, 'sys');
+            if (document.getElementById('arena-battle-box').style.display === 'flex') appendArenaLog(`⚠️ ${errMsg}`, true);
+            else appendMsg(`⚠️ ${errMsg}`, 'mistake');
         });
 
         socket.on('word_chain_ended', (data) => {
+            stopVisualTimer();
             if (data.isChallengeMode) {
                 appendArenaLog(data.reason);
                 document.getElementById('arena-word-input').disabled = true;
                 document.getElementById('btn-arena-submit').disabled = true;
+                document.getElementById('btn-arena-play-again').style.display = 'inline-block';
             } else {
                 hideAllInChatGames();
                 appendMsg(data.reason, 'sys');
@@ -1898,35 +2108,54 @@
             socket.emit('get_leaderboard', { timeframe: currentLbTimeframe, userId: myUserId });
         });
 
+        // Sự kiện Cờ Caro 30x30 & Đánh dấu nước đi cuối cùng
         socket.on('caro_started', (data) => {
             myCaroSymbol = data.symbols[socket.id] || 'X';
             if (data.isChallengeMode) {
                 buildCaroBoard('arena-caro-board', 'arena-caro-cell', data.size);
-                appendArenaLog(`⊞ Trận đấu bắt đầu! Bạn cầm quân ${myCaroSymbol}.`);
+                appendArenaLog(`⊞ Trận đấu bắt đầu! Bạn cầm quân ${myCaroSymbol} (20s/nước).`);
                 updateCaroTurnLabel(data.turnId, true);
+                startVisualTimer('arena-caro-timer', data.deadline);
             } else {
                 hideAllInChatGames();
                 document.getElementById('caro-game-panel').style.display = 'block';
                 buildCaroBoard('caro-board', 'caro-cell', data.size);
-                appendMsg(`⊞ ${data.starterName} đã mở bàn Cờ Caro! Bạn cầm quân ${myCaroSymbol}.`, 'sys');
+                appendMsg(`⊞ ${data.starterName} đã mở bàn Cờ Caro 30x30! Bạn cầm quân ${myCaroSymbol} (20s/nước).`, 'sys');
                 updateCaroTurnLabel(data.turnId, false);
+                startVisualTimer('chat-caro-timer', data.deadline);
             }
         });
 
         socket.on('caro_update', (data) => {
             const prefix = data.isChallengeMode ? 'arena-caro-cell' : 'caro-cell';
+            const boardId = data.isChallengeMode ? 'arena-caro-board' : 'caro-board';
+            const boardEl = document.getElementById(boardId);
+
+            // Xóa viền vàng nước đi cũ
+            if (boardEl) {
+                boardEl.querySelectorAll('.last-move').forEach(el => el.classList.remove('last-move'));
+            }
+
+            // Tô sáng nước đi mới nhất và tự động cuộn nhẹ tới ô đó
             const cell = document.getElementById(`${prefix}-${data.index}`);
             if (cell) {
                 cell.textContent = data.symbol;
-                cell.classList.add(data.symbol.toLowerCase());
+                cell.classList.add(data.symbol.toLowerCase(), 'last-move');
+                cell.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
             }
+
             updateCaroTurnLabel(data.turnId, data.isChallengeMode);
+            if (data.deadline) {
+                startVisualTimer(data.isChallengeMode ? 'arena-caro-timer' : 'chat-caro-timer', data.deadline);
+            }
         });
 
         socket.on('caro_ended', (data) => {
+            stopVisualTimer();
             if (data.isChallengeMode) {
                 isMyCaroTurn = false;
                 appendArenaLog(data.reason);
+                document.getElementById('btn-arena-play-again').style.display = 'inline-block';
             } else {
                 hideAllInChatGames();
                 appendMsg(data.reason, 'sys');
@@ -1934,29 +2163,35 @@
             socket.emit('get_leaderboard', { timeframe: currentLbTimeframe, userId: myUserId });
         });
 
+        // Sự kiện Vua Tiếng Việt
         socket.on('king_vn_started', (data) => {
             if (data.isChallengeMode) {
+                document.getElementById('btn-arena-play-again').style.display = 'none';
                 document.getElementById('arena-current-word').textContent = data.scrambled;
-                document.getElementById('arena-hint-text').textContent = '⚡ Ai gõ đúng cụm từ nhanh nhất sẽ giành chiến thắng!';
+                document.getElementById('arena-hint-text').textContent = '⚡ Ai gõ đúng cụm từ trong 1 phút (60s) sẽ giành chiến thắng!';
                 document.getElementById('arena-kingvn-input').disabled = false;
                 document.getElementById('arena-kingvn-input').focus();
-                appendArenaLog(`🔤 Thử thách: [ ${data.scrambled} ]`);
+                appendArenaLog(`🔤 Thử thách mới (60s): [ ${data.scrambled} ]`);
+                startVisualTimer('arena-word-timer', data.deadline);
             } else {
                 hideAllInChatGames();
                 document.getElementById('king-vn-panel').style.display = 'block';
                 document.getElementById('king-vn-scrambled').textContent = data.scrambled;
-                appendMsg(`🔤 ${data.starterName} mở thử thách Vua Tiếng Việt: [ ${data.scrambled} ]`, 'sys');
+                appendMsg(`🔤 ${data.starterName} mở thử thách Vua Tiếng Việt (60s): [ ${data.scrambled} ]`, 'sys');
+                startVisualTimer('chat-kingvn-timer', data.deadline);
             }
         });
 
         socket.on('arena_kingvn_wrong', (data) => {
-            appendArenaLog(`❌ ${data.playerName} đoán "${data.guess}" chưa chính xác!`);
+            appendArenaLog(`❌ ${data.playerName} đoán "${data.guess}" chưa chính xác!`, true);
         });
 
         socket.on('king_vn_ended', (data) => {
+            stopVisualTimer();
             if (data.isChallengeMode) {
                 document.getElementById('arena-kingvn-input').disabled = true;
                 appendArenaLog(data.reason);
+                document.getElementById('btn-arena-play-again').style.display = 'inline-block';
             } else {
                 hideAllInChatGames();
                 appendMsg(data.reason, 'sys');
@@ -1965,12 +2200,14 @@
         });
 
         socket.on('minigame_force_ended', (data) => {
+            stopVisualTimer();
             if (data.isChallengeMode) {
                 isMyCaroTurn = false;
                 appendArenaLog(data.reason);
                 document.getElementById('arena-word-input').disabled = true;
                 document.getElementById('btn-arena-submit').disabled = true;
                 document.getElementById('arena-kingvn-input').disabled = true;
+                document.getElementById('btn-arena-play-again').style.display = 'inline-block';
             } else {
                 hideAllInChatGames();
                 appendMsg(data.reason, 'sys');
@@ -1979,12 +2216,14 @@
         });
 
         socket.on('partner_disconnected', (data) => {
+            stopVisualTimer();
             if (data.isChallengeMode) {
                 isMyCaroTurn = false;
                 appendArenaLog(data.message);
                 document.getElementById('arena-word-input').disabled = true;
                 document.getElementById('btn-arena-submit').disabled = true;
                 document.getElementById('arena-kingvn-input').disabled = true;
+                document.getElementById('btn-arena-play-again').style.display = 'none';
             } else {
                 isChatting = false;
                 document.getElementById('msg-input').disabled = true;
