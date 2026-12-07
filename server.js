@@ -2,6 +2,25 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
+const fs = require('fs');
+
+// Nạp từ điển tiếng Việt 2 tiếng vào Set để tra cứu siêu nhanh
+const validDictionary = new Set();
+try {
+    const dictPath = path.join(__dirname, 'vietnamese-words.txt');
+    if (fs.existsSync(dictPath)) {
+        const rawData = fs.readFileSync(dictPath, 'utf8');
+        rawData.split(/\r?\n/).forEach(line => {
+            const word = line.trim().toLowerCase().replace(/\s+/g, ' ');
+            if (word.split(' ').length === 2) {
+                validDictionary.add(word);
+            }
+        });
+        console.log(`Đã nạp ${validDictionary.size} từ tiếng Việt hợp lệ vào từ điển.`);
+    }
+} catch (err) {
+    console.error('Lỗi đọc file từ điển:', err);
+}
 
 const app = express();
 const server = http.createServer(app);
@@ -791,6 +810,10 @@ io.on('connection', (socket) => {
         }
         if (game.usedWords.has(cleanWord)) {
             return socket.emit('word_chain_error', `Từ "${cleanWord}" đã được dùng rồi!`);
+        }
+        // Luật 5: Kiểm tra từ có tồn tại trong từ điển tiếng Việt không
+        if (validDictionary.size > 0 && !validDictionary.has(cleanWord)) {
+            return socket.emit('word_chain_error', `Từ "${cleanWord}" không có trong từ điển tiếng Việt!`);
         }
 
         game.usedWords.add(cleanWord);
