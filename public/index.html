@@ -117,7 +117,6 @@
         }
         body.night-mode .tab-btn.active { color: #111; }
 
-        /* Ngăn kéo Danh Sách Bạn Bè */
         #friends-drawer {
             display: none;
             width: 100%;
@@ -573,6 +572,87 @@
         .lb-rank { width: 32px; display: inline-block; }
         .lb-score { background: var(--accent-yellow); color: #111; border: 1.5px solid var(--border-dark); border-radius: 999px; padding: 3px 12px; font-size: 12.5px; }
 
+        /* ================= THÔNG BÁO NỔI & HỘP THOẠI LỜI MỜI ================= */
+        #custom-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--accent-yellow);
+            color: #111;
+            border: 3px solid var(--border-dark);
+            border-radius: 18px;
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 5px 5px 0 var(--border-dark);
+            z-index: 9999;
+            transform: translateY(140px);
+            opacity: 0;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            max-width: 340px;
+            pointer-events: none;
+        }
+        #custom-toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        #invite-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .invite-modal-box {
+            background: var(--bg-cream);
+            color: var(--text-main);
+            border: 3px solid var(--border-dark);
+            border-radius: 24px;
+            padding: 24px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 7px 7px 0 var(--border-dark);
+            text-align: center;
+            animation: popIn 0.2s ease-out;
+        }
+        @keyframes popIn {
+            from { transform: scale(0.88); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .invite-modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 18px;
+        }
+        .btn-modal-accept {
+            flex: 1;
+            background: var(--accent-green);
+            color: #111;
+            border: 2.5px solid var(--border-dark);
+            border-radius: 999px;
+            padding: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 3px 3px 0 var(--border-dark);
+        }
+        .btn-modal-decline {
+            flex: 1;
+            background: #f28b82;
+            color: #111;
+            border: 2.5px solid var(--border-dark);
+            border-radius: 999px;
+            padding: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 3px 3px 0 var(--border-dark);
+        }
+
         @media (max-width: 768px) {
             .setup-grid, .schools-grid, .arena-games-grid { grid-template-columns: 1fr; }
             .main-wrapper { padding: 18px 14px; }
@@ -950,7 +1030,7 @@
         </div>
     </div>
 
-    <!-- TAB 4: BẢNG XẾP HẠNG (NGÀY / TUẦN / THÁNG / KẺ THỐNG TRỊ) -->
+    <!-- TAB 4: BẢNG XẾP HẠNG -->
     <div id="leaderboard-view" class="main-wrapper">
         <div class="lb-banner">
             <div class="crown-box">👑</div>
@@ -960,7 +1040,6 @@
             </div>
         </div>
 
-        <!-- Thanh lọc 4 mốc thời gian -->
         <div class="lb-time-bar">
             <button type="button" class="lb-time-btn active" id="lb-time-today" onclick="switchLbTimeframe('today')">📅 Hôm nay</button>
             <button type="button" class="lb-time-btn" id="lb-time-week" onclick="switchLbTimeframe('week')">🗓️ Tuần này</button>
@@ -968,7 +1047,6 @@
             <button type="button" class="lb-time-btn" id="lb-time-all" onclick="switchLbTimeframe('all')">👑 Kẻ thống trị</button>
         </div>
 
-        <!-- Thanh lọc 4 bộ môn -->
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;">
             <button type="button" class="gender-btn active" id="lb-filter-overall" onclick="switchLbCategory('overall')">🏆 Tổng hợp</button>
             <button type="button" class="gender-btn" id="lb-filter-word_chain" onclick="switchLbCategory('word_chain')">🔤 Nối từ</button>
@@ -976,10 +1054,8 @@
             <button type="button" class="gender-btn" id="lb-filter-king_vn" onclick="switchLbCategory('king_vn')">📚 Vua Tiếng Việt</button>
         </div>
 
-        <!-- Bục vinh danh Top 3 -->
         <div id="lb-podium" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-bottom:18px;"></div>
 
-        <!-- Danh sách Top 10 chi tiết -->
         <div class="lb-card">
             <div class="lb-card-header">
                 <div style="font-weight: 700; font-size: 16px;" id="lb-category-title">🏆 Bảng Xếp Hạng Tổng Hợp</div>
@@ -990,10 +1066,24 @@
             </div>
         </div>
 
-        <!-- Ghim thứ hạng cá nhân -->
         <div id="my-rank-footer" style="margin-top:14px; background:var(--accent-yellow); color:#111; border:2.5px solid var(--border-dark); border-radius:16px; padding:12px 18px; font-weight:700; font-size:14px; display:none; justify-content:space-between; align-items:center; box-shadow:3px 3px 0 var(--border-dark);">
             <span id="my-rank-text">Hạng của bạn: #--</span>
             <span id="my-rank-score">0 điểm</span>
+        </div>
+    </div>
+
+    <!-- THÔNG BÁO NỔI & HỘP THOẠI LỜI MỜI -->
+    <div id="custom-toast"></div>
+
+    <div id="invite-modal-overlay">
+        <div class="invite-modal-box">
+            <div style="font-size: 36px; margin-bottom: 8px;" id="invite-modal-icon">⚔️</div>
+            <h3 id="invite-modal-title" style="font-size: 18px; margin-bottom: 6px;">Lời mời thách đấu</h3>
+            <p id="invite-modal-desc" style="font-size: 14px; color: var(--text-muted); font-weight: 600; line-height: 1.4;"></p>
+            <div class="invite-modal-actions">
+                <button type="button" class="btn-modal-decline" id="btn-invite-decline">Từ chối</button>
+                <button type="button" class="btn-modal-accept" id="btn-invite-accept">Chấp nhận ➔</button>
+            </div>
         </div>
     </div>
 
@@ -1019,6 +1109,17 @@
         let cachedLeaderboard = { timeframe: 'today', overall: [], word_chain: [], caro: [], king_vn: [], myRank: null };
         let currentLbCategory = 'overall';
         let currentLbTimeframe = 'today';
+        let toastTimer = null;
+
+        function showCustomToast(msg) {
+            const toast = document.getElementById('custom-toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
+        }
 
         function checkAutoNightMode() {
             const h = new Date().getHours();
@@ -1077,8 +1178,12 @@
             syncIdentityWithServer();
         }
 
-        // Tự động tạo biệt danh mới mỗi lần F5
         generateRandomName();
+
+        // Tự động đăng ký lại khi Socket kết nối/reconnect
+        socket.on('connect', () => {
+            syncIdentityWithServer();
+        });
 
         document.getElementById('nickname-input').addEventListener('input', (e) => {
             document.getElementById('arena-nickname-input').value = e.target.value;
@@ -1154,7 +1259,7 @@
             socket.emit('send_direct_invite', { targetUserId, mode });
         }
 
-        // ================= BẢNG XẾP HẠNG (NGÀY / TUẦN / THÁNG / KẺ THỐNG TRỊ) =================
+        // ================= BẢNG XẾP HẠNG =================
         function switchLbTimeframe(tf) {
             currentLbTimeframe = tf;
             ['today', 'week', 'month', 'all'].forEach(t => {
@@ -1200,6 +1305,7 @@
                 podiumEl.innerHTML = '';
                 container.innerHTML = '<div class="lb-empty">Chưa có trận nào trong khoảng thời gian này</div>';
             } else {
+                const challengeMode = currentLbCategory === 'overall' ? 'word_chain' : currentLbCategory;
                 const top3Order = [
                     { item: list[1], rank: 2, medal: '🥈', bg: '#f1f5f9', scale: '0.96' },
                     { item: list[0], rank: 1, medal: '🥇', bg: '#fef08a', scale: '1.02' },
@@ -1209,10 +1315,10 @@
                 podiumEl.innerHTML = top3Order.map(slot => {
                     if (!slot.item) return '<div></div>';
                     const winRate = slot.item.played > 0 ? Math.round((slot.item.wins / slot.item.played) * 100) : 100;
-                    const challengeMode = currentLbCategory === 'overall' ? 'word_chain' : currentLbCategory;
-                    const challengeBtn = (slot.item.online && slot.item.userId !== myUserId)
-                        ? `<button type="button" class="btn-quick-game" style="margin-top:6px;" onclick="inviteUser('${slot.item.userId}', '${challengeMode}')">⚔️ Thách đấu</button>`
-                        : '';
+                    const isMe = slot.item.userId === myUserId;
+                    const challengeBtn = !isMe
+                        ? `<button type="button" class="btn-quick-game" style="margin-top:8px;" ${!slot.item.online ? 'disabled' : ''} onclick="inviteUser('${slot.item.userId}', '${challengeMode}')">${slot.item.online ? '⚔️ Thách đấu' : '💤 Offline'}</button>`
+                        : `<div style="margin-top:8px; font-size:11px; font-weight:700; color:#15803d;">★ Chính là bạn</div>`;
 
                     return `
                         <div style="background:${slot.bg}; color:#111; border:2.5px solid var(--border-dark); border-radius:18px; padding:14px 10px; text-align:center; box-shadow:4px 4px 0 var(--border-dark); transform:scale(${slot.scale});">
@@ -1227,13 +1333,13 @@
                 }).join('');
 
                 const medals = ['🥇', '🥈', '🥉'];
-                const challengeMode = currentLbCategory === 'overall' ? 'word_chain' : currentLbCategory;
                 container.innerHTML = list.map((item, idx) => {
                     const winRate = item.played > 0 ? Math.round((item.wins / item.played) * 100) : 100;
                     const streakBadge = item.streak >= 2 ? `<span style="color:#d9534f; font-size:12px;"> 🔥Chuỗi ${item.streak}</span>` : '';
                     const specialty = `<span style="background:var(--bg-cream); border:1.5px solid var(--border-dark); border-radius:999px; padding:1px 8px; font-size:11px; margin-left:6px;">${getBestSpecialty(item.games)}</span>`;
-                    const challengeBtn = (item.online && item.userId !== myUserId)
-                        ? `<button type="button" class="btn-quick-game" onclick="inviteUser('${item.userId}', '${challengeMode}')">⚔️ Thách đấu</button>`
+                    const isMe = item.userId === myUserId;
+                    const challengeBtn = !isMe
+                        ? `<button type="button" class="btn-quick-game" ${!item.online ? 'disabled' : ''} onclick="inviteUser('${item.userId}', '${challengeMode}')">${item.online ? '⚔️ Thách đấu' : 'Offline'}</button>`
                         : '';
 
                     return `
@@ -1600,22 +1706,41 @@
             document.getElementById('arena-my-badge').textContent = badge;
         });
         socket.on('waiting', (msg) => appendMsg(msg, 'sys'));
-        socket.on('toast_notice', (msg) => alert(msg));
+        socket.on('toast_notice', (msg) => showCustomToast(msg));
 
+        // Hộp thoại lời mời trực tiếp
         socket.on('receive_direct_invite', (data) => {
-            const modeNames = { chat: 'Trò chuyện riêng', word_chain: 'Nối Từ 1-1', caro: 'Cờ Caro', king_vn: 'Vua Tiếng Việt' };
-            const ok = confirm(`⚔️ ${data.fromNickname} (${data.fromBadge}) mời bạn tham gia: ${modeNames[data.mode]}!\nBạn có đồng ý không?`);
-            socket.emit('respond_direct_invite', {
-                fromUserId: data.fromUserId,
-                mode: data.mode,
-                accepted: ok
-            });
-            if (ok && data.mode !== 'chat') switchMainTab('arena');
-            if (ok && data.mode === 'chat') {
-                document.getElementById('setup-screen').style.display = 'none';
-                document.getElementById('chat-screen').style.display = 'flex';
-                switchMainTab('chat');
-            }
+            playMatchSound();
+            const modeNames = {
+                chat: 'Trò chuyện riêng 1-1',
+                word_chain: 'Đấu Nối Từ 1-1',
+                caro: 'Đấu Cờ Caro 12x12',
+                king_vn: 'Đấu Vua Tiếng Việt'
+            };
+
+            const overlay = document.getElementById('invite-modal-overlay');
+            document.getElementById('invite-modal-icon').textContent = data.mode === 'chat' ? '💬' : '⚔️';
+            document.getElementById('invite-modal-title').textContent = data.mode === 'chat' ? 'Lời mời trò chuyện' : 'Lời mời thách đấu';
+            document.getElementById('invite-modal-desc').innerHTML = `<b>${escapeHtml(data.fromNickname)}</b> (${escapeHtml(data.fromBadge)}) mời bạn tham gia <b>${modeNames[data.mode]}</b>!`;
+            overlay.style.display = 'flex';
+
+            document.getElementById('btn-invite-accept').onclick = () => {
+                overlay.style.display = 'none';
+                socket.emit('respond_direct_invite', {
+                    fromUserId: data.fromUserId,
+                    mode: data.mode,
+                    accepted: true
+                });
+            };
+
+            document.getElementById('btn-invite-decline').onclick = () => {
+                overlay.style.display = 'none';
+                socket.emit('respond_direct_invite', {
+                    fromUserId: data.fromUserId,
+                    mode: data.mode,
+                    accepted: false
+                });
+            };
         });
 
         socket.on('community_init', (data) => {
@@ -1632,10 +1757,19 @@
             document.getElementById('weekly-question-meta').textContent = `Cập nhật bởi: ${topic.updatedBy} • ${topic.updatedAt}`;
         });
 
+        // Mở khung chat cho CẢ BÊN GỬI LẪN BÊN NHẬN
         socket.on('matched', (data) => {
             playMatchSound();
             isChatting = true;
             partnerName = data.partner.nickname;
+
+            document.getElementById('friends-drawer').style.display = 'none';
+            switchMainTab('chat');
+            document.getElementById('setup-screen').style.display = 'none';
+            document.getElementById('chat-screen').style.display = 'flex';
+            hideAllInChatGames();
+            document.getElementById('chat-box').innerHTML = '';
+
             document.getElementById('partner-title').textContent = `${partnerName} (${data.partner.gender})`;
             document.getElementById('partner-subtitle').textContent = `Hệ: ${data.partner.school}`;
 
@@ -1646,7 +1780,17 @@
             appendMsg(data.message, 'sys');
             document.getElementById('msg-input').disabled = false;
             document.getElementById('btn-send').disabled = false;
-            document.getElementById('btn-heart').disabled = false;
+
+            const heartBtn = document.getElementById('btn-heart');
+            heartBtn.disabled = false;
+            if (data.partner.school === 'Phòng riêng') {
+                heartBtn.className = 'btn-heart mutual';
+                heartBtn.textContent = '💞 Đã là Bạn Bè';
+            } else {
+                heartBtn.className = 'btn-heart';
+                heartBtn.textContent = '💖 Kết bạn';
+            }
+
             setQuickButtonsState(false);
             document.getElementById('msg-input').focus();
         });
@@ -1678,10 +1822,14 @@
             document.getElementById('typing-indicator').textContent = isTyping ? `${partnerName} đang gõ...` : '';
         });
 
+        // Mở Đấu trường cho CẢ BÊN GỬI LẪN BÊN NHẬN
         socket.on('arena_waiting', (msg) => { document.getElementById('arena-waiting-msg').textContent = msg; });
         socket.on('arena_matched', (data) => {
             playMatchSound();
             arenaOpponentName = data.partnerName;
+
+            document.getElementById('friends-drawer').style.display = 'none';
+            switchMainTab('arena');
             document.getElementById('arena-setup').style.display = 'none';
             document.getElementById('arena-battle-box').style.display = 'flex';
             document.getElementById('arena-history').innerHTML = '';
