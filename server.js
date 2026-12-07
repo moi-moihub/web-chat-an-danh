@@ -5,18 +5,16 @@ const path = require('path');
 const fs = require('fs');
 const mongoose = require('mongoose');
 
-// Kết nối MongoDB Atlas thông qua biến môi trường MONGO_URI
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server);
+
+app.use(express.static(path.join(__dirname, 'public')));
+
+// ================= 1. KẾT NỐI MONGODB ATLAS =================
 const MONGO_URI = process.env.MONGO_URI || '';
-if (MONGO_URI) {
-    mongoose.connect(MONGO_URI)
-        .then(() => {
-            console.log('✅ Đã kết nối thành công tới MongoDB Atlas!');
-            loadDataFromMongo();
-        })
-        .catch(err => console.error('❌ Lỗi kết nối MongoDB:', err.message));
-} else {
-    console.log('⚠️ Chưa cấu hình MONGO_URI, dữ liệu tạm thời lưu trên RAM.');
-}
+const userStats = new Map();   // userId -> { userId, name, streak, history: [] }
+const userFriends = new Map(); // userId -> Set(friendUserId)
 
 const UserSchema = new mongoose.Schema({
     userId: { type: String, unique: true, required: true },
@@ -34,7 +32,6 @@ const UserSchema = new mongoose.Schema({
 
 const UserModel = mongoose.model('User', UserSchema);
 
-// Tải dữ liệu cũ từ MongoDB vào RAM khi server vừa khởi động
 async function loadDataFromMongo() {
     try {
         const allDocs = await UserModel.find({});
@@ -51,13 +48,12 @@ async function loadDataFromMongo() {
         }
         console.log(`📦 Đã khôi phục ${allDocs.length} hồ sơ người chơi từ MongoDB.`);
     } catch (err) {
-        console.error('Lỗi tải dữ liệu từ MongoDB:', err);
+        console.error('❌ Lỗi tải dữ liệu từ MongoDB:', err.message);
     }
 }
 
-// Hàm lưu đồng bộ 1 người chơi xuống MongoDB
 async function saveUserToMongo(userId) {
-    if (!MONGO_URI || mongoose.connection.readyState !== 1 || !userId) return;
+    if (!MONGO_URI || mongoose.connection.readyState !== 1 || !userId || userId === 'BOT_AI_PLAYER') return;
     try {
         const stat = userStats.get(userId);
         const friendSet = userFriends.get(userId);
@@ -70,22 +66,27 @@ async function saveUserToMongo(userId) {
                 name: stat.name,
                 streak: stat.streak,
                 friends: friendSet ? Array.from(friendSet) : [],
-                history: stat.history.slice(-200) // Giữ 200 trận gần nhất để tối ưu dung lượng
+                history: stat.history.slice(-200)
             },
             { upsert: true, new: true }
         );
     } catch (err) {
-        console.error('Lỗi lưu user xuống MongoDB:', err.message);
+        console.error('❌ Lỗi lưu user xuống MongoDB:', err.message);
     }
 }
 
-const app = express();
-const server = http.createServer(app);
-const io = new Server(server);
+if (MONGO_URI) {
+    mongoose.connect(MONGO_URI)
+        .then(() => {
+            console.log('✅ Đã kết nối thành công tới MongoDB Atlas!');
+            loadDataFromMongo();
+        })
+        .catch(err => console.error('❌ Lỗi kết nối MongoDB:', err.message));
+} else {
+    console.log('⚠️ Chưa cấu hình MONGO_URI, dữ liệu tạm thời lưu trên RAM.');
+}
 
-app.use(express.static(path.join(__dirname, 'public')));
-
-// Nạp từ điển tiếng Việt 2 tiếng vào Set + mảng dự phòng để random từ mở đầu
+// ================= 2. NẠP TỪ ĐIỂN TIẾNG VIỆT =================
 const validDictionary = new Set();
 let dictionaryArray = [];
 try {
@@ -99,10 +100,10 @@ try {
             }
         });
         dictionaryArray = Array.from(validDictionary);
-        console.log(`Đã nạp ${validDictionary.size} từ tiếng Việt hợp lệ vào từ điển.`);
+        console.log(`📚 Đã nạp ${validDictionary.size} từ tiếng Việt hợp lệ vào từ điển.`);
     }
 } catch (err) {
-    console.error('Lỗi đọc file từ điển:', err);
+    console.error('❌ Lỗi đọc file từ điển:', err);
 }
 
 let waitingUsers = [];
@@ -115,8 +116,6 @@ const waitingArenaQueues = {
 const roomGames = new Map();
 const roomLikes = new Map();
 const onlineUsers = new Map(); // userId -> { socketId, nickname }
-const userFriends = new Map(); // userId -> Set(friendUserId)
-const userStats = new Map();   // userId -> { userId, name, streak, history: [] }
 
 let weeklyTopic = {
     question: 'Điều gì khiến bạn vui nhất trong tuần này? Chia sẻ ẩn danh cùng mọi người nhé!',
@@ -177,6 +176,7 @@ function getMultiplier() {
 }
 
 function ensureUserRecord(userId, nickname) {
+    if (!userId || userId === 'BOT_AI_PLAYER') return null;
     const cleanName = (nickname || '').trim().slice(0, 25) || 'Người chơi ẩn danh';
     if (!userStats.has(userId)) {
         userStats.set(userId, { userId, name: cleanName, streak: 0, history: [] });
@@ -187,7 +187,7 @@ function ensureUserRecord(userId, nickname) {
 }
 
 function addScore(userId, nickname, basePoints, isWin = false, gameType = 'word_chain') {
-    if (!userId) return 0;
+    if (!userId || userId === 'BOT_AI_PLAYER') return 0;
     const record = ensureUserRecord(userId, nickname);
     const earned = basePoints * getMultiplier();
     record.history.push({ points: earned, isWin, isLoss: false, gameType, ts: Date.now() });
@@ -197,7 +197,7 @@ function addScore(userId, nickname, basePoints, isWin = false, gameType = 'word_
 }
 
 function recordLoss(userId, nickname, gameType = 'word_chain') {
-    if (!userId) return;
+    if (!userId || userId === 'BOT_AI_PLAYER') return;
     const record = ensureUserRecord(userId, nickname);
     record.history.push({ points: 0, isWin: false, isLoss: true, gameType, ts: Date.now() });
     record.streak = 0;
@@ -311,13 +311,88 @@ setInterval(() => {
     io.emit('online_count', io.engine.clientsCount);
 }, 5000);
 
-// ================= KHỞI TẠO CÁC MINI-GAME =================
+// ================= 3. TRÍ TUỆ NHÂN TẠO BOT AI =================
+const BOT_ID = 'BOT_AI_PLAYER';
+const botNames = ['Mèo Mướp 2k7', 'Capybara Hệ Chiến', 'Trà Sữa Full Topping', 'Cú Đêm Thức Khuya', 'Gấu Trúc Lười', 'Cáo Nhỏ Lowkey'];
+const botChatReplies = [
+    'Đánh căng quá nha bạn ơi 😅',
+    'Từ này hơi khó đấy, đợi mình nghĩ xíu...',
+    'Nước đi hay đấy!',
+    'Hôm nay mạng mượt ghê, làm thêm ván nữa không?',
+    'Suýt thì mình thua nước vừa rồi!'
+];
+
+function getRandomBotProfile() {
+    const name = botNames[Math.floor(Math.random() * botNames.length)];
+    return { userId: BOT_ID, nickname: name, badge: '⭐ Chiến Thần Mini-game' };
+}
+
+function getBotNextWord(lastSyllable, usedWords) {
+    const pool = dictionaryArray.length > 0 ? dictionaryArray : starterWords;
+    const candidates = pool.filter(w => {
+        const parts = w.split(' ');
+        return parts.length === 2 && parts[0] === lastSyllable && !usedWords.has(w);
+    });
+    if (candidates.length === 0) return null;
+    return candidates[Math.floor(Math.random() * candidates.length)];
+}
+
+function getBotCaroMove(board, size, botSymbol, playerSymbol) {
+    const dirs = [[1, 0], [0, 1], [1, 1], [1, -1]];
+    let bestScore = -1;
+    let bestMoves = [];
+
+    const countLine = (r, c, dr, dc, sym) => {
+        let count = 0;
+        for (let step = 1; step <= 4; step++) {
+            const nr = r + dr * step, nc = c + dc * step;
+            if (nr < 0 || nr >= size || nc < 0 || nc >= size || board[nr * size + nc] !== sym) break;
+            count++;
+        }
+        return count;
+    };
+
+    for (let i = 0; i < board.length; i++) {
+        if (board[i] !== null) continue;
+        const r = Math.floor(i / size);
+        const c = i % size;
+        let score = 0;
+
+        for (const [dr, dc] of dirs) {
+            const atk = countLine(r, c, dr, dc, botSymbol) + countLine(r, c, -dr, -dc, botSymbol);
+            const def = countLine(r, c, dr, dc, playerSymbol) + countLine(r, c, -dr, -dc, playerSymbol);
+
+            if (atk >= 4) score += 10000;
+            else if (def >= 4) score += 8000;
+            else if (atk === 3) score += 1000;
+            else if (def === 3) score += 900;
+            else if (atk === 2) score += 150;
+            else if (def === 2) score += 120;
+            else if (atk === 1 || def === 1) score += 20;
+        }
+
+        if (score > bestScore) {
+            bestScore = score;
+            bestMoves = [i];
+        } else if (score === bestScore) {
+            bestMoves.push(i);
+        }
+    }
+
+    if (bestScore === 0) {
+        const center = Math.floor((size * size) / 2) + Math.floor(size / 2);
+        if (board[center] === null) return center;
+    }
+    return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+}
+
+// ================= 4. KHỞI TẠO CÁC MINI-GAME NGƯỜI THẬT =================
 function initWordChainGame(room, firstTurnId, starterName, isChallengeMode = false) {
     const firstWord = getRandomStarterWord();
     const clients = Array.from(io.sockets.adapter.rooms.get(room) || []);
     if (clients.length < 2) return;
 
-    const WORD_TURN_TIME = 15000; // 15 giây mỗi lượt
+    const WORD_TURN_TIME = 15000;
     const gameState = {
         type: 'word_chain',
         currentWord: firstWord,
@@ -369,7 +444,7 @@ function initWordChainGame(room, firstTurnId, starterName, isChallengeMode = fal
 }
 
 function initCaroGame(room, firstTurnId, starterName, isChallengeMode = false) {
-    const size = 30; // Bàn cờ Caro 30x30 (900 ô)
+    const size = 30;
     const board = Array(size * size).fill(null);
     const clients = Array.from(io.sockets.adapter.rooms.get(room) || []);
     if (clients.length < 2) return;
@@ -379,7 +454,7 @@ function initCaroGame(room, firstTurnId, starterName, isChallengeMode = false) {
     const secondId = clients.find(id => id !== firstTurnId);
     symbols[secondId] = 'O';
 
-    const CARO_TURN_TIME = 20000; // 20 giây mỗi nước đi
+    const CARO_TURN_TIME = 20000;
     const gameState = {
         type: 'caro',
         size,
@@ -463,7 +538,7 @@ function initKingVietnameseGame(room, starterName, isChallengeMode = false) {
     }
     const scrambled = chars.join(' / ');
 
-    const KING_VN_TIME = 60000; // Giới hạn 1 phút (60 giây)
+    const KING_VN_TIME = 60000;
     const deadline = Date.now() + KING_VN_TIME;
 
     const timer = setTimeout(() => {
@@ -491,7 +566,212 @@ function initKingVietnameseGame(room, starterName, isChallengeMode = false) {
     });
 }
 
-// ================= SOCKET.IO HANDLERS =================
+// ================= 5. PHIÊN CHƠI VỚI BOT AI =================
+function startBotGameSession(room, playerSocket, bot, gameType) {
+    if (gameType === 'word_chain') {
+        const firstWord = getRandomStarterWord();
+        const usedWords = new Set([firstWord]);
+        let currentWord = firstWord;
+        let turnId = playerSocket.id;
+
+        const gameState = { type: 'word_chain', isBot: true, isChallengeMode: true, timer: null };
+
+        const triggerBotTurn = () => {
+            const delay = 2000 + Math.floor(Math.random() * 2000);
+            gameState.timer = setTimeout(() => {
+                if (!roomGames.has(room)) return;
+                const lastSyllable = currentWord.split(' ')[1];
+                const botWord = getBotNextWord(lastSyllable, usedWords);
+
+                if (!botWord) {
+                    const pts = addScore(playerSocket.userData.userId, playerSocket.userData.nickname, 30, true, 'word_chain');
+                    playerSocket.emit('word_chain_ended', {
+                        reason: `🎉 ${bot.nickname} chịu thua vì hết từ nối! Bạn thắng (+${pts} điểm)!`,
+                        isChallengeMode: true
+                    });
+                    roomGames.delete(room);
+                    return;
+                }
+
+                usedWords.add(botWord);
+                currentWord = botWord;
+                turnId = playerSocket.id;
+                const deadline = Date.now() + 15000;
+
+                playerSocket.emit('word_chain_update', {
+                    word: botWord,
+                    playerName: bot.nickname,
+                    pts: 0,
+                    turnId: playerSocket.id,
+                    isChallengeMode: true,
+                    deadline
+                });
+                startPlayerTimer();
+            }, delay);
+        };
+
+        const startPlayerTimer = () => {
+            if (gameState.timer) clearTimeout(gameState.timer);
+            gameState.timer = setTimeout(() => {
+                if (!roomGames.has(room)) return;
+                recordLoss(playerSocket.userData.userId, playerSocket.userData.nickname, 'word_chain');
+                playerSocket.emit('word_chain_ended', {
+                    reason: `⏰ Hết 15 giây! Bạn thua cuộc. ${bot.nickname} giành chiến thắng!`,
+                    isChallengeMode: true
+                });
+                roomGames.delete(room);
+            }, 15000);
+        };
+
+        gameState.handlePlayerWord = (rawWord) => {
+            if (turnId !== playerSocket.id) return;
+            const cleanWord = rawWord.trim().toLowerCase().replace(/\s+/g, ' ');
+            const parts = cleanWord.split(' ');
+            const lastSyllable = currentWord.split(' ')[1];
+
+            const fail = (msg) => playerSocket.emit('word_chain_mistake', {
+                playerName: playerSocket.userData.nickname,
+                word: cleanWord || '(trống)',
+                reason: msg,
+                isChallengeMode: true
+            });
+
+            if (parts.length !== 2) return fail('Từ nối phải gồm đúng 2 tiếng!');
+            if (parts[0] === parts[1]) return fail('Không dùng 2 tiếng giống nhau!');
+            if (parts[0] !== lastSyllable) return fail(`Phải bắt đầu bằng chữ "${lastSyllable.toUpperCase()}"!`);
+            if (usedWords.has(cleanWord)) return fail(`Từ "${cleanWord}" đã dùng rồi!`);
+            if (validDictionary.size > 0 && !validDictionary.has(cleanWord)) return fail(`Từ "${cleanWord}" không có trong từ điển!`);
+
+            if (gameState.timer) clearTimeout(gameState.timer);
+            usedWords.add(cleanWord);
+            currentWord = cleanWord;
+            turnId = BOT_ID;
+
+            const pts = addScore(playerSocket.userData.userId, playerSocket.userData.nickname, 10, false, 'word_chain');
+            playerSocket.emit('word_chain_update', {
+                word: cleanWord,
+                playerName: playerSocket.userData.nickname,
+                pts,
+                turnId: BOT_ID,
+                isChallengeMode: true,
+                deadline: Date.now() + 15000
+            });
+            triggerBotTurn();
+        };
+
+        roomGames.set(room, gameState);
+        playerSocket.emit('word_chain_started', {
+            word: firstWord,
+            turnId: playerSocket.id,
+            starterName: 'Hệ thống',
+            isChallengeMode: true,
+            deadline: Date.now() + 15000
+        });
+        startPlayerTimer();
+
+    } else if (gameType === 'caro') {
+        const size = 30;
+        const board = Array(size * size).fill(null);
+        const symbols = { [playerSocket.id]: 'X', [BOT_ID]: 'O' };
+        let turnId = playerSocket.id;
+
+        const gameState = { type: 'caro', isBot: true, isChallengeMode: true, timer: null };
+
+        const startPlayerCaroTimer = () => {
+            if (gameState.timer) clearTimeout(gameState.timer);
+            gameState.timer = setTimeout(() => {
+                if (!roomGames.has(room)) return;
+                recordLoss(playerSocket.userData.userId, playerSocket.userData.nickname, 'caro');
+                playerSocket.emit('caro_ended', {
+                    reason: `⏰ Hết 20 giây! ${bot.nickname} thắng Cờ Caro!`,
+                    isChallengeMode: true
+                });
+                roomGames.delete(room);
+            }, 20000);
+        };
+
+        gameState.handlePlayerCaro = (index) => {
+            if (turnId !== playerSocket.id || board[index] !== null) return;
+            if (gameState.timer) clearTimeout(gameState.timer);
+
+            board[index] = 'X';
+            if (checkCaroWin(board, size, index, 'X')) {
+                playerSocket.emit('caro_update', { index, symbol: 'X', turnId: BOT_ID, isChallengeMode: true, deadline: null });
+                const pts = addScore(playerSocket.userData.userId, playerSocket.userData.nickname, 35, true, 'caro');
+                playerSocket.emit('caro_ended', {
+                    reason: `🏆 Bạn (X) đã chiến thắng ${bot.nickname} (+${pts} điểm)!`,
+                    isChallengeMode: true
+                });
+                roomGames.delete(room);
+                return;
+            }
+
+            turnId = BOT_ID;
+            playerSocket.emit('caro_update', { index, symbol: 'X', turnId: BOT_ID, isChallengeMode: true, deadline: Date.now() + 20000 });
+
+            gameState.timer = setTimeout(() => {
+                if (!roomGames.has(room)) return;
+                const botIdx = getBotCaroMove(board, size, 'O', 'X');
+                board[botIdx] = 'O';
+
+                if (checkCaroWin(board, size, botIdx, 'O')) {
+                    playerSocket.emit('caro_update', { index: botIdx, symbol: 'O', turnId: playerSocket.id, isChallengeMode: true, deadline: null });
+                    recordLoss(playerSocket.userData.userId, playerSocket.userData.nickname, 'caro');
+                    playerSocket.emit('caro_ended', {
+                        reason: `🤖 ${bot.nickname} (O) đã xếp đủ 5 ô và chiến thắng!`,
+                        isChallengeMode: true
+                    });
+                    roomGames.delete(room);
+                } else {
+                    turnId = playerSocket.id;
+                    playerSocket.emit('caro_update', { index: botIdx, symbol: 'O', turnId: playerSocket.id, isChallengeMode: true, deadline: Date.now() + 20000 });
+                    startPlayerCaroTimer();
+                }
+            }, 1200 + Math.floor(Math.random() * 1300));
+        };
+
+        roomGames.set(room, gameState);
+        playerSocket.emit('caro_started', {
+            size,
+            turnId: playerSocket.id,
+            symbols,
+            starterName: 'Hệ thống',
+            isChallengeMode: true,
+            deadline: Date.now() + 20000
+        });
+        startPlayerCaroTimer();
+
+    } else if (gameType === 'king_vn') {
+        const answer = kingVietnameseWords[Math.floor(Math.random() * kingVietnameseWords.length)];
+        const chars = answer.replace(/\s+/g, '').split('');
+        for (let i = chars.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [chars[i], chars[j]] = [chars[j], chars[i]];
+        }
+        const scrambled = chars.join(' / ');
+        const botSolveDelay = 14000 + Math.floor(Math.random() * 10000);
+
+        const timer = setTimeout(() => {
+            if (!roomGames.has(room)) return;
+            recordLoss(playerSocket.userData.userId, playerSocket.userData.nickname, 'king_vn');
+            playerSocket.emit('king_vn_ended', {
+                reason: `⚡ ${bot.nickname} đã giải nhanh hơn! Đáp án là "${answer.toUpperCase()}"!`,
+                isChallengeMode: true
+            });
+            roomGames.delete(room);
+        }, botSolveDelay);
+
+        roomGames.set(room, { type: 'king_vn', isBot: true, answer, isChallengeMode: true, timer });
+        playerSocket.emit('king_vn_started', {
+            scrambled,
+            starterName: 'Hệ thống',
+            isChallengeMode: true,
+            deadline: Date.now() + 60000
+        });
+    }
+}
+
+// ================= 6. SOCKET.IO HANDLERS =================
 io.on('connection', (socket) => {
     socket.lastMsgTime = 0;
     socket.emit('online_count', io.engine.clientsCount);
@@ -779,7 +1059,20 @@ io.on('connection', (socket) => {
         socket.to(socket.room).emit('receive_message', cleanMsg);
     });
 
-    // --- CHAT TRỰC TIẾP TRÊN ĐẤU TRƯỜNG ---
+    // --- ĐỒNG BỘ TRẠM NHẠC LO-FI TRONG PHÒNG CHAT 1-1 ---
+    socket.on('sync_room_music', (data) => {
+        if (!socket.room) return;
+        const senderName = socket.userData?.nickname || socket.myNickname || 'Người lạ';
+        const { action, videoId, label } = data;
+        socket.to(socket.room).emit('partner_sync_music', {
+            senderName,
+            action,
+            videoId,
+            label
+        });
+    });
+
+    // --- CHAT TRỰC TIẾP TRÊN ĐẤU TRƯỜNG (KÈM BOT AI TRẢ LỜI) ---
     socket.on('send_arena_chat', (msg) => {
         if (!socket.room || typeof msg !== 'string') return;
         const now = Date.now();
@@ -790,18 +1083,33 @@ io.on('connection', (socket) => {
         if (!cleanMsg) return;
 
         const senderName = socket.userData?.nickname || socket.myNickname || 'Người chơi';
-        io.to(socket.room).emit('receive_arena_chat', {
+        const currentRoom = socket.room;
+
+        io.to(currentRoom).emit('receive_arena_chat', {
             senderId: socket.id,
             senderName,
             text: cleanMsg
         });
+
+        if (currentRoom.startsWith('bot_') && socket.botProfile) {
+            const botName = socket.botProfile.nickname;
+            setTimeout(() => {
+                if (socket.room !== currentRoom) return;
+                const randomReply = botChatReplies[Math.floor(Math.random() * botChatReplies.length)];
+                io.to(currentRoom).emit('receive_arena_chat', {
+                    senderId: BOT_ID,
+                    senderName: botName,
+                    text: randomReply
+                });
+            }, 1500);
+        }
     });
 
     socket.on('typing', (isTyping) => {
         if (socket.room) socket.to(socket.room).emit('partner_typing', Boolean(isTyping));
     });
 
-    // --- ĐẤU TRƯỜNG VUA TRÒ CHƠI ---
+    // --- ĐẤU TRƯỜNG VUA TRÒ CHƠI (TỰ GHÉP BOT AI SAU 8 GIÂY) ---
     socket.on('find_arena_match', (data) => {
         const gameType = data?.gameType || 'word_chain';
         if (!waitingArenaQueues[gameType]) return;
@@ -815,22 +1123,16 @@ io.on('connection', (socket) => {
         const queue = waitingArenaQueues[gameType];
         if (queue.length > 0) {
             const partner = queue.shift();
+            if (partner.botWaitTimer) clearTimeout(partner.botWaitTimer);
+
             const room = `arena_${gameType}_${partner.id}#${socket.id}`;
             socket.join(room);
             partner.join(room);
             socket.room = room;
             partner.room = room;
 
-            socket.emit('arena_matched', {
-                gameType,
-                partnerName: partner.userData.nickname,
-                partnerBadge: partner.userData.badge
-            });
-            partner.emit('arena_matched', {
-                gameType,
-                partnerName: socket.userData.nickname,
-                partnerBadge: socket.userData.badge
-            });
+            socket.emit('arena_matched', { gameType, partnerName: partner.userData.nickname, partnerBadge: partner.userData.badge });
+            partner.emit('arena_matched', { gameType, partnerName: socket.userData.nickname, partnerBadge: socket.userData.badge });
 
             if (gameType === 'word_chain') initWordChainGame(room, partner.id, 'Hệ thống', true);
             else if (gameType === 'caro') initCaroGame(room, partner.id, 'Hệ thống', true);
@@ -839,16 +1141,41 @@ io.on('connection', (socket) => {
             queue.push(socket);
             const names = { word_chain: 'Nối Từ', caro: 'Cờ Caro', king_vn: 'Vua Tiếng Việt' };
             socket.emit('arena_waiting', `Đang tìm đối thủ thách đấu môn ${names[gameType]}...`);
+
+            socket.botWaitTimer = setTimeout(() => {
+                const idx = queue.findIndex(u => u.id === socket.id);
+                if (idx === -1 || socket.room) return;
+                queue.splice(idx, 1);
+
+                const bot = getRandomBotProfile();
+                const room = `bot_${gameType}_${socket.id}`;
+                socket.join(room);
+                socket.room = room;
+                socket.botProfile = bot;
+
+                socket.emit('arena_matched', {
+                    gameType,
+                    partnerName: bot.nickname,
+                    partnerBadge: bot.badge
+                });
+
+                startBotGameSession(room, socket, bot, gameType);
+            }, 8000);
         }
     });
 
-    // Nút Chơi lại trên Đấu trường
+    // Nút Chơi lại trên Đấu trường (Hỗ trợ cả Người thật lẫn Bot AI)
     socket.on('play_again_arena', (gameType) => {
         if (!socket.room) {
             return socket.emit('toast_notice', '⚠️ Đối phương đã rời phòng, hãy tìm trận mới!');
         }
         if (roomGames.has(socket.room)) {
             return socket.emit('toast_notice', 'Trận đấu vẫn đang diễn ra!');
+        }
+
+        if (socket.room.startsWith('bot_') && socket.botProfile) {
+            io.to(socket.room).emit('arena_rematch_started', { gameType, starterName: socket.userData?.nickname || 'Bạn' });
+            return startBotGameSession(socket.room, socket, socket.botProfile, gameType);
         }
 
         const clients = Array.from(io.sockets.adapter.rooms.get(socket.room) || []);
@@ -919,6 +1246,8 @@ io.on('connection', (socket) => {
         if (!socket.room) return;
         const game = roomGames.get(socket.room);
         if (!game || game.type !== 'caro') return;
+        if (game.isBot) return game.handlePlayerCaro(index);
+
         if (game.turnId !== socket.id) return;
         if (index < 0 || index >= game.board.length || game.board[index] !== null) return;
 
@@ -964,6 +1293,8 @@ io.on('connection', (socket) => {
         if (!socket.room || typeof rawWord !== 'string') return;
         const game = roomGames.get(socket.room);
         if (!game || game.type !== 'word_chain') return;
+        if (game.isBot) return game.handlePlayerWord(rawWord);
+
         if (game.turnId !== socket.id) return socket.emit('word_chain_error', 'Chưa tới lượt của bạn!');
 
         const cleanWord = rawWord.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -1024,6 +1355,19 @@ io.on('connection', (socket) => {
         if (!game) return;
 
         if (game.timer) clearTimeout(game.timer);
+
+        if (game.isBot) {
+            const loserName = socket.userData?.nickname || 'Bạn';
+            recordLoss(socket.userData?.userId, loserName, game.type);
+            socket.emit('minigame_force_ended', {
+                reason: `🏳️ ${loserName} đã đầu hàng! Bot AI giành chiến thắng!`,
+                gameType: game.type,
+                isChallengeMode: true
+            });
+            roomGames.delete(socket.room);
+            return;
+        }
+
         const clients = Array.from(io.sockets.adapter.rooms.get(socket.room) || []);
         const winnerId = clients.find(id => id !== socket.id);
         const winnerSocket = io.sockets.sockets.get(winnerId);
@@ -1046,6 +1390,8 @@ io.on('connection', (socket) => {
 
     // --- RỜI PHÒNG & NGẮT KẾT NỐI ---
     const handleLeaveRoomOnly = () => {
+        if (socket.botWaitTimer) clearTimeout(socket.botWaitTimer);
+
         waitingUsers = waitingUsers.filter(u => u.id !== socket.id);
         Object.keys(waitingArenaQueues).forEach(k => {
             waitingArenaQueues[k] = waitingArenaQueues[k].filter(u => u.id !== socket.id);
@@ -1054,7 +1400,7 @@ io.on('connection', (socket) => {
         if (socket.room) {
             const game = roomGames.get(socket.room);
             if (game && game.timer) clearTimeout(game.timer);
-            const wasChallenge = game?.isChallengeMode || socket.room.startsWith('arena_') || socket.room.startsWith('direct_word') || socket.room.startsWith('direct_caro') || socket.room.startsWith('direct_king');
+            const wasChallenge = game?.isChallengeMode || socket.room.startsWith('arena_') || socket.room.startsWith('bot_') || socket.room.startsWith('direct_word') || socket.room.startsWith('direct_caro') || socket.room.startsWith('direct_king');
             roomGames.delete(socket.room);
             roomLikes.delete(socket.room);
 
@@ -1075,6 +1421,7 @@ io.on('connection', (socket) => {
                 }
             }
             socket.room = null;
+            socket.botProfile = null;
         }
     };
 

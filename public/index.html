@@ -74,20 +74,39 @@
 
         .header-right-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-        .online-pill, .night-toggle-btn, .friends-toggle-btn {
+        .online-pill, .night-toggle-btn, .friends-toggle-btn, .music-toggle-btn {
             background: var(--white-box);
             color: var(--text-main);
             border: 2.5px solid var(--border-dark);
             border-radius: 999px;
-            padding: 6px 14px;
+            padding: 6px 13px;
             font-size: 12.5px;
             font-weight: 700;
             box-shadow: 3px 3px 0 var(--border-dark);
             display: flex; align-items: center; gap: 6px;
         }
-        .night-toggle-btn, .friends-toggle-btn { cursor: pointer; }
+        .night-toggle-btn, .friends-toggle-btn, .music-toggle-btn { cursor: pointer; }
         .friends-toggle-btn { background: var(--accent-yellow); color: #111; }
+        .music-toggle-btn.playing { background: #a7f3d0; color: #065f46; }
         .dot-green { width: 9px; height: 9px; border-radius: 50%; background: #4caf50; display: inline-block; }
+
+        /* Thanh điều khiển Trạm Nhạc Lo-fi Chill */
+        #music-player-bar {
+            display: none;
+            width: 100%;
+            max-width: 960px;
+            background: var(--white-box);
+            border: 2.5px solid var(--border-dark);
+            border-radius: 20px;
+            padding: 10px 16px;
+            margin-bottom: 12px;
+            box-shadow: 4px 4px 0 var(--border-dark);
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .music-station-btns { display: flex; gap: 6px; flex-wrap: wrap; }
 
         .tab-bar {
             background: var(--bg-cream);
@@ -741,6 +760,7 @@
                 <span>SonNam<span style="color:#e07a5f">Chill</span></span>
             </div>
             <div class="header-right-pills">
+                <button type="button" class="music-toggle-btn" id="btn-music-toggle" onclick="toggleMusicBar()">🎧 Nhạc Chill</button>
                 <button type="button" class="friends-toggle-btn" onclick="toggleFriendsDrawer()">👥 Bạn bè (<span id="friends-count">0</span>)</button>
                 <button type="button" class="night-toggle-btn" id="btn-night-mode" onclick="toggleNightMode()">🌙 Cú Đêm</button>
                 <div class="online-pill">
@@ -756,6 +776,24 @@
             <button type="button" id="tab-arena" class="tab-btn" onclick="switchMainTab('arena')">🎮 Vua trò chơi</button>
             <button type="button" id="tab-lb" class="tab-btn" onclick="switchMainTab('lb')">⭐ Bảng xếp hạng</button>
         </div>
+    </div>
+
+    <!-- TRẠM PHÁT NHẠC LO-FI CHILL -->
+    <div id="music-player-bar">
+        <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:18px;">📻</span>
+            <div>
+                <div style="font-size:13.5px; font-weight:700;" id="music-station-name">Trạm Lo-fi Beats Học Bài & Thư Giãn</div>
+                <div style="font-size:11px; color:var(--text-muted); font-weight:600;">Nhạc nền nhẹ nhàng & đồng bộ khi trò chuyện 1-1</div>
+            </div>
+        </div>
+        <div class="music-station-btns">
+            <button type="button" class="btn-quick-game" onclick="changeLofiStation('jfKfPfyJRdk', 'Lo-fi Hip Hop Radio 📚')">📚 Lo-fi Study</button>
+            <button type="button" class="btn-quick-game" onclick="changeLofiStation('5qap5aO4i9A', 'Chill Piano Đêm Khuya 🌙')">🌙 Piano Đêm</button>
+            <button type="button" class="btn-quick-game" onclick="changeLofiStation('rUxyKA_-grg', 'Tiếng Mưa & Nhạc Nhẹ 🌧️')">🌧️ Mưa Chill</button>
+            <button type="button" class="btn-game-quit" id="btn-music-stop" onclick="stopLofiMusic()">⏹️ Tắt nhạc</button>
+        </div>
+        <div id="yt-lofi-container" style="width:1px; height:1px; overflow:hidden; opacity:0; pointer-events:none;"></div>
     </div>
 
     <!-- NGĂN DANH SÁCH BẠN BÈ -->
@@ -1030,7 +1068,7 @@
         <div class="top-bar">
             <div>
                 <h1>Đấu trường Vua Trò Chơi</h1>
-                <p>Chọn bộ môn để ghép cặp thách đấu 1-1 và leo Top 10 bảng vàng.</p>
+                <p>Chọn bộ môn để ghép cặp thách đấu 1-1 (Tự ghép Bot AI sau 8 giây nếu vắng người).</p>
             </div>
             <div class="brand-badge" style="background: var(--accent-yellow);">⚔️ Thách đấu</div>
         </div>
@@ -1049,7 +1087,7 @@
                 <div class="arena-mode-card">
                     <div>
                         <h3>🔤 Nối Từ 1-1</h3>
-                        <p>Nối từ ghép 2 tiếng trong 15 giây/lượt. +10đ mỗi từ, +30đ khi thắng ván.</p>
+                        <p>Nối từ ghép 2 tiếng trong 15 giây/lượt. Có Bot AI từ điển đấu cùng khi vắng người.</p>
                     </div>
                     <button type="button" class="btn-arena-play" id="btn-arena-word" onclick="findArenaMatch('word_chain')">Đấu Nối Từ ⚔️</button>
                 </div>
@@ -1057,7 +1095,7 @@
                 <div class="arena-mode-card">
                     <div>
                         <h3>⊞ Cờ Caro 30x30</h3>
-                        <p>Đấu trí X/O (20 giây/nước) trên bàn cờ lớn 30x30. Xếp đủ 5 ô liên tiếp thắng +35đ.</p>
+                        <p>Đấu trí X/O (20 giây/nước) trên bàn cờ lớn 30x30. Có Bot AI thông minh sẵn sàng tiếp chiêu.</p>
                     </div>
                     <button type="button" class="btn-arena-play" id="btn-arena-caro" onclick="findArenaMatch('caro')">Đấu Cờ Caro ⚔️</button>
                 </div>
@@ -1150,7 +1188,7 @@
             <div class="crown-box">👑</div>
             <div>
                 <h2 style="font-size: 20px;">Vua Trò Chơi — Bảng Vàng Danh Dự</h2>
-                <p style="font-size: 13px; color: #444; font-weight: 600;">Vinh danh cao thủ theo Ngày, Tuần, Tháng và Kẻ Thống Trị mọi thời đại</p>
+                <p style="font-size: 13px; color: #444; font-weight: 600;">Dữ liệu được lưu trữ vĩnh viễn theo Ngày, Tuần, Tháng và Kẻ Thống Trị</p>
             </div>
         </div>
 
@@ -1226,6 +1264,52 @@
         let currentLbTimeframe = 'today';
         let toastTimer = null;
         let activeCountdownInterval = null;
+        let isMusicPlaying = false;
+
+        // ================= TRẠM PHÁT NHẠC LO-FI CHILL & ĐỒNG BỘ 1-1 =================
+        function toggleMusicBar() {
+            const bar = document.getElementById('music-player-bar');
+            if (bar.style.display === 'flex') {
+                bar.style.display = 'none';
+            } else {
+                bar.style.display = 'flex';
+                if (!isMusicPlaying) {
+                    changeLofiStation('jfKfPfyJRdk', 'Lo-fi Hip Hop Radio 📚');
+                }
+            }
+        }
+
+        function changeLofiStation(videoId, label, isFromPartner = false) {
+            const container = document.getElementById('yt-lofi-container');
+            container.innerHTML = `<iframe width="200" height="200" src="https://www.youtube.com/embed/${videoId}?autoplay=1&loop=1&playlist=${videoId}" allow="autoplay; encrypted-media"></iframe>`;
+            document.getElementById('music-station-name').textContent = `Đang phát: ${label}`;
+            const btn = document.getElementById('btn-music-toggle');
+            btn.classList.add('playing');
+            btn.textContent = '🎵 Đang Chill';
+            isMusicPlaying = true;
+
+            if (!isFromPartner) {
+                showCustomToast(`🎧 Đang bật ${label}`);
+                if (isChatting) {
+                    socket.emit('sync_room_music', { action: 'play', videoId, label });
+                    appendMsg(`🎧 Bạn đã mở kênh nhạc chung: ${label}`, 'sys');
+                }
+            }
+        }
+
+        function stopLofiMusic(isFromPartner = false) {
+            document.getElementById('yt-lofi-container').innerHTML = '';
+            document.getElementById('music-station-name').textContent = 'Đã tạm dừng nhạc';
+            const btn = document.getElementById('btn-music-toggle');
+            btn.classList.remove('playing');
+            btn.textContent = '🎧 Nhạc Chill';
+            isMusicPlaying = false;
+
+            if (!isFromPartner && isChatting) {
+                socket.emit('sync_room_music', { action: 'stop' });
+                appendMsg(`🔇 Bạn đã tắt nhạc chung.`, 'sys');
+            }
+        }
 
         function showCustomToast(msg) {
             const toast = document.getElementById('custom-toast');
@@ -1746,7 +1830,7 @@
             unlockAudio();
             const nickname = document.getElementById('arena-nickname-input').value.trim();
             setArenaButtonsDisabled(true);
-            document.getElementById('arena-waiting-msg').textContent = 'Đang tìm đối thủ xứng tầm...';
+            document.getElementById('arena-waiting-msg').textContent = 'Đang tìm đối thủ xứng tầm (tự ghép Bot AI sau 8s)...';
             socket.emit('find_arena_match', { userId: myUserId, nickname, gameType });
         }
 
@@ -1850,7 +1934,6 @@
                 };
                 boardEl.appendChild(cell);
             }
-            // Cuộn bàn cờ về khu vực trung tâm (hàng 15, cột 15) khi mới mở ván
             const centerCell = document.getElementById(`${cellPrefix}-${Math.floor((size * size) / 2) + Math.floor(size / 2)}`);
             if (centerCell) {
                 setTimeout(() => centerCell.scrollIntoView({ block: 'center', inline: 'center' }), 50);
@@ -2004,6 +2087,18 @@
             appendMsg(msg, 'stranger');
         });
 
+        // Nhận lệnh đồng bộ nhạc từ đối phương trong phòng 1-1
+        socket.on('partner_sync_music', (data) => {
+            document.getElementById('music-player-bar').style.display = 'flex';
+            if (data.action === 'play') {
+                changeLofiStation(data.videoId, data.label, true);
+                appendMsg(`🎧 ${data.senderName} đã mời bạn nghe chung: ${data.label}`, 'sys');
+            } else {
+                stopLofiMusic(true);
+                appendMsg(`🔇 ${data.senderName} đã tắt nhạc chung.`, 'sys');
+            }
+        });
+
         socket.on('receive_arena_chat', (data) => {
             appendArenaChatBubble(data.senderId, data.senderName, data.text);
         });
@@ -2072,12 +2167,13 @@
         });
 
         socket.on('word_chain_update', (data) => {
+            const ptsText = data.pts > 0 ? ` (+${data.pts}đ)` : '';
             if (data.isChallengeMode) {
-                appendArenaLog(`✅ ${data.playerName}: ${data.word} (+${data.pts}đ)`);
+                appendArenaLog(`✅ ${data.playerName}: ${data.word}${ptsText}`);
                 updateGameTurnUI(data.turnId, data.word, true);
                 startVisualTimer('arena-word-timer', data.deadline);
             } else {
-                appendMsg(`✅ ${data.playerName}: ${data.word} (+${data.pts}đ)`, 'sys');
+                appendMsg(`✅ ${data.playerName}: ${data.word}${ptsText}`, 'sys');
                 updateGameTurnUI(data.turnId, data.word, false);
                 startVisualTimer('chat-word-timer', data.deadline);
             }
@@ -2131,12 +2227,10 @@
             const boardId = data.isChallengeMode ? 'arena-caro-board' : 'caro-board';
             const boardEl = document.getElementById(boardId);
 
-            // Xóa viền vàng nước đi cũ
             if (boardEl) {
                 boardEl.querySelectorAll('.last-move').forEach(el => el.classList.remove('last-move'));
             }
 
-            // Tô sáng nước đi mới nhất và tự động cuộn nhẹ tới ô đó
             const cell = document.getElementById(`${prefix}-${data.index}`);
             if (cell) {
                 cell.textContent = data.symbol;
