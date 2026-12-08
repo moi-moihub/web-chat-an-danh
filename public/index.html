@@ -114,7 +114,7 @@
             border-radius: 999px;
             padding: 5px;
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             gap: 6px;
             box-shadow: 4px 4px 0 var(--border-dark);
         }
@@ -557,6 +557,8 @@
 
         /* ================= TAB 3: ĐẤU TRƯỜNG VUA TRÒ CHƠI & KHUNG CHAT CUỐI TRANG ================= */
         #arena-view, #leaderboard-view { display: none; }
+        /* TAB 5: TÍN HIỆU VŨ TRỤ / CHAI THỦY TINH GEN Z */
+        #bottle-view { display: none; }
         .arena-hero {
             background: var(--panel-bg); border: 2.5px solid var(--border-dark);
             border-radius: 22px; padding: 22px; box-shadow: 4px 4px 0 var(--border-dark);
@@ -906,6 +908,7 @@
         <div class="tab-bar">
             <button type="button" id="tab-chat" class="tab-btn active" onclick="switchMainTab('chat')">💬 Tìm người lạ</button>
             <button type="button" id="tab-community" class="tab-btn" onclick="switchMainTab('community')">🌐 Chat cộng đồng</button>
+            <button type="button" id="tab-bottle" class="tab-btn" onclick="switchMainTab('bottle')">🌊 Tín hiệu</button>
             <button type="button" id="tab-arena" class="tab-btn" onclick="switchMainTab('arena')">🎮 Vua trò chơi</button>
             <button type="button" id="tab-lb" class="tab-btn" onclick="switchMainTab('lb')">⭐ Bảng xếp hạng</button>
         </div>
@@ -1181,6 +1184,65 @@
                 <button type="button" id="btn-community-send" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); sendCommunityMessage();" onclick="sendCommunityMessage()">Gửi</button>
             </div>
         </div>
+    </div>
+
+    <!-- TAB 3: TÍN HIỆU VŨ TRỤ -->
+    <div id="bottle-view" class="main-wrapper" style="display:none;">
+    <div class="top-bar">
+        <div>
+            <h1>Trạm Tín Hiệu Vũ Trụ</h1>
+            <p>Thả một dòng tâm sự, thả thính hoặc vớt ngẫu nhiên tín hiệu từ người lạ.</p>
+        </div>
+        <div class="brand-badge" style="background:#93c5fd;">🌊 Trôi dạt</div>
+    </div>
+
+    <div class="setup-grid">
+        <!-- Cột trái: Thả tín hiệu -->
+        <div class="profile-card" style="gap:12px;">
+            <div>
+                <div class="card-header-row">
+                    <h2>✍️ Thả tín hiệu mới</h2>
+                    <span class="tag-anon">Ẩn danh 100%</span>
+                </div>
+
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+                    <button type="button" class="gender-btn active bottle-tag-btn" onclick="selectBottleTag(this, '💘 Thả thính')">💘 Thả thính</button>
+                    <button type="button" class="gender-btn bottle-tag-btn" onclick="selectBottleTag(this, '🌙 Tâm sự')">🌙 Tâm sự</button>
+                    <button type="button" class="gender-btn bottle-tag-btn" onclick="selectBottleTag(this, '🎮 Tìm đồng đội')">🎮 Tìm đồng đội</button>
+                </div>
+
+                <textarea id="bottle-content-input" rows="4" maxlength="300" placeholder="Viết gì đó thật cuốn để người lạ vớt được nhé..." style="width:100%; background:var(--white-box); color:var(--text-main); border:2.5px solid var(--border-dark); border-radius:16px; padding:12px; font-size:14px; font-weight:600; outline:none; resize:none; box-shadow:3px 3px 0 var(--border-dark);"></textarea>
+            </div>
+
+            <button type="button" class="btn-start" style="margin-bottom:0;" onclick="throwBottle()">🌊 Thả trôi tín hiệu ➔</button>
+        </div>
+
+        <!-- Cột phải: Vớt tín hiệu & Hồi âm -->
+        <div class="school-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+            <div>
+                <div class="card-header-row">
+                    <h2>🎣 Vớt tín hiệu người lạ</h2>
+                    <button type="button" class="btn-quick-game" onclick="pickBottle()">🔄 Vớt cái khác</button>
+                </div>
+
+                <div id="picked-bottle-card" style="background:var(--white-box); border:2.5px solid var(--border-dark); border-radius:18px; padding:16px; min-height:135px; box-shadow:3px 3px 0 var(--border-dark); display:flex; flex-direction:column; justify-content:center;">
+                    <div style="text-align:center; color:var(--text-muted); font-weight:700; font-size:13.5px;">
+                        Bấm <b>"🎣 Vớt tín hiệu ngay"</b> bên dưới để xem vũ trụ gửi gì cho bạn!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Khung nhập hồi âm trực tiếp -->
+            <div id="bottle-reply-box" style="display:none; flex-direction:column; gap:8px;">
+                <div class="chat-input-bar">
+                    <input type="text" id="bottle-reply-input" placeholder="Viết câu hồi âm để mở phòng chat 1-1..." autocomplete="off">
+                    <button type="button" id="btn-bottle-reply" style="background:var(--accent-green); color:#111; border:2.5px solid var(--border-dark); border-radius:999px; padding:0 16px; font-weight:700; cursor:pointer; box-shadow:3px 3px 0 var(--border-dark);" onclick="replyPickedBottle()">Hồi âm 💬</button>
+                </div>
+            </div>
+
+            <button type="button" class="btn-start" style="background:var(--accent-green); margin-bottom:0;" onclick="pickBottle()">🎣 Vớt tín hiệu ngay</button>
+        </div>
+    </div>
     </div>
 
     <!-- TAB 3: ĐẤU TRƯỜNG VUA TRÒ CHƠI -->
@@ -1607,9 +1669,82 @@
             syncIdentityWithServer();
         });
 
+        // ================= TRẠM TÍN HIỆU VŨ TRỤ (THẢ - VỚT - HỒI ÂM) =================
+        let selectedBottleTag = '💘 Thả thính';
+        let currentPickedBottle = null;
+
+        function selectBottleTag(btn, tag) {
+            document.querySelectorAll('.bottle-tag-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedBottleTag = tag;
+        }
+
+        function throwBottle() {
+            const input = document.getElementById('bottle-content-input');
+            const content = input.value.trim();
+            if (!content) return showCustomToast('⚠️ Hãy viết nội dung trước khi thả nhé!');
+
+            const nickname = document.getElementById('nickname-input').value.trim();
+            socket.emit('throw_bottle', { userId: myUserId, nickname, tag: selectedBottleTag, content });
+            input.value = '';
+        }
+
+        function pickBottle() {
+            socket.emit('pick_bottle');
+        }
+
+        function replyPickedBottle() {
+            if (!currentPickedBottle) return;
+            const input = document.getElementById('bottle-reply-input');
+            const replyText = input.value.trim();
+            if (!replyText) return showCustomToast('⚠️ Nhập lời hồi âm trước đã nhé!');
+
+            unlockAudio();
+            socket.emit('reply_bottle', {
+                targetUserId: currentPickedBottle.senderUserId,
+                bottleContent: currentPickedBottle.content,
+                replyText
+            });
+            input.value = '';
+        }
+
+        socket.on('bottle_thrown_ok', (msg) => showCustomToast(msg));
+
+        socket.on('bottle_picked', (bottle) => {
+            const card = document.getElementById('picked-bottle-card');
+            const replyBox = document.getElementById('bottle-reply-box');
+
+            if (!bottle) {
+                currentPickedBottle = null;
+                replyBox.style.display = 'none';
+                card.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-weight:700; font-size:13.5px;">🌊 Biển đang yên ả, chưa có tín hiệu mới từ người khác. Bạn hãy là người đầu tiên thả nhé!</div>`;
+                return;
+            }
+
+            currentPickedBottle = bottle;
+            const statusText = bottle.isOnline
+                ? `<span style="color:#16a34a;">● Đang online (Hồi âm được ngay)</span>`
+                : `<span style="color:#9ca3af;">● Đã offline</span>`;
+
+            card.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+                    <span class="topic-badge">${escapeHtml(bottle.tag)}</span>
+                    <span style="font-size:11.5px; font-weight:700;">${statusText}</span>
+                </div>
+                <div style="font-size:15px; font-weight:700; line-height:1.45; margin-bottom:10px; color:var(--text-main);">
+                    "${escapeHtml(bottle.content)}"
+                </div>
+                <div style="font-size:12px; color:var(--text-muted); font-weight:700;">
+                    — Gửi bởi: ${escapeHtml(bottle.senderName)} (${escapeHtml(bottle.senderBadge)})
+                </div>
+            `;
+
+            replyBox.style.display = bottle.isOnline ? 'flex' : 'none';
+        });
+
         function switchMainTab(tab) {
-            ['chat-view', 'community-view', 'arena-view', 'leaderboard-view'].forEach(v => document.getElementById(v).style.display = 'none');
-            ['tab-chat', 'tab-community', 'tab-arena', 'tab-lb'].forEach(t => document.getElementById(t).classList.remove('active'));
+                ['chat-view', 'community-view', 'bottle-view', 'arena-view', 'leaderboard-view'].forEach(v => document.getElementById(v).style.display = 'none');
+            ['tab-chat', 'tab-community', 'tab-bottle', 'tab-arena', 'tab-lb'].forEach(t => document.getElementById(t).classList.remove('active'));
 
             if (tab === 'chat') {
                 document.getElementById('chat-view').style.display = 'block';
@@ -1620,6 +1755,10 @@
                 document.getElementById('tab-community').classList.add('active');
                 const box = document.getElementById('community-chat-box');
                 box.scrollTop = box.scrollHeight;
+            } else if (tab === 'bottle') {
+                document.getElementById('bottle-view').style.display = 'block';
+                document.getElementById('tab-bottle').classList.add('active');
+                syncIdentityWithServer();
             } else if (tab === 'arena') {
                 document.getElementById('arena-view').style.display = 'block';
                 document.getElementById('tab-arena').classList.add('active');
@@ -1643,9 +1782,10 @@
         }
 
         function renderFriendsList(list) {
+            list = Array.isArray(list) ? list : [];
             document.getElementById('friends-count').textContent = list.length;
             const container = document.getElementById('friends-list-container');
-            if (!list || list.length === 0) {
+            if (list.length === 0) {
                 container.innerHTML = 'Chưa có bạn bè nào. Hãy bấm "💖 Kết bạn" khi trò chuyện 1-1 để lưu bạn bè nhé!';
                 return;
             }
@@ -1655,13 +1795,13 @@
                     <div>
                         <span style="color:${f.online ? '#16a34a' : '#9ca3af'}; font-size:14px;">●</span>
                         <strong style="color:var(--text-main);">${escapeHtml(f.nickname)}</strong>
-                        <span class="badge-tag" style="margin-left:6px;">${f.badge}</span>
+                        <span class="badge-tag" style="margin-left:6px;">${escapeHtml(f.badge)}</span>
                         <span style="font-size:11.5px; margin-left:6px;">(${f.online ? 'Đang online' : 'Offline'})</span>
                     </div>
                     <div style="display:flex; gap:6px;">
-                        <button type="button" class="btn-quick-game" ${!f.online ? 'disabled' : ''} onclick="inviteUser('${f.userId}', 'chat')">💬 Nhắn tin</button>
-                        <button type="button" class="btn-quick-game" ${!f.online ? 'disabled' : ''} onclick="inviteUser('${f.userId}', 'word_chain')">⚔️ Nối từ</button>
-                        <button type="button" class="btn-quick-game" ${!f.online ? 'disabled' : ''} onclick="inviteUser('${f.userId}', 'caro')">⊞ Caro</button>
+                        <button type="button" class="btn-quick-game" ${!f.online ? 'disabled' : ''} onclick="inviteUser('${escapeHtml(f.userId)}', 'chat')">💬 Nhắn tin</button>
+                        <button type="button" class="btn-quick-game" ${!f.online ? 'disabled' : ''} onclick="inviteUser('${escapeHtml(f.userId)}', 'word_chain')">⚔️ Nối từ</button>
+                        <button type="button" class="btn-quick-game" ${!f.online ? 'disabled' : ''} onclick="inviteUser('${escapeHtml(f.userId)}', 'caro')">⊞ Caro</button>
                     </div>
                 </div>
             `).join('');

@@ -31,6 +31,17 @@ const UserSchema = new mongoose.Schema({
 });
 
 const UserModel = mongoose.model('User', UserSchema);
+const BottleSchema = new mongoose.Schema({
+    senderUserId: { type: String, required: true },
+    senderName: String,
+    senderBadge: String,
+    tag: String, // VD: "Thả thính", "Tâm sự", "Tìm đồng đội"
+    content: { type: String, required: true },
+    createdAt: { type: Number, default: Date.now }
+});
+
+const BottleModel = mongoose.model('Bottle', BottleSchema);
+let memoryBottles = []; // Dự phòng nếu chạy local chưa nối MongoDB
 
 async function loadDataFromMongo() {
     try {
@@ -773,6 +784,127 @@ function startBotGameSession(room, playerSocket, bot, gameType) {
 
 // ================= 6. SOCKET.IO HANDLERS =================
 io.on('connection', (socket) => {
+    // 1. Thả một tín hiệu mới ra biển
+    socket.on('throw_bottle', async (data) => {
+        const now = Date.now();
+        if (now - socket.lastMsgTime < 2000) return;
+        socket.lastMsgTime = now;
+
+        const content = (data?.content || '').trim().slice(0, 300);
+        const tag = (data?.tag || 'Tâm sự').slice(0, 20);
+        if (!content) return;
+
+        const senderUserId = data?.userId || socket.myUserId;
+        const senderName = (data?.nickname || socket.myNickname || 'Người lạ bí ẩn').trim().slice(0, 25);
+        const senderBadge = getUserBadge(senderUserId);
+
+        const bottleData = {
+            senderUserId,
+            senderName,
+            senderBadge,
+            tag,
+            content,
+            createdAt: Date.now()
+        };
+
+        if (MONGO_URI && mongoose.connection.readyState === 1) {
+            await BottleModel.create(bottleData);
+        } else {
+            bottleData._id = 'btl_' + Date.now() + Math.random().toString(36).slice(2, 6);
+            memoryBottles.push(bottleData);
+            if (memoryBottles.length > 100) memoryBottles.shift();
+        }
+
+        socket.emit('bottle_thrown_ok', '🌊 Tín hiệu của bạn đã trôi ra biển lớn!');
+    });
+
+    // 2. Vớt ngẫu nhiên 1 tín hiệu của người khác
+    socket.on('pick_bottle', async () => {
+        const myId = socket.myUserId;
+        let pool = [];
+
+        if (MONGO_URI && mongoose.connection.readyState === 1) {
+            // Ưu tiên lấy 30 tín hiệu gần nhất không phải của chính mình
+            pool = await BottleModel.find({ senderUserId: { $ne: myId } })
+                .sort({ createdAt: -1 })
+                .limit(30)
+                .lean();
+        } else {
+            pool = memoryBottles.filter(b => b.senderUserId !== myId);
+        }
+
+        if (!pool || pool.length === 0) {
+            return socket.emit('bottle_picked', null);
+        }
+
+        const randomBottle = pool[Math.floor(Math.random() * pool.length)];
+        const senderOnline = onlineUsers.get(randomBottle.senderUserId);
+        const isSenderOnline = Boolean(senderOnline && io.sockets.sockets.has(senderOnline.socketId));
+
+        socket.emit('bottle_picked', {
+            id: randomBottle._id.toString(),
+            senderUserId: randomBottle.senderUserId,
+            senderName: randomBottle.senderName,
+            senderBadge: randomBottle.senderBadge,
+            tag: randomBottle.tag,
+            content: randomBottle.content,
+            isOnline: isSenderOnline
+        });
+    });
+
+    // 3. Hồi âm tín hiệu -> Mở thẳng phòng Chat 1-1 kèm trích dẫn lời nhắn
+    socket.on('reply_bottle', (data) => {
+        const { targetUserId, bottleContent, replyText } = data;
+        const cleanReply = (replyText || '').trim().slice(0, 300);
+        if (!cleanReply) return;
+
+        const target = onlineUsers.get(targetUserId);
+        if (!target || !io.sockets.sockets.has(target.socketId)) {
+            return socket.emit('toast_notice', '😴 Chủ nhân tín hiệu này vừa offline mất rồi, thử vớt tín hiệu khác nhé!');
+        }
+        if (socket.room || io.sockets.sockets.get(target.socketId)?.room) {
+            return socket.emit('toast_notice', '⏳ Người này đang bận trò chuyện trong phòng khác!');
+        }
+
+        const targetSocket = io.sockets.sockets.get(target.socketId);
+        const room = `bottle_${socket.myUserId}#${targetUserId}_${Date.now()}`;
+
+        socket.join(room);
+        targetSocket.join(room);
+        socket.room = room;
+        targetSocket.room = room;
+        roomLikes.set(room, new Set());
+
+        socket.userData = {
+            userId: socket.myUserId,
+            nickname: socket.myNickname || 'Người lạ',
+            gender: 'Tín hiệu',
+            school: 'Vớt tín hiệu',
+            badge: getUserBadge(socket.myUserId)
+        };
+        targetSocket.userData = {
+            userId: targetUserId,
+            nickname: target.nickname,
+            gender: 'Tín hiệu',
+            school: 'Thả tín hiệu',
+            badge: getUserBadge(targetUserId)
+        };
+
+        socket.emit('matched', {
+            partner: targetSocket.userData,
+            message: `🌊 Đã kết nối qua Tín hiệu: "${bottleContent}"`
+        });
+        targetSocket.emit('matched', {
+            partner: socket.userData,
+            message: `🌊 Có người vừa vớt được tín hiệu của bạn: "${bottleContent}"`
+        });
+
+        // Gửi luôn câu hồi âm đầu tiên vào khung chat
+        setTimeout(() => {
+            targetSocket.emit('receive_message', cleanReply);
+            socket.emit('system_notice', `💬 Bạn đã hồi âm: "${cleanReply}"`);
+        }, 300);
+    });
     socket.lastMsgTime = 0;
     socket.emit('online_count', io.engine.clientsCount);
     socket.emit('leaderboard_data', buildRankingsForTimeframe('today'));
