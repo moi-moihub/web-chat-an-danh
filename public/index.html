@@ -73,7 +73,7 @@
         }
 
         .header-right-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
+        
         .online-pill, .night-toggle-btn, .friends-toggle-btn, .music-toggle-btn {
             background: var(--white-box);
             color: var(--text-main);
@@ -516,7 +516,6 @@
         }
         .btn-quick-game:hover { background: var(--accent-green); color: #111; }
         .btn-quick-game:disabled { opacity: 0.45; cursor: not-allowed; }
-
         .chat-input-bar { display: flex; gap: 8px; }
         #msg-input, #community-msg-input, #arena-chat-input {
             flex: 1; background: var(--white-box); color: var(--text-main);
@@ -885,9 +884,7 @@
                 <span>SonNam<span style="color:#e07a5f">Chill</span></span>
             </div>
             <div class="header-right-pills">
-                <button type="button" class="music-toggle-btn" id="btn-music-toggle" onclick="toggleMusicBar()">🎧 Nhạc Chill</button>
-                <button type="button" class="friends-toggle-btn" onclick="toggleFriendsDrawer()">👥 Bạn bè (<span id="friends-count">0</span>)</button>
-                <button type="button" class="night-toggle-btn" id="btn-night-mode" onclick="toggleNightMode()">🌙 Cú Đêm</button>
+                <button type="button" class="music-toggle-btn" id="btn-music-toggle" onclick="toggleSynthwaveMusic()">🎧 Nhạc nền</button>
                 <div class="online-pill">
                     <span class="dot-green"></span>
                     <span><span id="online-count">1</span> online</span>
@@ -903,26 +900,9 @@
         </div>
     </div>
 
-    <!-- TRẠM PHÁT NHẠC LO-FI CHILL (YOUTUBE IFRAME API) -->
-    <div id="music-player-bar">
-        <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:220px;">
-            <div id="yt-lofi-container" style="width:80px; height:45px; border-radius:10px; overflow:hidden; border:2px solid var(--border-dark); background:#000; flex-shrink:0;">
-                <div id="yt-player-target"></div>
-            </div>
-            <div>
-                <div style="font-size:13.5px; font-weight:700;" id="music-station-name">Trạm Lo-fi Chill</div>
-                <div style="display:flex; align-items:center; gap:6px; margin-top:3px;">
-                    <span style="font-size:11px; font-weight:700;">🔊</span>
-                    <input type="range" id="lofi-volume" min="0" max="100" value="60" oninput="setLofiVolume(this.value)" style="width:90px; cursor:pointer;">
-                </div>
-            </div>
-        </div>
-        <div class="music-station-btns">
-            <button type="button" class="btn-quick-game" onclick="changeLofiStation('jfKfPfyJRdk', 'Lo-fi Study 📚')">📚 Lo-fi Study</button>
-            <button type="button" class="btn-quick-game" onclick="changeLofiStation('4xDzrJKXOOY', 'Synthwave Chill 🌃')">🌃 Synthwave</button>
-            <button type="button" class="btn-quick-game" onclick="changeLofiStation('n61ULEU7CO0', 'Best of Lofi 🎧')">🎧 Lofi Beats</button>
-            <button type="button" class="btn-game-quit" id="btn-music-stop" onclick="stopLofiMusic()">⏹️ Tắt nhạc</button>
-        </div>
+   <!-- KHUNG TRÌNH PHÁT NHẠC NỀN SYNTHWAVE RADIO CHẠY NGẦM -->
+    <div id="yt-lofi-container" style="position:fixed; bottom:12px; left:12px; width:44px; height:44px; border-radius:50%; overflow:hidden; border:2.5px solid var(--border-dark); box-shadow:3px 3px 0 var(--border-dark); z-index:999; background:#000; display:none;">
+        <div id="yt-player-target"></div>
     </div>
 
     <!-- NGĂN DANH SÁCH BẠN BÈ -->
@@ -1394,11 +1374,12 @@
         let toastTimer = null;
         let activeCountdownInterval = null;
 
-        // ================= TRẠM PHÁT NHẠC LO-FI CHILL (YOUTUBE IFRAME API) =================
+        // ================= NHẠC NỀN MẶC ĐỊNH: LOFI GIRL - SYNTHWAVE RADIO =================
+        const SYNTHWAVE_VIDEO_ID = '4xDzrJKXOOY';
         let isMusicPlaying = false;
         let ytPlayer = null;
         let ytApiReady = false;
-        let pendingVideo = null;
+        let pendingAutoPlay = false;
 
         const ytScript = document.createElement('script');
         ytScript.src = 'https://www.youtube.com/iframe_api';
@@ -1406,97 +1387,80 @@
 
         window.onYouTubeIframeAPIReady = function () {
             ytApiReady = true;
-            if (pendingVideo) {
-                changeLofiStation(pendingVideo.videoId, pendingVideo.label, pendingVideo.isFromPartner);
-                pendingVideo = null;
+            if (pendingAutoPlay) {
+                playSynthwave(false);
+                pendingAutoPlay = false;
             }
         };
 
-        function toggleMusicBar() {
-            const bar = document.getElementById('music-player-bar');
-            if (bar.style.display === 'flex') {
-                bar.style.display = 'none';
+        function toggleSynthwaveMusic() {
+            if (isMusicPlaying) {
+                stopSynthwave(false);
             } else {
-                bar.style.display = 'flex';
-                if (!isMusicPlaying) {
-                    changeLofiStation('jfKfPfyJRdk', 'Lo-fi Study 📚');
-                }
+                playSynthwave(false);
             }
         }
 
-        function setLofiVolume(val) {
-            if (ytPlayer && typeof ytPlayer.setVolume === 'function') {
-                ytPlayer.setVolume(Number(val));
-            }
-        }
-
-        function changeLofiStation(videoId, label, isFromPartner = false) {
-            if (!document.body.classList.contains('in-chat-mode') && !document.body.classList.contains('in-arena-mode')) {
-                document.getElementById('music-player-bar').style.display = 'flex';
-            }
-            document.getElementById('music-station-name').textContent = `Đang phát: ${label}`;
+        function playSynthwave(isFromPartner = false) {
+            const container = document.getElementById('yt-lofi-container');
             const btn = document.getElementById('btn-music-toggle');
+            container.style.display = 'block';
             btn.classList.add('playing');
-            btn.textContent = '🎵 Đang Chill';
+            btn.textContent = '🎵 Đang phát';
             isMusicPlaying = true;
 
             if (!ytApiReady) {
-                pendingVideo = { videoId, label, isFromPartner };
+                pendingAutoPlay = true;
             } else if (!ytPlayer) {
                 ytPlayer = new YT.Player('yt-player-target', {
-                    height: '45',
-                    width: '80',
-                    videoId: videoId,
+                    height: '44',
+                    width: '44',
+                    videoId: SYNTHWAVE_VIDEO_ID,
                     playerVars: {
                         autoplay: 1,
                         controls: 0,
                         loop: 1,
-                        playlist: videoId,
+                        playlist: SYNTHWAVE_VIDEO_ID,
                         origin: window.location.origin
                     },
                     events: {
                         onReady: (e) => {
-                            const vol = Number(document.getElementById('lofi-volume').value || 60);
                             e.target.unMute();
-                            e.target.setVolume(vol);
+                            e.target.setVolume(45); // Âm lượng nền 45% êm dịu
                             e.target.playVideo();
-                        },
-                        onError: () => {
-                            showCustomToast('⚠️ Kênh này đang bảo trì, hãy chọn kênh bên cạnh!');
                         }
                     }
                 });
             } else {
-                ytPlayer.loadVideoById(videoId);
                 ytPlayer.unMute();
+                ytPlayer.setVolume(45);
                 ytPlayer.playVideo();
             }
 
             if (!isFromPartner) {
-                showCustomToast(`🎧 Đang bật ${label}`);
+                showCustomToast('🌃 Đang bật nhạc nền Synthwave Radio');
                 if (isChatting) {
-                    socket.emit('sync_room_music', { action: 'play', videoId, label });
-                    appendMsg(`🎧 Bạn đã mở kênh nhạc chung: ${label}`, 'sys');
+                    socket.emit('sync_room_music', { action: 'play', videoId: SYNTHWAVE_VIDEO_ID, label: 'Synthwave Radio' });
+                    appendMsg('🌃 Bạn đã bật nhạc nền Synthwave Radio cho cả hai cùng nghe.', 'sys');
                 }
             }
         }
 
-        function stopLofiMusic(isFromPartner = false) {
-            if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
-                ytPlayer.stopVideo();
+        function stopSynthwave(isFromPartner = false) {
+            if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+                ytPlayer.pauseVideo();
             }
-            document.getElementById('music-station-name').textContent = 'Đã tạm dừng nhạc';
+            document.getElementById('yt-lofi-container').style.display = 'none';
             const btn = document.getElementById('btn-music-toggle');
             btn.classList.remove('playing');
-            btn.textContent = '🎧 Nhạc Chill';
+            btn.textContent = '🎧 Nhạc nền';
             isMusicPlaying = false;
 
             if (!isFromPartner && isChatting) {
                 socket.emit('sync_room_music', { action: 'stop' });
-                appendMsg(`🔇 Bạn đã tắt nhạc chung.`, 'sys');
+                appendMsg('🔇 Bạn đã tắt nhạc nền.', 'sys');
             }
         }
-
         function showCustomToast(msg) {
             const toast = document.getElementById('custom-toast');
             toast.textContent = msg;
@@ -1597,6 +1561,16 @@
         }
 
         generateRandomName();
+
+        socket.on('partner_sync_music', (data) => {
+            if (data.action === 'play') {
+                playSynthwave(true);
+                appendMsg(`🌃 ${data.senderName} đã bật nhạc nền Synthwave Radio cùng bạn.`, 'sys');
+            } else {
+                stopSynthwave(true);
+                appendMsg(`🔇 ${data.senderName} đã tắt nhạc nền.`, 'sys');
+            }
+        });
 
         socket.on('connect', () => syncIdentityWithServer());
 
@@ -2146,6 +2120,7 @@
                 label.style.color = '#222';
             }
         }
+        
 
         document.getElementById('word-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') submitWord(); });
         document.getElementById('arena-word-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') submitArenaWord(); });
@@ -2300,15 +2275,6 @@
             appendMsg(msg, 'stranger');
         });
 
-        socket.on('partner_sync_music', (data) => {
-            if (data.action === 'play') {
-                changeLofiStation(data.videoId, data.label, true);
-                appendMsg(`🎧 ${data.senderName} đã mời bạn nghe chung: ${data.label}`, 'sys');
-            } else {
-                stopLofiMusic(true);
-                appendMsg(`🔇 ${data.senderName} đã tắt nhạc chung.`, 'sys');
-            }
-        });
 
         socket.on('receive_arena_chat', (data) => {
             appendArenaChatBubble(data.senderId, data.senderName, data.text);
