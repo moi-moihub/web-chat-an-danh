@@ -742,13 +742,138 @@
             box-shadow: 3px 3px 0 var(--border-dark);
         }
 
+        /* ================= TỐI ƯU GIAO DIỆN ĐIỆN THOẠI & TOÀN MÀN HÌNH ================= */
         @media (max-width: 768px) {
-            body { padding: 10px; }
+            body { padding: 8px; }
             .setup-grid, .schools-grid, .arena-games-grid { grid-template-columns: 1fr; }
-            .main-wrapper { padding: 16px 12px; border-radius: 22px; }
+            .main-wrapper { padding: 14px 12px; border-radius: 20px; }
             .tab-bar, .lb-time-bar { grid-template-columns: repeat(2, 1fr); border-radius: 20px; }
-            .caro-scroll-wrapper { max-height: 48vh; }
+            .caro-scroll-wrapper { max-height: 45vh; }
             #arena-history { height: 140px; }
+
+            /* Mở rộng tối đa khung Chat Cộng Đồng trên điện thoại */
+            #community-view {
+                padding: 12px;
+            }
+            .weekly-topic-card {
+                padding: 10px 14px;
+                margin-bottom: 10px;
+                border-radius: 16px;
+            }
+            #weekly-question-text {
+                font-size: 14.5px;
+                margin-bottom: 2px;
+            }
+            #weekly-question-meta {
+                font-size: 11px;
+            }
+            .community-chat-container {
+                height: calc(100dvh - 235px);
+                min-height: 340px;
+            }
+            #community-chat-box {
+                padding: 10px;
+                margin-bottom: 6px;
+            }
+
+            /* Chế độ toàn màn hình khi vào phòng Chat 1-1 */
+            body.in-chat-mode {
+                padding: 0;
+                height: 100dvh;
+                overflow: hidden;
+            }
+            body.in-chat-mode .nav-container,
+            body.in-chat-mode #chat-view > .top-bar,
+            body.in-chat-mode #music-player-bar {
+                display: none !important;
+            }
+            body.in-chat-mode #chat-view {
+                height: 100dvh;
+                max-width: 100%;
+                border: none;
+                border-radius: 0;
+                box-shadow: none;
+                padding: 10px 12px;
+                display: flex;
+                flex-direction: column;
+            }
+            body.in-chat-mode #chat-screen {
+                height: 100%;
+                flex: 1;
+                min-height: 0;
+            }
+            body.in-chat-mode .chat-top {
+                padding-bottom: 8px;
+                margin-bottom: 6px;
+            }
+            body.in-chat-mode .quick-play-bar {
+                padding: 6px 8px;
+                margin-bottom: 6px;
+                border-radius: 14px;
+            }
+            body.in-chat-mode .quick-play-left {
+                display: none;
+            }
+            body.in-chat-mode .quick-play-buttons {
+                width: 100%;
+                justify-content: space-between;
+                gap: 4px;
+            }
+            body.in-chat-mode .btn-quick-game {
+                padding: 4px 8px;
+                font-size: 11.5px;
+                flex: 1;
+                text-align: center;
+            }
+            body.in-chat-mode #chat-box {
+                padding: 10px;
+                margin-bottom: 4px;
+            }
+
+            /* Chế độ tập trung toàn màn hình khi thi đấu Nối Từ / Caro / Vua TV */
+            body.in-arena-mode {
+                padding: 0;
+                height: 100dvh;
+                overflow: hidden;
+            }
+            body.in-arena-mode .nav-container,
+            body.in-arena-mode #arena-view > .top-bar,
+            body.in-arena-mode #music-player-bar {
+                display: none !important;
+            }
+            body.in-arena-mode #arena-view {
+                height: 100dvh;
+                max-width: 100%;
+                border: none;
+                border-radius: 0;
+                box-shadow: none;
+                padding: 10px 12px;
+                display: flex;
+                flex-direction: column;
+            }
+            body.in-arena-mode #arena-battle-box {
+                height: 100%;
+                flex: 1;
+                min-height: 0;
+                gap: 6px;
+            }
+            body.in-arena-mode .arena-word-card {
+                padding: 10px 12px;
+                border-radius: 16px;
+            }
+            body.in-arena-mode .arena-big-word {
+                font-size: 20px;
+                margin: 2px 0;
+            }
+            body.in-arena-mode .arena-chat-wrapper {
+                flex: 1;
+                min-height: 0;
+                margin-top: 2px;
+            }
+            body.in-arena-mode #arena-history {
+                height: auto;
+                flex: 1;
+            }
         }
     </style>
 </head>
@@ -778,22 +903,26 @@
         </div>
     </div>
 
-    <!-- TRẠM PHÁT NHẠC LO-FI CHILL -->
+    <!-- TRẠM PHÁT NHẠC LO-FI CHILL (YOUTUBE IFRAME API) -->
     <div id="music-player-bar">
-        <div style="display:flex; align-items:center; gap:8px;">
-            <span style="font-size:18px;">📻</span>
+        <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:220px;">
+            <div id="yt-lofi-container" style="width:80px; height:45px; border-radius:10px; overflow:hidden; border:2px solid var(--border-dark); background:#000; flex-shrink:0;">
+                <div id="yt-player-target"></div>
+            </div>
             <div>
-                <div style="font-size:13.5px; font-weight:700;" id="music-station-name">Trạm Lo-fi Beats Học Bài & Thư Giãn</div>
-                <div style="font-size:11px; color:var(--text-muted); font-weight:600;">Nhạc nền nhẹ nhàng & đồng bộ khi trò chuyện 1-1</div>
+                <div style="font-size:13.5px; font-weight:700;" id="music-station-name">Trạm Lo-fi Chill</div>
+                <div style="display:flex; align-items:center; gap:6px; margin-top:3px;">
+                    <span style="font-size:11px; font-weight:700;">🔊</span>
+                    <input type="range" id="lofi-volume" min="0" max="100" value="60" oninput="setLofiVolume(this.value)" style="width:90px; cursor:pointer;">
+                </div>
             </div>
         </div>
         <div class="music-station-btns">
-            <button type="button" class="btn-quick-game" onclick="changeLofiStation('jfKfPfyJRdk', 'Lo-fi Hip Hop Radio 📚')">📚 Lo-fi Study</button>
-            <button type="button" class="btn-quick-game" onclick="changeLofiStation('5qap5aO4i9A', 'Chill Piano Đêm Khuya 🌙')">🌙 Piano Đêm</button>
-            <button type="button" class="btn-quick-game" onclick="changeLofiStation('rUxyKA_-grg', 'Tiếng Mưa & Nhạc Nhẹ 🌧️')">🌧️ Mưa Chill</button>
+            <button type="button" class="btn-quick-game" onclick="changeLofiStation('jfKfPfyJRdk', 'Lo-fi Study 📚')">📚 Lo-fi Study</button>
+            <button type="button" class="btn-quick-game" onclick="changeLofiStation('4xDzrJKXOOY', 'Synthwave Chill 🌃')">🌃 Synthwave</button>
+            <button type="button" class="btn-quick-game" onclick="changeLofiStation('n61ULEU7CO0', 'Best of Lofi 🎧')">🎧 Lofi Beats</button>
             <button type="button" class="btn-game-quit" id="btn-music-stop" onclick="stopLofiMusic()">⏹️ Tắt nhạc</button>
         </div>
-        <div id="yt-lofi-container" style="width:1px; height:1px; overflow:hidden; opacity:0; pointer-events:none;"></div>
     </div>
 
     <!-- NGĂN DANH SÁCH BẠN BÈ -->
@@ -978,7 +1107,7 @@
                 </div>
                 <div class="game-controls-row">
                     <input type="text" id="word-input" placeholder="Nhập từ nối 2 tiếng..." autocomplete="off">
-                    <button type="button" class="btn-game-submit" id="btn-submit-word" onclick="submitWord()">Nối từ</button>
+                    <button type="button" class="btn-game-submit" id="btn-submit-word" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); submitWord();" onclick="submitWord()">Nối từ</button>
                     <button type="button" class="btn-game-quit" onclick="stopMinigame()">Dừng</button>
                 </div>
             </div>
@@ -1030,7 +1159,7 @@
 
             <div class="chat-input-bar">
                 <input type="text" id="msg-input" placeholder="Nhập tin nhắn để tám..." disabled autocomplete="off">
-                <button type="button" id="btn-send" onclick="sendMessage()" disabled>Gửi</button>
+                <button type="button" id="btn-send" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); sendMessage();" onclick="sendMessage()" disabled>Gửi</button>
             </div>
         </div>
     </div>
@@ -1058,7 +1187,7 @@
 
             <div class="chat-input-bar">
                 <input type="text" id="community-msg-input" placeholder="Trả lời câu hỏi hoặc trò chuyện cùng mọi người..." autocomplete="off">
-                <button type="button" id="btn-community-send" onclick="sendCommunityMessage()">Gửi</button>
+                <button type="button" id="btn-community-send" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); sendCommunityMessage();" onclick="sendCommunityMessage()">Gửi</button>
             </div>
         </div>
     </div>
@@ -1151,14 +1280,14 @@
             <!-- Thanh nhập cho Nối Từ -->
             <div id="arena-word-controls" class="game-controls-row">
                 <input type="text" id="arena-word-input" placeholder="Nhập từ nối 2 tiếng rồi nhấn Enter..." autocomplete="off">
-                <button type="button" class="btn-game-submit" id="btn-arena-submit" onclick="submitArenaWord()">Gửi từ ➔</button>
+                <button type="button" class="btn-game-submit" id="btn-arena-submit" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); submitArenaWord();" onclick="submitArenaWord()">Gửi từ ➔</button>
                 <button type="button" class="btn-game-quit" onclick="stopMinigame()">Đầu hàng</button>
             </div>
 
             <!-- Thanh nhập cho Vua Tiếng Việt -->
             <div id="arena-kingvn-controls" class="game-controls-row" style="display:none;">
                 <input type="text" id="arena-kingvn-input" placeholder="Gõ cụm từ đúng rồi nhấn Enter..." autocomplete="off">
-                <button type="button" class="btn-game-submit" onclick="submitArenaKingVN()">Đoán từ ➔</button>
+                <button type="button" class="btn-game-submit" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); submitArenaKingVN();" onclick="submitArenaKingVN()">Đoán từ ➔</button>
                 <button type="button" class="btn-game-quit" onclick="stopMinigame()">Bỏ cuộc</button>
             </div>
 
@@ -1176,7 +1305,7 @@
                 <div id="arena-history"></div>
                 <div class="chat-input-bar">
                     <input type="text" id="arena-chat-input" placeholder="Nhắn tin với đối thủ trong lúc đấu..." autocomplete="off">
-                    <button type="button" id="btn-arena-chat-send" onclick="sendArenaChat()">Gửi</button>
+                    <button type="button" id="btn-arena-chat-send" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); sendArenaChat();" onclick="sendArenaChat()">Gửi</button>
                 </div>
             </div>
         </div>
@@ -1264,9 +1393,25 @@
         let currentLbTimeframe = 'today';
         let toastTimer = null;
         let activeCountdownInterval = null;
-        let isMusicPlaying = false;
 
-        // ================= TRẠM PHÁT NHẠC LO-FI CHILL & ĐỒNG BỘ 1-1 =================
+        // ================= TRẠM PHÁT NHẠC LO-FI CHILL (YOUTUBE IFRAME API) =================
+        let isMusicPlaying = false;
+        let ytPlayer = null;
+        let ytApiReady = false;
+        let pendingVideo = null;
+
+        const ytScript = document.createElement('script');
+        ytScript.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(ytScript);
+
+        window.onYouTubeIframeAPIReady = function () {
+            ytApiReady = true;
+            if (pendingVideo) {
+                changeLofiStation(pendingVideo.videoId, pendingVideo.label, pendingVideo.isFromPartner);
+                pendingVideo = null;
+            }
+        };
+
         function toggleMusicBar() {
             const bar = document.getElementById('music-player-bar');
             if (bar.style.display === 'flex') {
@@ -1274,19 +1419,58 @@
             } else {
                 bar.style.display = 'flex';
                 if (!isMusicPlaying) {
-                    changeLofiStation('jfKfPfyJRdk', 'Lo-fi Hip Hop Radio 📚');
+                    changeLofiStation('jfKfPfyJRdk', 'Lo-fi Study 📚');
                 }
             }
         }
 
+        function setLofiVolume(val) {
+            if (ytPlayer && typeof ytPlayer.setVolume === 'function') {
+                ytPlayer.setVolume(Number(val));
+            }
+        }
+
         function changeLofiStation(videoId, label, isFromPartner = false) {
-            const container = document.getElementById('yt-lofi-container');
-            container.innerHTML = `<iframe width="200" height="200" src="https://www.youtube.com/embed/${videoId}?autoplay=1&loop=1&playlist=${videoId}" allow="autoplay; encrypted-media"></iframe>`;
+            if (!document.body.classList.contains('in-chat-mode') && !document.body.classList.contains('in-arena-mode')) {
+                document.getElementById('music-player-bar').style.display = 'flex';
+            }
             document.getElementById('music-station-name').textContent = `Đang phát: ${label}`;
             const btn = document.getElementById('btn-music-toggle');
             btn.classList.add('playing');
             btn.textContent = '🎵 Đang Chill';
             isMusicPlaying = true;
+
+            if (!ytApiReady) {
+                pendingVideo = { videoId, label, isFromPartner };
+            } else if (!ytPlayer) {
+                ytPlayer = new YT.Player('yt-player-target', {
+                    height: '45',
+                    width: '80',
+                    videoId: videoId,
+                    playerVars: {
+                        autoplay: 1,
+                        controls: 0,
+                        loop: 1,
+                        playlist: videoId,
+                        origin: window.location.origin
+                    },
+                    events: {
+                        onReady: (e) => {
+                            const vol = Number(document.getElementById('lofi-volume').value || 60);
+                            e.target.unMute();
+                            e.target.setVolume(vol);
+                            e.target.playVideo();
+                        },
+                        onError: () => {
+                            showCustomToast('⚠️ Kênh này đang bảo trì, hãy chọn kênh bên cạnh!');
+                        }
+                    }
+                });
+            } else {
+                ytPlayer.loadVideoById(videoId);
+                ytPlayer.unMute();
+                ytPlayer.playVideo();
+            }
 
             if (!isFromPartner) {
                 showCustomToast(`🎧 Đang bật ${label}`);
@@ -1298,7 +1482,9 @@
         }
 
         function stopLofiMusic(isFromPartner = false) {
-            document.getElementById('yt-lofi-container').innerHTML = '';
+            if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+                ytPlayer.stopVideo();
+            }
             document.getElementById('music-station-name').textContent = 'Đã tạm dừng nhạc';
             const btn = document.getElementById('btn-music-toggle');
             btn.classList.remove('playing');
@@ -1627,6 +1813,7 @@
             const nickname = document.getElementById('nickname-input').value.trim() || 'Ẩn danh';
             socket.emit('send_community_msg', { userId: myUserId, text, nickname });
             input.value = '';
+            input.focus();
         }
 
         function appendCommunityMsg(msg) {
@@ -1794,6 +1981,7 @@
             socket.emit('leave_chat');
             stopVisualTimer();
             isChatting = false;
+            document.body.classList.remove('in-chat-mode');
             document.getElementById('msg-input').disabled = true;
             document.getElementById('btn-send').disabled = true;
             document.getElementById('btn-heart').disabled = true;
@@ -1817,6 +2005,7 @@
             socket.emit('send_message', text);
             socket.emit('typing', false);
             input.value = '';
+            input.focus();
         }
 
         // ================= ĐẤU TRƯỜNG VUA TRÒ CHƠI =================
@@ -1841,6 +2030,7 @@
         function leaveArena() {
             socket.emit('leave_chat');
             stopVisualTimer();
+            document.body.classList.remove('in-arena-mode');
             document.getElementById('arena-battle-box').style.display = 'none';
             document.getElementById('arena-setup').style.display = 'block';
             setArenaButtonsDisabled(false);
@@ -1854,6 +2044,7 @@
             if (!word) return;
             socket.emit('submit_word', word);
             input.value = '';
+            input.focus();
         }
 
         function submitArenaKingVN() {
@@ -1862,6 +2053,7 @@
             if (!guess) return;
             socket.emit('submit_arena_kingvn', guess);
             input.value = '';
+            input.focus();
         }
 
         function sendArenaChat() {
@@ -1870,6 +2062,7 @@
             if (!text) return;
             socket.emit('send_arena_chat', text);
             input.value = '';
+            input.focus();
         }
 
         function startMinigame(type) { if (isChatting) socket.emit('start_minigame', type); }
@@ -1881,6 +2074,7 @@
             if (!word) return;
             socket.emit('submit_word', word);
             input.value = '';
+            input.focus();
         }
 
         function updateGameTurnUI(turnId, word, isChallengeMode) {
@@ -1965,6 +2159,24 @@
             typingTimeout = setTimeout(() => socket.emit('typing', false), 1500);
         });
 
+        // Tự động cuộn khung chat & diễn biến khi bàn phím ảo bật/tắt trên điện thoại
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', () => {
+                const chatBox = document.getElementById('chat-box');
+                if (chatBox && isChatting) {
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                }
+                const commBox = document.getElementById('community-chat-box');
+                if (commBox && document.getElementById('community-view').style.display === 'block') {
+                    commBox.scrollTop = commBox.scrollHeight;
+                }
+                const arenaHist = document.getElementById('arena-history');
+                if (arenaHist && document.getElementById('arena-battle-box').style.display === 'flex') {
+                    arenaHist.scrollTop = arenaHist.scrollHeight;
+                }
+            });
+        }
+
         // ================= SOCKET EVENTS =================
         socket.on('online_count', (count) => { document.getElementById('online-count').textContent = count; });
         socket.on('friends_list_data', (list) => renderFriendsList(list));
@@ -2031,6 +2243,7 @@
             playMatchSound();
             isChatting = true;
             partnerName = data.partner.nickname;
+            document.body.classList.add('in-chat-mode');
 
             document.getElementById('friends-drawer').style.display = 'none';
             switchMainTab('chat');
@@ -2087,9 +2300,7 @@
             appendMsg(msg, 'stranger');
         });
 
-        // Nhận lệnh đồng bộ nhạc từ đối phương trong phòng 1-1
         socket.on('partner_sync_music', (data) => {
-            document.getElementById('music-player-bar').style.display = 'flex';
             if (data.action === 'play') {
                 changeLofiStation(data.videoId, data.label, true);
                 appendMsg(`🎧 ${data.senderName} đã mời bạn nghe chung: ${data.label}`, 'sys');
@@ -2113,6 +2324,7 @@
             playMatchSound();
             arenaOpponentName = data.partnerName;
             currentArenaGameType = data.gameType;
+            document.body.classList.add('in-arena-mode');
 
             document.getElementById('friends-drawer').style.display = 'none';
             switchMainTab('arena');
@@ -2151,7 +2363,6 @@
             appendArenaLog(`🔄 ${data.starterName} đã mở ván mới! Sẵn sàng chiến tiếp!`);
         });
 
-        // Sự kiện Nối Từ
         socket.on('word_chain_started', (data) => {
             if (data.isChallengeMode) {
                 appendArenaLog(`🔥 Khai cuộc! Từ đầu tiên: "${data.word}"`);
@@ -2204,7 +2415,6 @@
             socket.emit('get_leaderboard', { timeframe: currentLbTimeframe, userId: myUserId });
         });
 
-        // Sự kiện Cờ Caro 30x30 & Đánh dấu nước đi cuối cùng
         socket.on('caro_started', (data) => {
             myCaroSymbol = data.symbols[socket.id] || 'X';
             if (data.isChallengeMode) {
@@ -2257,7 +2467,6 @@
             socket.emit('get_leaderboard', { timeframe: currentLbTimeframe, userId: myUserId });
         });
 
-        // Sự kiện Vua Tiếng Việt
         socket.on('king_vn_started', (data) => {
             if (data.isChallengeMode) {
                 document.getElementById('btn-arena-play-again').style.display = 'none';
@@ -2320,6 +2529,7 @@
                 document.getElementById('btn-arena-play-again').style.display = 'none';
             } else {
                 isChatting = false;
+                document.body.classList.remove('in-chat-mode');
                 document.getElementById('msg-input').disabled = true;
                 document.getElementById('btn-send').disabled = true;
                 document.getElementById('btn-heart').disabled = true;
