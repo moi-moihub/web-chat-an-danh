@@ -911,8 +911,8 @@
         </div>
     </div>
 
-   <!-- KHUNG TRÌNH PHÁT NHẠC NỀN SYNTHWAVE RADIO CHẠY NGẦM -->
-    <div id="yt-lofi-container" style="position:fixed; bottom:12px; left:12px; width:44px; height:44px; border-radius:50%; overflow:hidden; border:2.5px solid var(--border-dark); box-shadow:3px 3px 0 var(--border-dark); z-index:999; background:#000; display:none;">
+  <!-- KHUNG TRÌNH PHÁT NHẠC NỀN SYNTHWAVE RADIO (ĐỦ 200x200PX ĐỂ YOUTUBE KHÔNG CHẶN TIẾNG) -->
+    <div id="yt-lofi-container" style="position:fixed; top:-250px; left:-250px; width:200px; height:200px; pointer-events:none;">
         <div id="yt-player-target"></div>
     </div>
 
@@ -1385,44 +1385,61 @@
         let toastTimer = null;
         let activeCountdownInterval = null;
 
-       // ================= NHẠC NỀN MẶC ĐỊNH: LOFI GIRL - SYNTHWAVE RADIO =================
+     // ================= NHẠC NỀN MẶC ĐỊNH: LOFI GIRL - SYNTHWAVE RADIO (TỐI ƯU MOBILE) =================
         const SYNTHWAVE_VIDEO_ID = '4xDzrJKXOOY';
         let isMusicPlaying = true;
         let userManuallyStoppedMusic = false;
         let ytPlayer = null;
-        let ytApiReady = false;
-        let pendingAutoPlay = true;
+        let ytAudioUnlocked = false;
 
         const ytScript = document.createElement('script');
         ytScript.src = 'https://www.youtube.com/iframe_api';
         document.head.appendChild(ytScript);
 
         window.onYouTubeIframeAPIReady = function () {
-            ytApiReady = true;
-            if (pendingAutoPlay && !userManuallyStoppedMusic) {
-                playSynthwave(false, true);
-                pendingAutoPlay = false;
-            }
+            ytPlayer = new YT.Player('yt-player-target', {
+                height: '200',
+                width: '200',
+                videoId: SYNTHWAVE_VIDEO_ID,
+                playerVars: {
+                    autoplay: 1,
+                    mute: 1, // Chạy sẵn ở chế độ im lặng để vượt qua bộ lọc trình duyệt di động
+                    controls: 0,
+                    loop: 1,
+                    playsinline: 1, // Bắt buộc cho iOS/Android không bật toàn màn hình
+                    playlist: SYNTHWAVE_VIDEO_ID,
+                    origin: window.location.origin
+                },
+                events: {
+                    onReady: (e) => {
+                        e.target.playVideo();
+                    }
+                }
+            });
         };
 
-        // Tự động mở tiếng ngay lần chạm/click đầu tiên nếu trình duyệt chặn autoplay có âm thanh
-        function resumeMusicOnFirstInteraction() {
-            if (userManuallyStoppedMusic) return;
-            if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
+        // Mở tiếng ngay cú chạm đầu tiên của người dùng trên điện thoại
+        function unlockSynthwaveAudioOnTouch() {
+            if (ytAudioUnlocked || userManuallyStoppedMusic) return;
+            if (ytPlayer && typeof ytPlayer.unMute === 'function') {
                 ytPlayer.unMute();
                 ytPlayer.setVolume(45);
                 ytPlayer.playVideo();
-            } else if (ytApiReady && !ytPlayer) {
-                playSynthwave(false, true);
+                ytAudioUnlocked = true;
+
+                const btn = document.getElementById('btn-music-toggle');
+                btn.classList.add('playing');
+                btn.textContent = '🎵 Nhạc';
+
+                document.removeEventListener('touchstart', unlockSynthwaveAudioOnTouch);
+                document.removeEventListener('click', unlockSynthwaveAudioOnTouch);
             }
-            document.removeEventListener('pointerdown', resumeMusicOnFirstInteraction);
-            document.removeEventListener('keydown', resumeMusicOnFirstInteraction);
         }
-        document.addEventListener('pointerdown', resumeMusicOnFirstInteraction);
-        document.addEventListener('keydown', resumeMusicOnFirstInteraction);
+        document.addEventListener('touchstart', unlockSynthwaveAudioOnTouch, { passive: true });
+        document.addEventListener('click', unlockSynthwaveAudioOnTouch);
 
         function toggleSynthwaveMusic() {
-            if (isMusicPlaying) {
+            if (isMusicPlaying && ytAudioUnlocked) {
                 userManuallyStoppedMusic = true;
                 stopSynthwave(false);
             } else {
@@ -1432,36 +1449,13 @@
         }
 
         function playSynthwave(isFromPartner = false, isAutoStart = false) {
-            const container = document.getElementById('yt-lofi-container');
             const btn = document.getElementById('btn-music-toggle');
-            container.style.display = 'block';
             btn.classList.add('playing');
             btn.textContent = '🎵 Nhạc';
             isMusicPlaying = true;
+            ytAudioUnlocked = true;
 
-            if (!ytApiReady) {
-                pendingAutoPlay = true;
-            } else if (!ytPlayer) {
-                ytPlayer = new YT.Player('yt-player-target', {
-                    height: '44',
-                    width: '44',
-                    videoId: SYNTHWAVE_VIDEO_ID,
-                    playerVars: {
-                        autoplay: 1,
-                        controls: 0,
-                        loop: 1,
-                        playlist: SYNTHWAVE_VIDEO_ID,
-                        origin: window.location.origin
-                    },
-                    events: {
-                        onReady: (e) => {
-                            e.target.unMute();
-                            e.target.setVolume(45);
-                            e.target.playVideo();
-                        }
-                    }
-                });
-            } else {
+            if (ytPlayer && typeof ytPlayer.unMute === 'function') {
                 ytPlayer.unMute();
                 ytPlayer.setVolume(45);
                 ytPlayer.playVideo();
@@ -1477,10 +1471,10 @@
         }
 
         function stopSynthwave(isFromPartner = false) {
-            if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+            if (ytPlayer && typeof ytPlayer.mute === 'function') {
+                ytPlayer.mute();
                 ytPlayer.pauseVideo();
             }
-            document.getElementById('yt-lofi-container').style.display = 'none';
             const btn = document.getElementById('btn-music-toggle');
             btn.classList.remove('playing');
             btn.textContent = '🎧 Nhạc';
