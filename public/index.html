@@ -72,24 +72,24 @@
             display: flex; justify-content: center; align-items: center;
         }
 
-        .header-right-pills { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+       .header-right-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         
         .online-pill, .night-toggle-btn, .friends-toggle-btn, .music-toggle-btn {
             background: var(--white-box);
             color: var(--text-main);
-            border: 2.5px solid var(--border-dark);
+            border: 2px solid var(--border-dark);
             border-radius: 999px;
-            padding: 6px 13px;
-            font-size: 12.5px;
+            padding: 5px 10px;
+            font-size: 12px;
             font-weight: 700;
-            box-shadow: 3px 3px 0 var(--border-dark);
-            display: flex; align-items: center; gap: 6px;
+            box-shadow: 2px 2px 0 var(--border-dark);
+            display: flex; align-items: center; gap: 4px;
+            white-space: nowrap;
         }
         .night-toggle-btn, .friends-toggle-btn, .music-toggle-btn { cursor: pointer; }
-        .friends-toggle-btn { background: var(--accent-yellow); color: #111; }
-        .music-toggle-btn.playing { background: #a7f3d0; color: #065f46; }
-        .dot-green { width: 9px; height: 9px; border-radius: 50%; background: #4caf50; display: inline-block; }
-
+      .friends-toggle-btn { background: var(--accent-yellow); color: #111; }
+      .music-toggle-btn.playing { background: #a7f3d0; color: #065f46; }
+      .dot-green { width: 9px; height: 9px; border-radius: 50%; background: #4caf50; display: inline-block; }
         /* Thanh điều khiển Trạm Nhạc Lo-fi Chill */
         #music-player-bar {
             display: none;
@@ -742,8 +742,17 @@
         }
 
         /* ================= TỐI ƯU GIAO DIỆN ĐIỆN THOẠI & TOÀN MÀN HÌNH ================= */
-        @media (max-width: 768px) {
+            @media (max-width: 768px) {
             body { padding: 8px; }
+            .nav-header { gap: 6px; }
+            .logo-group { font-size: 17px; gap: 7px; }
+            .logo-icon { width: 32px; height: 32px; font-size: 15px; }
+            .header-right-pills { gap: 4px; }
+            .online-pill, .night-toggle-btn, .friends-toggle-btn, .music-toggle-btn {
+                padding: 4px 8px;
+                font-size: 11px;
+                box-shadow: 1.5px 1.5px 0 var(--border-dark);
+            }
             .setup-grid, .schools-grid, .arena-games-grid { grid-template-columns: 1fr; }
             .main-wrapper { padding: 14px 12px; border-radius: 20px; }
             .tab-bar, .lb-time-bar { grid-template-columns: repeat(2, 1fr); border-radius: 20px; }
@@ -884,10 +893,12 @@
                 <span>SonNam<span style="color:#e07a5f">Chill</span></span>
             </div>
             <div class="header-right-pills">
-                <button type="button" class="music-toggle-btn" id="btn-music-toggle" onclick="toggleSynthwaveMusic()">🎧 Nhạc nền</button>
+                <button type="button" class="music-toggle-btn" id="btn-music-toggle" onclick="toggleSynthwaveMusic()">🎧 Nhạc</button>
+                <button type="button" class="friends-toggle-btn" onclick="toggleFriendsDrawer()">👥 Bạn (<span id="friends-count">0</span>)</button>
+                <button type="button" class="night-toggle-btn" id="btn-night-mode" onclick="toggleNightMode()">🌙 Đêm</button>
                 <div class="online-pill">
                     <span class="dot-green"></span>
-                    <span><span id="online-count">1</span> online</span>
+                    <span><span id="online-count">1</span></span>
                 </div>
             </div>
         </div>
@@ -1374,12 +1385,13 @@
         let toastTimer = null;
         let activeCountdownInterval = null;
 
-        // ================= NHẠC NỀN MẶC ĐỊNH: LOFI GIRL - SYNTHWAVE RADIO =================
+       // ================= NHẠC NỀN MẶC ĐỊNH: LOFI GIRL - SYNTHWAVE RADIO =================
         const SYNTHWAVE_VIDEO_ID = '4xDzrJKXOOY';
-        let isMusicPlaying = false;
+        let isMusicPlaying = true;
+        let userManuallyStoppedMusic = false;
         let ytPlayer = null;
         let ytApiReady = false;
-        let pendingAutoPlay = false;
+        let pendingAutoPlay = true;
 
         const ytScript = document.createElement('script');
         ytScript.src = 'https://www.youtube.com/iframe_api';
@@ -1387,26 +1399,44 @@
 
         window.onYouTubeIframeAPIReady = function () {
             ytApiReady = true;
-            if (pendingAutoPlay) {
-                playSynthwave(false);
+            if (pendingAutoPlay && !userManuallyStoppedMusic) {
+                playSynthwave(false, true);
                 pendingAutoPlay = false;
             }
         };
 
+        // Tự động mở tiếng ngay lần chạm/click đầu tiên nếu trình duyệt chặn autoplay có âm thanh
+        function resumeMusicOnFirstInteraction() {
+            if (userManuallyStoppedMusic) return;
+            if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
+                ytPlayer.unMute();
+                ytPlayer.setVolume(45);
+                ytPlayer.playVideo();
+            } else if (ytApiReady && !ytPlayer) {
+                playSynthwave(false, true);
+            }
+            document.removeEventListener('pointerdown', resumeMusicOnFirstInteraction);
+            document.removeEventListener('keydown', resumeMusicOnFirstInteraction);
+        }
+        document.addEventListener('pointerdown', resumeMusicOnFirstInteraction);
+        document.addEventListener('keydown', resumeMusicOnFirstInteraction);
+
         function toggleSynthwaveMusic() {
             if (isMusicPlaying) {
+                userManuallyStoppedMusic = true;
                 stopSynthwave(false);
             } else {
-                playSynthwave(false);
+                userManuallyStoppedMusic = false;
+                playSynthwave(false, false);
             }
         }
 
-        function playSynthwave(isFromPartner = false) {
+        function playSynthwave(isFromPartner = false, isAutoStart = false) {
             const container = document.getElementById('yt-lofi-container');
             const btn = document.getElementById('btn-music-toggle');
             container.style.display = 'block';
             btn.classList.add('playing');
-            btn.textContent = '🎵 Đang phát';
+            btn.textContent = '🎵 Nhạc';
             isMusicPlaying = true;
 
             if (!ytApiReady) {
@@ -1426,7 +1456,7 @@
                     events: {
                         onReady: (e) => {
                             e.target.unMute();
-                            e.target.setVolume(45); // Âm lượng nền 45% êm dịu
+                            e.target.setVolume(45);
                             e.target.playVideo();
                         }
                     }
@@ -1437,7 +1467,7 @@
                 ytPlayer.playVideo();
             }
 
-            if (!isFromPartner) {
+            if (!isFromPartner && !isAutoStart) {
                 showCustomToast('🌃 Đang bật nhạc nền Synthwave Radio');
                 if (isChatting) {
                     socket.emit('sync_room_music', { action: 'play', videoId: SYNTHWAVE_VIDEO_ID, label: 'Synthwave Radio' });
@@ -1453,7 +1483,7 @@
             document.getElementById('yt-lofi-container').style.display = 'none';
             const btn = document.getElementById('btn-music-toggle');
             btn.classList.remove('playing');
-            btn.textContent = '🎧 Nhạc nền';
+            btn.textContent = '🎧 Nhạc';
             isMusicPlaying = false;
 
             if (!isFromPartner && isChatting) {
@@ -1516,12 +1546,12 @@
                 document.body.classList.add('night-mode');
                 nightSchool.style.display = 'flex';
                 banner.textContent = '🌙 Đang trong Khung Giờ Cú Đêm (21h–1h): Nhân đôi x2 điểm mọi trò chơi!';
-                btn.textContent = '☀️ Tắt Cú Đêm';
+                btn.textContent = '☀️';
             } else {
                 document.body.classList.remove('night-mode');
                 nightSchool.style.display = 'none';
                 banner.textContent = 'Chọn tên, hệ và bấm bắt đầu. Vào phòng 1-1 là chat liền.';
-                btn.textContent = '🌙 Cú Đêm';
+                btn.textContent = '🌙';
             }
         }
 
