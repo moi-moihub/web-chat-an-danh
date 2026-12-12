@@ -72,8 +72,8 @@
             display: flex; justify-content: center; align-items: center;
         }
 
-       .header-right-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-        
+        .header-right-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
         .online-pill, .night-toggle-btn, .friends-toggle-btn, .music-toggle-btn {
             background: var(--white-box);
             color: var(--text-main);
@@ -87,26 +87,9 @@
             white-space: nowrap;
         }
         .night-toggle-btn, .friends-toggle-btn, .music-toggle-btn { cursor: pointer; }
-      .friends-toggle-btn { background: var(--accent-yellow); color: #111; }
-      .music-toggle-btn.playing { background: #a7f3d0; color: #065f46; }
-      .dot-green { width: 9px; height: 9px; border-radius: 50%; background: #4caf50; display: inline-block; }
-        /* Thanh điều khiển Trạm Nhạc Lo-fi Chill */
-        #music-player-bar {
-            display: none;
-            width: 100%;
-            max-width: 960px;
-            background: var(--white-box);
-            border: 2.5px solid var(--border-dark);
-            border-radius: 20px;
-            padding: 10px 16px;
-            margin-bottom: 12px;
-            box-shadow: 4px 4px 0 var(--border-dark);
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        .music-station-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+        .friends-toggle-btn { background: var(--accent-yellow); color: #111; }
+        .music-toggle-btn.playing { background: #a7f3d0; color: #065f46; }
+        .dot-green { width: 9px; height: 9px; border-radius: 50%; background: #4caf50; display: inline-block; }
 
         .tab-bar {
             background: var(--bg-cream);
@@ -114,7 +97,7 @@
             border-radius: 999px;
             padding: 5px;
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 6px;
             box-shadow: 4px 4px 0 var(--border-dark);
         }
@@ -516,15 +499,16 @@
         }
         .btn-quick-game:hover { background: var(--accent-green); color: #111; }
         .btn-quick-game:disabled { opacity: 0.45; cursor: not-allowed; }
+
         .chat-input-bar { display: flex; gap: 8px; }
-        #msg-input, #community-msg-input, #arena-chat-input {
+        #msg-input, #community-msg-input, #arena-chat-input, #ec-chat-input {
             flex: 1; background: var(--white-box); color: var(--text-main);
             border: 2.5px solid var(--border-dark);
             border-radius: 999px; padding: 10px 16px; font-size: 14px; font-weight: 600;
             box-shadow: 3px 3px 0 var(--border-dark); outline: none;
             min-width: 0;
         }
-        #btn-send, #btn-community-send, #btn-arena-chat-send {
+        #btn-send, #btn-community-send, #btn-arena-chat-send, #btn-ec-chat-send {
             background: var(--accent-green); color: #111; border: 2.5px solid var(--border-dark);
             border-radius: 999px; padding: 0 20px; font-weight: 700; font-size: 14px;
             cursor: pointer; box-shadow: 3px 3px 0 var(--border-dark); white-space: nowrap;
@@ -557,15 +541,13 @@
 
         /* ================= TAB 3: ĐẤU TRƯỜNG VUA TRÒ CHƠI & KHUNG CHAT CUỐI TRANG ================= */
         #arena-view, #leaderboard-view { display: none; }
-        /* TAB 5: TÍN HIỆU VŨ TRỤ / CHAI THỦY TINH GEN Z */
-        #bottle-view { display: none; }
         .arena-hero {
             background: var(--panel-bg); border: 2.5px solid var(--border-dark);
             border-radius: 22px; padding: 22px; box-shadow: 4px 4px 0 var(--border-dark);
         }
         .arena-games-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, 1fr);
             gap: 14px;
             margin: 16px 0;
         }
@@ -624,8 +606,8 @@
             align-items: center;
             padding: 0 4px;
         }
-        #arena-history {
-            height: 165px;
+        #arena-history, #ec-logs-box {
+            height: 155px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -634,7 +616,30 @@
             background: rgba(255,255,255,0.45);
             border-radius: 12px;
         }
-        body.night-mode #arena-history { background: rgba(0,0,0,0.2); }
+        body.night-mode #arena-history,
+        body.night-mode #ec-logs-box { background: rgba(0,0,0,0.2); }
+
+        /* Cổng Nhật Thực & Tinh Cầu */
+        .eclipse-portal {
+            margin: 8px auto;
+            width: 210px;
+            height: 92px;
+            border-radius: 999px;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #090d16 100%);
+            color: #fff;
+            border: 3px solid var(--border-dark);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.25), inset 0 0 18px rgba(168,85,247,0.45);
+            transition: all 0.35s ease;
+        }
+        .eclipse-portal.revealed {
+            background: #ffffff;
+            color: #111111;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.2);
+        }
 
         /* ================= TAB 4: BẢNG XẾP HẠNG ================= */
         .lb-banner {
@@ -744,7 +749,63 @@
         }
 
         /* ================= TỐI ƯU GIAO DIỆN ĐIỆN THOẠI & TOÀN MÀN HÌNH ================= */
-            @media (max-width: 768px) {
+        @media (max-width: 768px) {
+            body { padding: 8px; }
+            .nav-header { gap: 6px; }
+            .logo-group { font-size: 17px; gap: 7px; }
+            .logo-icon { width: 32px; height: 32px; font-size: 15px; }
+            .header-right-pills { gap: 4px; }
+            .online-pill, .night-toggle-btn, .friends-toggle-btn, .music-toggle-btn {
+                padding: 4px 8px;
+                font-size: 11px;
+                box-shadow: 1.5px 1.5px 0 var(--border-dark);
+            }
+            .setup-grid, .schools-grid, .arena-games-grid { grid-template-columns: 1fr; }
+            .main-wrapper { padding: 14px 12px; border-radius: 20px; }
+            .tab-bar, .lb-time-bar { grid-template-columns: repeat(2, 1fr); border-radius: 20px; }
+            .caro-scroll-wrapper { max-height: 45vh; }
+            #arena-history, #ec-logs-box { height: 135px; }
+
+            /* Mở rộng tối đa khung Chat Cộng Đồng trên điện thoại */
+            #community-view { padding: 12px; }
+            .weekly-topic-card {
+                padding: 10px 14px;
+                margin-bottom: 10px;
+                border-radius: 16px;
+            }
+            #weekly-question-text { font-size: 14.5px; margin-bottom: 2px; }
+            #weekly-question-meta { font-size: 11px; }
+            .community-chat-container {
+                height: calc(100dvh - 235px);
+                min-height: 340px;
+            }
+            #community-chat-box { padding: 10px; margin-bottom: 6px; }
+
+            /* Chế độ toàn màn hình & thu gọn tối đa header khi vào phòng Chat 1-1 */
+            body.in-chat-mode {
+                padding: 0;
+                height: 100dvh;
+                overflow: hidden;
+            }
+            body.in-chat-mode .nav-container,
+            body.in-chat-mode #chat-view > .top-bar {
+                display: none !important;
+            }
+            body.in-chat-mode #chat-view {
+                height: 100dvh;
+                max-width: 100%;
+                border: none;
+                border-radius: 0;
+                box-shadow: none;
+                padding: 10px 12px;
+                display: flex;
+                flex-direction: column;
+            }
+            body.in-chat-mode #chat-screen {
+                height: 100%;
+                flex: 1;
+                min-height: 0;
+            }
             body.in-chat-mode .chat-top {
                 padding-bottom: 6px;
                 margin-bottom: 6px;
@@ -774,75 +835,12 @@
                 padding: 4px 10px;
                 font-size: 11.5px;
             }
-            .setup-grid, .schools-grid, .arena-games-grid { grid-template-columns: 1fr; }
-            .main-wrapper { padding: 14px 12px; border-radius: 20px; }
-            .tab-bar, .lb-time-bar { grid-template-columns: repeat(2, 1fr); border-radius: 20px; }
-            .caro-scroll-wrapper { max-height: 45vh; }
-            #arena-history { height: 140px; }
-
-            /* Mở rộng tối đa khung Chat Cộng Đồng trên điện thoại */
-            #community-view {
-                padding: 12px;
-            }
-            .weekly-topic-card {
-                padding: 10px 14px;
-                margin-bottom: 10px;
-                border-radius: 16px;
-            }
-            #weekly-question-text {
-                font-size: 14.5px;
-                margin-bottom: 2px;
-            }
-            #weekly-question-meta {
-                font-size: 11px;
-            }
-            .community-chat-container {
-                height: calc(100dvh - 235px);
-                min-height: 340px;
-            }
-            #community-chat-box {
-                padding: 10px;
-                margin-bottom: 6px;
-            }
-
-            /* Chế độ toàn màn hình khi vào phòng Chat 1-1 */
-            body.in-chat-mode {
-                padding: 0;
-                height: 100dvh;
-                overflow: hidden;
-            }
-            body.in-chat-mode .nav-container,
-            body.in-chat-mode #chat-view > .top-bar,
-            body.in-chat-mode #music-player-bar {
-                display: none !important;
-            }
-            body.in-chat-mode #chat-view {
-                height: 100dvh;
-                max-width: 100%;
-                border: none;
-                border-radius: 0;
-                box-shadow: none;
-                padding: 10px 12px;
-                display: flex;
-                flex-direction: column;
-            }
-            body.in-chat-mode #chat-screen {
-                height: 100%;
-                flex: 1;
-                min-height: 0;
-            }
-            body.in-chat-mode .chat-top {
-                padding-bottom: 8px;
-                margin-bottom: 6px;
-            }
             body.in-chat-mode .quick-play-bar {
                 padding: 6px 8px;
                 margin-bottom: 6px;
                 border-radius: 14px;
             }
-            body.in-chat-mode .quick-play-left {
-                display: none;
-            }
+            body.in-chat-mode .quick-play-left { display: none; }
             body.in-chat-mode .quick-play-buttons {
                 width: 100%;
                 justify-content: space-between;
@@ -854,20 +852,16 @@
                 flex: 1;
                 text-align: center;
             }
-            body.in-chat-mode #chat-box {
-                padding: 10px;
-                margin-bottom: 4px;
-            }
+            body.in-chat-mode #chat-box { padding: 10px; margin-bottom: 4px; }
 
-            /* Chế độ tập trung toàn màn hình khi thi đấu Nối Từ / Caro / Vua TV */
+            /* Chế độ tập trung toàn màn hình khi thi đấu Vua Trò Chơi / Nhật Thực */
             body.in-arena-mode {
                 padding: 0;
                 height: 100dvh;
                 overflow: hidden;
             }
             body.in-arena-mode .nav-container,
-            body.in-arena-mode #arena-view > .top-bar,
-            body.in-arena-mode #music-player-bar {
+            body.in-arena-mode #arena-view > .top-bar {
                 display: none !important;
             }
             body.in-arena-mode #arena-view {
@@ -879,8 +873,10 @@
                 padding: 10px 12px;
                 display: flex;
                 flex-direction: column;
+                overflow-y: auto;
             }
-            body.in-arena-mode #arena-battle-box {
+            body.in-arena-mode #arena-battle-box,
+            body.in-arena-mode #eclipse-arena-box {
                 height: 100%;
                 flex: 1;
                 min-height: 0;
@@ -890,19 +886,14 @@
                 padding: 10px 12px;
                 border-radius: 16px;
             }
-            body.in-arena-mode .arena-big-word {
-                font-size: 20px;
-                margin: 2px 0;
-            }
+            body.in-arena-mode .arena-big-word { font-size: 20px; margin: 2px 0; }
             body.in-arena-mode .arena-chat-wrapper {
                 flex: 1;
                 min-height: 0;
                 margin-top: 2px;
             }
-            body.in-arena-mode #arena-history {
-                height: auto;
-                flex: 1;
-            }
+            body.in-arena-mode #arena-history,
+            body.in-arena-mode #ec-logs-box { height: auto; flex: 1; }
         }
     </style>
 </head>
@@ -927,13 +918,12 @@
         <div class="tab-bar">
             <button type="button" id="tab-chat" class="tab-btn active" onclick="switchMainTab('chat')">💬 Tìm người lạ</button>
             <button type="button" id="tab-community" class="tab-btn" onclick="switchMainTab('community')">🌐 Chat cộng đồng</button>
-            <button type="button" id="tab-bottle" class="tab-btn" onclick="switchMainTab('bottle')">🌊 Tín hiệu</button>
             <button type="button" id="tab-arena" class="tab-btn" onclick="switchMainTab('arena')">🎮 Vua trò chơi</button>
             <button type="button" id="tab-lb" class="tab-btn" onclick="switchMainTab('lb')">⭐ Bảng xếp hạng</button>
         </div>
     </div>
 
-  <!-- KHUNG TRÌNH PHÁT NHẠC NỀN SYNTHWAVE RADIO (ĐỦ 200x200PX ĐỂ YOUTUBE KHÔNG CHẶN TIẾNG) -->
+    <!-- KHUNG TRÌNH PHÁT NHẠC NỀN SYNTHWAVE RADIO (ĐỦ 200x200PX ĐỂ YOUTUBE KHÔNG CHẶN TIẾNG) -->
     <div id="yt-lofi-container" style="position:fixed; top:-250px; left:-250px; width:200px; height:200px; pointer-events:none;">
         <div id="yt-player-target"></div>
     </div>
@@ -1205,71 +1195,12 @@
         </div>
     </div>
 
-    <!-- TAB 3: TÍN HIỆU VŨ TRỤ -->
-    <div id="bottle-view" class="main-wrapper" style="display:none;">
-    <div class="top-bar">
-        <div>
-            <h1>Trạm Tín Hiệu Vũ Trụ</h1>
-            <p>Thả một dòng tâm sự, thả thính hoặc vớt ngẫu nhiên tín hiệu từ người lạ.</p>
-        </div>
-        <div class="brand-badge" style="background:#93c5fd;">🌊 Trôi dạt</div>
-    </div>
-
-    <div class="setup-grid">
-        <!-- Cột trái: Thả tín hiệu -->
-        <div class="profile-card" style="gap:12px;">
-            <div>
-                <div class="card-header-row">
-                    <h2>✍️ Thả tín hiệu mới</h2>
-                    <span class="tag-anon">Ẩn danh 100%</span>
-                </div>
-
-                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
-                    <button type="button" class="gender-btn active bottle-tag-btn" onclick="selectBottleTag(this, '💘 Thả thính')">💘 Thả thính</button>
-                    <button type="button" class="gender-btn bottle-tag-btn" onclick="selectBottleTag(this, '🌙 Tâm sự')">🌙 Tâm sự</button>
-                    <button type="button" class="gender-btn bottle-tag-btn" onclick="selectBottleTag(this, '🎮 Tìm đồng đội')">🎮 Tìm đồng đội</button>
-                </div>
-
-                <textarea id="bottle-content-input" rows="4" maxlength="300" placeholder="Viết gì đó thật cuốn để người lạ vớt được nhé..." style="width:100%; background:var(--white-box); color:var(--text-main); border:2.5px solid var(--border-dark); border-radius:16px; padding:12px; font-size:14px; font-weight:600; outline:none; resize:none; box-shadow:3px 3px 0 var(--border-dark);"></textarea>
-            </div>
-
-            <button type="button" class="btn-start" style="margin-bottom:0;" onclick="throwBottle()">🌊 Thả trôi tín hiệu ➔</button>
-        </div>
-
-        <!-- Cột phải: Vớt tín hiệu & Hồi âm -->
-        <div class="school-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
-            <div>
-                <div class="card-header-row">
-                    <h2>🎣 Vớt tín hiệu người lạ</h2>
-                    <button type="button" class="btn-quick-game" onclick="pickBottle()">🔄 Vớt cái khác</button>
-                </div>
-
-                <div id="picked-bottle-card" style="background:var(--white-box); border:2.5px solid var(--border-dark); border-radius:18px; padding:16px; min-height:135px; box-shadow:3px 3px 0 var(--border-dark); display:flex; flex-direction:column; justify-content:center;">
-                    <div style="text-align:center; color:var(--text-muted); font-weight:700; font-size:13.5px;">
-                        Bấm <b>"🎣 Vớt tín hiệu ngay"</b> bên dưới để xem vũ trụ gửi gì cho bạn!
-                    </div>
-                </div>
-            </div>
-
-            <!-- Khung nhập hồi âm trực tiếp -->
-            <div id="bottle-reply-box" style="display:none; flex-direction:column; gap:8px;">
-                <div class="chat-input-bar">
-                    <input type="text" id="bottle-reply-input" placeholder="Viết câu hồi âm để mở phòng chat 1-1..." autocomplete="off">
-                    <button type="button" id="btn-bottle-reply" style="background:var(--accent-green); color:#111; border:2.5px solid var(--border-dark); border-radius:999px; padding:0 16px; font-weight:700; cursor:pointer; box-shadow:3px 3px 0 var(--border-dark);" onclick="replyPickedBottle()">Hồi âm 💬</button>
-                </div>
-            </div>
-
-            <button type="button" class="btn-start" style="background:var(--accent-green); margin-bottom:0;" onclick="pickBottle()">🎣 Vớt tín hiệu ngay</button>
-        </div>
-    </div>
-    </div>
-
-    <!-- TAB 3: ĐẤU TRƯỜNG VUA TRÒ CHƠI -->
+    <!-- TAB 3: ĐẤU TRƯỜNG VUA TRÒ CHƠI & ĐÀI QUAN SÁT NHẬT THỰC -->
     <div id="arena-view" class="main-wrapper">
         <div class="top-bar">
             <div>
                 <h1>Đấu trường Vua Trò Chơi</h1>
-                <p>Chọn bộ môn để ghép cặp thách đấu 1-1 (Tự ghép Bot AI sau 8 giây nếu vắng người).</p>
+                <p>Chọn bộ môn thách đấu 1-1 hoặc bước vào Đài Quan Sát Nhật Thực 24/7.</p>
             </div>
             <div class="brand-badge" style="background: var(--accent-yellow);">⚔️ Thách đấu</div>
         </div>
@@ -1308,11 +1239,100 @@
                     </div>
                     <button type="button" class="btn-arena-play" id="btn-arena-kingvn" onclick="findArenaMatch('king_vn')">Đấu Vua TV ⚔️</button>
                 </div>
+
+                <!-- BỘ MÔN THỨ 4: NHẬT THỰC (THÁI DƯƠNG ☀️ - NGUYỆT ẢNH 🌙) -->
+                <div class="arena-mode-card" style="border-color:#7c3aed;">
+                    <div>
+                        <h3>☀️🌙 Nhật Thực</h3>
+                        <p>Dùng Điểm Vua Trò Chơi chọn phe Thái Dương ☀️ hoặc Nguyệt Ảnh 🌙. Có Đài Cộng Đồng 24/7 & Mở Phòng Riêng.</p>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                        <button type="button" class="btn-arena-play" style="background:var(--accent-green);" onclick="joinEcCommunity()">🌐 Đài Cộng Đồng 24/7</button>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="btn-arena-play" style="flex:1;" onclick="createEcPrivate()">🔑 Mở phòng</button>
+                            <button type="button" class="btn-quick-game" style="padding:0 12px;" onclick="promptJoinEcPrivate()">Nhập mã</button>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div id="arena-waiting-msg" style="text-align:center; font-weight:700; color:#d9534f; margin-top:8px;"></div>
         </div>
 
+        <!-- ĐÀI QUAN SÁT NHẬT THỰC (2 CHẾ ĐỘ: CỘNG ĐỒNG 24/7 & PHÒNG RIÊNG) -->
+        <div id="eclipse-arena-box" style="display:none; flex-direction:column; gap:8px;">
+            <div class="chat-top">
+                <div class="partner-info">
+                    <h3>
+                        <span id="ec-room-title">🌐 Đài Cộng Đồng 24/7</span>
+                        <span id="ec-room-code-badge" class="badge-tag">LIVE</span>
+                    </h3>
+                    <span>⚡ Năng lượng hiện có: <strong id="ec-my-score" style="color:#dc2626;">0</strong> điểm</span>
+                </div>
+                <button type="button" class="btn-leave" onclick="leaveEcRoom()">Rời đài</button>
+            </div>
+
+            <!-- Dải chuỗi tín hiệu 14 nhịp gần nhất -->
+            <div style="background:var(--white-box); border:2px solid var(--border-dark); border-radius:14px; padding:6px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <span style="font-size:12px; font-weight:700;">🌌 Chuỗi tín hiệu:</span>
+                <div id="ec-history-strip" style="display:flex; gap:4px; flex-wrap:wrap;"></div>
+            </div>
+
+            <!-- Cổng Nhật Thực 4 Tinh Cầu -->
+            <div class="arena-word-card" style="background:#fef3c7; padding:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <span style="font-size:12.5px; font-weight:700;" id="ec-status-hint">Chọn phe Thái Dương hoặc Nguyệt Ảnh</span>
+                    <span class="timer-pill" id="ec-timer-pill">⏱️ 12s</span>
+                </div>
+
+                <div id="ec-portal-visual" class="eclipse-portal">
+                    <div id="ec-coins-text" style="font-size:23px; letter-spacing:3px;">🌌 Đang xoay quỹ đạo...</div>
+                    <div id="ec-result-sub" style="font-size:11.5px; font-weight:700; color:#fde047; margin-top:4px;">Mời chọn phe</div>
+                </div>
+
+                <!-- Chọn mức năng lượng -->
+                <div style="display:flex; justify-content:center; gap:5px; flex-wrap:wrap; margin:8px 0;">
+                    <button type="button" class="gender-btn ec-amt-btn" onclick="selectEcAmt(this, 0, false)">0đ (Vui)</button>
+                    <button type="button" class="gender-btn active ec-amt-btn" onclick="selectEcAmt(this, 10, false)">10đ</button>
+                    <button type="button" class="gender-btn ec-amt-btn" onclick="selectEcAmt(this, 25, false)">25đ</button>
+                    <button type="button" class="gender-btn ec-amt-btn" onclick="selectEcAmt(this, 50, false)">50đ</button>
+                    <button type="button" class="gender-btn ec-amt-btn" onclick="selectEcAmt(this, 100, false)">100đ</button>
+                    <button type="button" class="gender-btn ec-amt-btn" style="border-color:#dc2626; color:#b91c1c;" onclick="selectEcAmt(this, 0, true)">🔥 All-in</button>
+                </div>
+
+                <!-- 2 Phe Thái Dương / Nguyệt Ảnh -->
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <button type="button" id="btn-ec-sun" class="btn-game-submit" style="background:#fde047; color:#111; padding:10px; font-size:13.5px;" onclick="placeEcBet('sun')">
+                        ☀️ PHE THÁI DƯƠNG<br><span style="font-size:10.5px; opacity:0.85;">Đồng điệu (4☀️ / 4🌙 / 2-2)</span>
+                    </button>
+                    <button type="button" id="btn-ec-moon" class="btn-game-submit" style="background:#c4b5fd; color:#111; padding:10px; font-size:13.5px;" onclick="placeEcBet('moon')">
+                        🌙 PHE NGUYỆT ẢNH<br><span style="font-size:10.5px; opacity:0.85;">Lệch pha (3☀️1🌙 / 1☀️3🌙)</span>
+                    </button>
+                </div>
+
+                <!-- Nút điều khiển riêng cho Chủ Phòng -->
+                <div id="ec-host-controls" style="display:none; margin-top:8px;">
+                    <button type="button" class="btn-start" style="padding:9px; font-size:13.5px; margin-bottom:0;" onclick="hostRevealEcPrivate()">
+                        🔭 Khai Mở Thiên Tượng & Chốt Ván ➔
+                    </button>
+                </div>
+            </div>
+
+            <!-- Khung Chat & Diễn biến Đài Quan Sát -->
+            <div class="arena-chat-wrapper">
+                <div class="arena-chat-header">
+                    <span>💬 Trò chuyện & Diễn biến Đài Quan Sát</span>
+                    <span>Nhấn Enter để gửi</span>
+                </div>
+                <div id="ec-logs-box"></div>
+                <div class="chat-input-bar">
+                    <input type="text" id="ec-chat-input" placeholder="Bình luận cùng mọi người trong đài..." autocomplete="off">
+                    <button type="button" id="btn-ec-chat-send" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); sendEcChat();" onclick="sendEcChat()">Gửi</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- KHU VỰC THI ĐẤU 1-1 (NỐI TỪ / CARO / VUA TV) -->
         <div id="arena-battle-box">
             <div class="chat-top">
                 <div class="partner-info">
@@ -1328,7 +1348,6 @@
                 </div>
             </div>
 
-            <!-- Khu vực Nối Từ & Vua Tiếng Việt trên Đấu trường -->
             <div id="arena-word-section" class="arena-word-card">
                 <div style="display:flex; justify-content:center; align-items:center; gap:8px; margin-bottom:4px;">
                     <span style="font-size: 12.5px; font-weight: 700; color: #555;" id="arena-card-subtitle">TỪ HIỆN TẠI CẦN NỐI</span>
@@ -1338,7 +1357,6 @@
                 <div style="font-size: 13.5px; font-weight: 700;" id="arena-hint-text">Đợi lượt...</div>
             </div>
 
-            <!-- Khu vực Cờ Caro 30x30 trên Đấu trường -->
             <div id="arena-caro-section" class="arena-word-card" style="display:none;">
                 <div style="display:flex; justify-content:center; align-items:center; gap:10px; margin-bottom:4px;">
                     <span style="font-size: 15px; font-weight: 700;" id="arena-caro-status">Bàn cờ Caro 30x30</span>
@@ -1349,26 +1367,22 @@
                 </div>
             </div>
 
-            <!-- Thanh nhập cho Nối Từ -->
             <div id="arena-word-controls" class="game-controls-row">
                 <input type="text" id="arena-word-input" placeholder="Nhập từ nối 2 tiếng rồi nhấn Enter..." autocomplete="off">
                 <button type="button" class="btn-game-submit" id="btn-arena-submit" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); submitArenaWord();" onclick="submitArenaWord()">Gửi từ ➔</button>
                 <button type="button" class="btn-game-quit" onclick="stopMinigame()">Đầu hàng</button>
             </div>
 
-            <!-- Thanh nhập cho Vua Tiếng Việt -->
             <div id="arena-kingvn-controls" class="game-controls-row" style="display:none;">
                 <input type="text" id="arena-kingvn-input" placeholder="Gõ cụm từ đúng rồi nhấn Enter..." autocomplete="off">
                 <button type="button" class="btn-game-submit" onmousedown="event.preventDefault()" ontouchstart="event.preventDefault(); submitArenaKingVN();" onclick="submitArenaKingVN()">Đoán từ ➔</button>
                 <button type="button" class="btn-game-quit" onclick="stopMinigame()">Bỏ cuộc</button>
             </div>
 
-            <!-- Nút đầu hàng cho Caro -->
             <div id="arena-caro-controls" style="display:none; justify-content:center;">
                 <button type="button" class="btn-game-quit" onclick="stopMinigame()">🏳️ Đầu hàng ván Caro</button>
             </div>
 
-            <!-- Khung Chat & Nhật ký trận đấu ở cuối trang cho tất cả trò chơi -->
             <div class="arena-chat-wrapper">
                 <div class="arena-chat-header">
                     <span>💬 Trò chuyện & Diễn biến trận đấu</span>
@@ -1405,6 +1419,7 @@
             <button type="button" class="gender-btn" id="lb-filter-word_chain" onclick="switchLbCategory('word_chain')">🔤 Nối từ</button>
             <button type="button" class="gender-btn" id="lb-filter-caro" onclick="switchLbCategory('caro')">⊞ Cờ Caro</button>
             <button type="button" class="gender-btn" id="lb-filter-king_vn" onclick="switchLbCategory('king_vn')">📚 Vua Tiếng Việt</button>
+            <button type="button" class="gender-btn" id="lb-filter-eclipse" onclick="switchLbCategory('eclipse')">☀️🌙 Nhật Thực</button>
         </div>
 
         <div id="lb-podium" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin-bottom:18px;"></div>
@@ -1460,13 +1475,13 @@
         let audioCtx = null;
         let myCaroSymbol = 'X';
         let isMyCaroTurn = false;
-        let cachedLeaderboard = { timeframe: 'today', overall: [], word_chain: [], caro: [], king_vn: [], myRank: null };
+        let cachedLeaderboard = { timeframe: 'today', overall: [], word_chain: [], caro: [], king_vn: [], eclipse: [], myRank: null };
         let currentLbCategory = 'overall';
         let currentLbTimeframe = 'today';
         let toastTimer = null;
         let activeCountdownInterval = null;
 
-     // ================= NHẠC NỀN MẶC ĐỊNH: LOFI GIRL - SYNTHWAVE RADIO (TỐI ƯU MOBILE) =================
+        // ================= NHẠC NỀN MẶC ĐỊNH: LOFI GIRL - SYNTHWAVE RADIO (TỐI ƯU MOBILE) =================
         const SYNTHWAVE_VIDEO_ID = '4xDzrJKXOOY';
         let isMusicPlaying = true;
         let userManuallyStoppedMusic = false;
@@ -1484,10 +1499,10 @@
                 videoId: SYNTHWAVE_VIDEO_ID,
                 playerVars: {
                     autoplay: 1,
-                    mute: 1, // Chạy sẵn ở chế độ im lặng để vượt qua bộ lọc trình duyệt di động
+                    mute: 1,
                     controls: 0,
                     loop: 1,
-                    playsinline: 1, // Bắt buộc cho iOS/Android không bật toàn màn hình
+                    playsinline: 1,
                     playlist: SYNTHWAVE_VIDEO_ID,
                     origin: window.location.origin
                 },
@@ -1499,7 +1514,6 @@
             });
         };
 
-        // Mở tiếng ngay cú chạm đầu tiên của người dùng trên điện thoại
         function unlockSynthwaveAudioOnTouch() {
             if (ytAudioUnlocked || userManuallyStoppedMusic) return;
             if (ytPlayer && typeof ytPlayer.unMute === 'function') {
@@ -1566,6 +1580,7 @@
                 appendMsg('🔇 Bạn đã tắt nhạc nền.', 'sys');
             }
         }
+
         function showCustomToast(msg) {
             const toast = document.getElementById('custom-toast');
             toast.textContent = msg;
@@ -1602,7 +1617,7 @@
 
         function stopVisualTimer() {
             if (activeCountdownInterval) clearInterval(activeCountdownInterval);
-            ['chat-word-timer', 'chat-caro-timer', 'chat-kingvn-timer', 'arena-word-timer', 'arena-caro-timer'].forEach(id => {
+            ['chat-word-timer', 'chat-caro-timer', 'chat-kingvn-timer', 'arena-word-timer', 'arena-caro-timer', 'ec-timer-pill'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.classList.remove('urgent-3s');
             });
@@ -1621,12 +1636,12 @@
                 document.body.classList.add('night-mode');
                 nightSchool.style.display = 'flex';
                 banner.textContent = '🌙 Đang trong Khung Giờ Cú Đêm (21h–1h): Nhân đôi x2 điểm mọi trò chơi!';
-                btn.textContent = '☀️';
+                btn.textContent = '☀️ Ngày';
             } else {
                 document.body.classList.remove('night-mode');
                 nightSchool.style.display = 'none';
                 banner.textContent = 'Chọn tên, hệ và bấm bắt đầu. Vào phòng 1-1 là chat liền.';
-                btn.textContent = '🌙';
+                btn.textContent = '🌙 Đêm';
             }
         }
 
@@ -1688,82 +1703,9 @@
             syncIdentityWithServer();
         });
 
-        // ================= TRẠM TÍN HIỆU VŨ TRỤ (THẢ - VỚT - HỒI ÂM) =================
-        let selectedBottleTag = '💘 Thả thính';
-        let currentPickedBottle = null;
-
-        function selectBottleTag(btn, tag) {
-            document.querySelectorAll('.bottle-tag-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            selectedBottleTag = tag;
-        }
-
-        function throwBottle() {
-            const input = document.getElementById('bottle-content-input');
-            const content = input.value.trim();
-            if (!content) return showCustomToast('⚠️ Hãy viết nội dung trước khi thả nhé!');
-
-            const nickname = document.getElementById('nickname-input').value.trim();
-            socket.emit('throw_bottle', { userId: myUserId, nickname, tag: selectedBottleTag, content });
-            input.value = '';
-        }
-
-        function pickBottle() {
-            socket.emit('pick_bottle');
-        }
-
-        function replyPickedBottle() {
-            if (!currentPickedBottle) return;
-            const input = document.getElementById('bottle-reply-input');
-            const replyText = input.value.trim();
-            if (!replyText) return showCustomToast('⚠️ Nhập lời hồi âm trước đã nhé!');
-
-            unlockAudio();
-            socket.emit('reply_bottle', {
-                targetUserId: currentPickedBottle.senderUserId,
-                bottleContent: currentPickedBottle.content,
-                replyText
-            });
-            input.value = '';
-        }
-
-        socket.on('bottle_thrown_ok', (msg) => showCustomToast(msg));
-
-        socket.on('bottle_picked', (bottle) => {
-            const card = document.getElementById('picked-bottle-card');
-            const replyBox = document.getElementById('bottle-reply-box');
-
-            if (!bottle) {
-                currentPickedBottle = null;
-                replyBox.style.display = 'none';
-                card.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-weight:700; font-size:13.5px;">🌊 Biển đang yên ả, chưa có tín hiệu mới từ người khác. Bạn hãy là người đầu tiên thả nhé!</div>`;
-                return;
-            }
-
-            currentPickedBottle = bottle;
-            const statusText = bottle.isOnline
-                ? `<span style="color:#16a34a;">● Đang online (Hồi âm được ngay)</span>`
-                : `<span style="color:#9ca3af;">● Đã offline</span>`;
-
-            card.innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-                    <span class="topic-badge">${escapeHtml(bottle.tag)}</span>
-                    <span style="font-size:11.5px; font-weight:700;">${statusText}</span>
-                </div>
-                <div style="font-size:15px; font-weight:700; line-height:1.45; margin-bottom:10px; color:var(--text-main);">
-                    "${escapeHtml(bottle.content)}"
-                </div>
-                <div style="font-size:12px; color:var(--text-muted); font-weight:700;">
-                    — Gửi bởi: ${escapeHtml(bottle.senderName)} (${escapeHtml(bottle.senderBadge)})
-                </div>
-            `;
-
-            replyBox.style.display = bottle.isOnline ? 'flex' : 'none';
-        });
-
         function switchMainTab(tab) {
-                ['chat-view', 'community-view', 'bottle-view', 'arena-view', 'leaderboard-view'].forEach(v => document.getElementById(v).style.display = 'none');
-            ['tab-chat', 'tab-community', 'tab-bottle', 'tab-arena', 'tab-lb'].forEach(t => document.getElementById(t).classList.remove('active'));
+            ['chat-view', 'community-view', 'arena-view', 'leaderboard-view'].forEach(v => document.getElementById(v).style.display = 'none');
+            ['tab-chat', 'tab-community', 'tab-arena', 'tab-lb'].forEach(t => document.getElementById(t).classList.remove('active'));
 
             if (tab === 'chat') {
                 document.getElementById('chat-view').style.display = 'block';
@@ -1774,10 +1716,6 @@
                 document.getElementById('tab-community').classList.add('active');
                 const box = document.getElementById('community-chat-box');
                 box.scrollTop = box.scrollHeight;
-            } else if (tab === 'bottle') {
-                document.getElementById('bottle-view').style.display = 'block';
-                document.getElementById('tab-bottle').classList.add('active');
-                syncIdentityWithServer();
             } else if (tab === 'arena') {
                 document.getElementById('arena-view').style.display = 'block';
                 document.getElementById('tab-arena').classList.add('active');
@@ -1788,6 +1726,199 @@
                 socket.emit('get_leaderboard', { timeframe: currentLbTimeframe, userId: myUserId });
             }
         }
+
+        // ================= CLIENT ĐÀI QUAN SÁT NHẬT THỰC (THÁI DƯƠNG ☀️ - NGUYỆT ẢNH 🌙) =================
+        let selectedEcAmount = 10;
+        let selectedEcAllIn = false;
+
+        function selectEcAmt(btn, amt, isAllIn) {
+            document.querySelectorAll('.ec-amt-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedEcAmount = amt;
+            selectedEcAllIn = Boolean(isAllIn);
+        }
+
+        function joinEcCommunity() {
+            unlockAudio();
+            socket.emit('join_ec_community');
+        }
+
+        function createEcPrivate() {
+            unlockAudio();
+            socket.emit('create_ec_private');
+        }
+
+        function promptJoinEcPrivate() {
+            const code = prompt('Nhập mã Đài Quan Sát Nhật Thực 4 ký tự (VD: AB12):');
+            if (code && code.trim()) {
+                unlockAudio();
+                socket.emit('join_ec_private', code.trim());
+            }
+        }
+
+        function leaveEcRoom() {
+            socket.emit('leave_ec_room');
+            stopVisualTimer();
+            document.body.classList.remove('in-arena-mode');
+            document.getElementById('eclipse-arena-box').style.display = 'none';
+            document.getElementById('arena-setup').style.display = 'block';
+        }
+
+        function placeEcBet(choice) {
+            socket.emit('place_ec_bet', { choice, amount: selectedEcAmount, isAllIn: selectedEcAllIn });
+        }
+
+        function hostRevealEcPrivate() {
+            socket.emit('host_reveal_ec_private');
+        }
+
+        function sendEcChat() {
+            const input = document.getElementById('ec-chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            socket.emit('send_ec_chat', text);
+            input.value = '';
+            input.focus();
+        }
+
+        document.getElementById('ec-chat-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendEcChat(); });
+
+        function appendEcLog(text) {
+            const box = document.getElementById('ec-logs-box');
+            const div = document.createElement('div');
+            div.className = 'msg-sys';
+            div.textContent = text;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function appendEcChatBubble(senderId, senderName, text) {
+            const box = document.getElementById('ec-logs-box');
+            const isMe = (senderId === socket.id);
+            const div = document.createElement('div');
+            div.className = `msg-bubble ${isMe ? 'msg-me' : 'msg-stranger'}`;
+
+            const meta = document.createElement('div');
+            meta.className = 'msg-meta';
+            meta.textContent = isMe ? 'Bạn' : senderName;
+
+            const body = document.createElement('div');
+            body.textContent = text;
+
+            div.appendChild(meta);
+            div.appendChild(body);
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function renderEcHistory(arr) {
+            const strip = document.getElementById('ec-history-strip');
+            if (!arr || arr.length === 0) {
+                strip.innerHTML = '<span style="font-size:11.5px; color:var(--text-muted);">Chưa có chu kỳ nào</span>';
+                return;
+            }
+            strip.innerHTML = arr.map(item => {
+                const isSun = (item === '☀️');
+                const bg = isSun ? '#fef08a' : '#312e81';
+                return `<span style="display:inline-flex; justify-content:center; align-items:center; width:24px; height:24px; border-radius:50%; background:${bg}; border:1.5px solid #222; font-size:12px;">${item}</span>`;
+            }).join('');
+        }
+
+        socket.on('ec_joined', (data) => {
+            document.body.classList.add('in-arena-mode');
+            document.getElementById('arena-setup').style.display = 'none';
+            document.getElementById('arena-battle-box').style.display = 'none';
+            document.getElementById('eclipse-arena-box').style.display = 'flex';
+            document.getElementById('ec-logs-box').innerHTML = '';
+
+            document.getElementById('ec-my-score').textContent = data.myScore;
+            renderEcHistory(data.history);
+
+            const portal = document.getElementById('ec-portal-visual');
+            portal.classList.remove('revealed');
+            document.getElementById('ec-coins-text').textContent = '🌌 Đang xoay quỹ đạo...';
+            document.getElementById('ec-result-sub').style.color = '#fde047';
+            document.getElementById('ec-result-sub').textContent = 'Mời chọn phe';
+            document.getElementById('btn-ec-sun').disabled = false;
+            document.getElementById('btn-ec-moon').disabled = false;
+
+            if (data.mode === 'community') {
+                document.getElementById('ec-room-title').textContent = '🌐 Đài Cộng Đồng 24/7';
+                document.getElementById('ec-room-code-badge').textContent = 'TỰ ĐỘNG';
+                document.getElementById('ec-room-code-badge').textContent = 'TỰ ĐỘNG';
+                document.getElementById('ec-host-controls').style.display = 'none';
+                document.getElementById('ec-timer-pill').style.display = 'inline-flex';
+                if (data.deadline) startVisualTimer('ec-timer-pill', data.deadline);
+                appendEcLog('🌐 Đã kết nối Đài Quan Sát Cộng Đồng! Chu kỳ xoay quỹ đạo tự động mỗi 12 giây.');
+            } else {
+                document.getElementById('ec-room-title').textContent = `🔑 Đài Riêng #${data.roomCode}`;
+                document.getElementById('ec-room-code-badge').textContent = `MÃ: ${data.roomCode}`;
+                document.getElementById('ec-host-controls').style.display = data.isHost ? 'block' : 'none';
+                document.getElementById('ec-timer-pill').style.display = 'none';
+                appendEcLog(data.isHost
+                    ? `🔑 Bạn là Chủ đài #${data.roomCode}. Chia sẻ mã này cho bạn bè cùng vào quan sát!`
+                    : `🔑 Đã vào Đài Quan Sát #${data.roomCode}. Chọn phe và chờ Chủ đài khai mở thiên tượng!`);
+            }
+        });
+
+        socket.on('ec_community_state', (data) => {
+            renderEcHistory(data.history);
+            const portal = document.getElementById('ec-portal-visual');
+            portal.classList.remove('revealed');
+            document.getElementById('ec-coins-text').textContent = '🌌 Đang xoay quỹ đạo...';
+            document.getElementById('ec-result-sub').style.color = '#fde047';
+            document.getElementById('ec-result-sub').textContent = 'Mời chọn phe';
+            document.getElementById('btn-ec-sun').disabled = false;
+            document.getElementById('btn-ec-moon').disabled = false;
+            startVisualTimer('ec-timer-pill', data.deadline);
+        });
+
+        socket.on('ec_bet_ok', (bet) => {
+            document.getElementById('btn-ec-sun').disabled = true;
+            document.getElementById('btn-ec-moon').disabled = true;
+            const label = bet.choice === 'sun' ? '☀️ THÁI DƯƠNG' : '🌙 NGUYỆT ẢNH';
+            document.getElementById('ec-result-sub').textContent = `Đã chốt ${label} (${bet.amtLabel})`;
+        });
+
+        socket.on('ec_my_score_update', (newScore) => {
+            document.getElementById('ec-my-score').textContent = newScore;
+            socket.emit('get_leaderboard', { timeframe: currentLbTimeframe, userId: myUserId });
+        });
+
+        socket.on('ec_community_result', (data) => {
+            stopVisualTimer();
+            renderEcHistory(data.history);
+            const portal = document.getElementById('ec-portal-visual');
+            portal.classList.add('revealed');
+            document.getElementById('ec-coins-text').textContent = data.coins.join(' ');
+            document.getElementById('ec-result-sub').style.color = '#b91c1c';
+            document.getElementById('ec-result-sub').textContent = `${data.outcomeLabel} (${data.sunCount}☀️ ${data.moonCount}🌙)`;
+            appendEcLog(`🔭 Khai mở thiên tượng: ${data.coins.join(' ')} ➔ ${data.outcomeLabel}!`);
+            data.logs.forEach(l => appendEcLog(l));
+        });
+
+        socket.on('ec_private_result', (data) => {
+            renderEcHistory(data.history);
+            const portal = document.getElementById('ec-portal-visual');
+            portal.classList.add('revealed');
+            document.getElementById('ec-coins-text').textContent = data.coins.join(' ');
+            document.getElementById('ec-result-sub').style.color = '#b91c1c';
+            document.getElementById('ec-result-sub').textContent = `${data.outcomeLabel} (${data.sunCount}☀️ ${data.moonCount}🌙)`;
+            document.getElementById('btn-ec-sun').disabled = false;
+            document.getElementById('btn-ec-moon').disabled = false;
+            appendEcLog(`🔭 Chủ đài khai mở thiên tượng: ${data.coins.join(' ')} ➔ ${data.outcomeLabel}!`);
+            data.logs.forEach(l => appendEcLog(l));
+        });
+
+        socket.on('receive_ec_chat', (data) => {
+            appendEcChatBubble(data.senderId, data.senderName, data.text);
+        });
+
+        socket.on('ec_room_log', (msg) => appendEcLog(msg));
+        socket.on('ec_room_closed', (msg) => {
+            showCustomToast(msg);
+            leaveEcRoom();
+        });
 
         // ================= DANH SÁCH BẠN BÈ & LỜI MỜI TRỰC TIẾP =================
         function toggleFriendsDrawer() {
@@ -1801,10 +1932,9 @@
         }
 
         function renderFriendsList(list) {
-            list = Array.isArray(list) ? list : [];
             document.getElementById('friends-count').textContent = list.length;
             const container = document.getElementById('friends-list-container');
-            if (list.length === 0) {
+            if (!list || list.length === 0) {
                 container.innerHTML = 'Chưa có bạn bè nào. Hãy bấm "💖 Kết bạn" khi trò chuyện 1-1 để lưu bạn bè nhé!';
                 return;
             }
@@ -1814,13 +1944,13 @@
                     <div>
                         <span style="color:${f.online ? '#16a34a' : '#9ca3af'}; font-size:14px;">●</span>
                         <strong style="color:var(--text-main);">${escapeHtml(f.nickname)}</strong>
-                        <span class="badge-tag" style="margin-left:6px;">${escapeHtml(f.badge)}</span>
+                        <span class="badge-tag" style="margin-left:6px;">${f.badge}</span>
                         <span style="font-size:11.5px; margin-left:6px;">(${f.online ? 'Đang online' : 'Offline'})</span>
                     </div>
                     <div style="display:flex; gap:6px;">
-                        <button type="button" class="btn-quick-game" ${!f.online ? 'disabled' : ''} onclick="inviteUser('${escapeHtml(f.userId)}', 'chat')">💬 Nhắn tin</button>
-                        <button type="button" class="btn-quick-game" ${!f.online ? 'disabled' : ''} onclick="inviteUser('${escapeHtml(f.userId)}', 'word_chain')">⚔️ Nối từ</button>
-                        <button type="button" class="btn-quick-game" ${!f.online ? 'disabled' : ''} onclick="inviteUser('${escapeHtml(f.userId)}', 'caro')">⊞ Caro</button>
+                        <button type="button" class="btn-quick-game" ${!f.online ? 'disabled' : ''} onclick="inviteUser('${f.userId}', 'chat')">💬 Nhắn tin</button>
+                        <button type="button" class="btn-quick-game" ${!f.online ? 'disabled' : ''} onclick="inviteUser('${f.userId}', 'word_chain')">⚔️ Nối từ</button>
+                        <button type="button" class="btn-quick-game" ${!f.online ? 'disabled' : ''} onclick="inviteUser('${f.userId}', 'caro')">⊞ Caro</button>
                     </div>
                 </div>
             `).join('');
@@ -1831,7 +1961,7 @@
             socket.emit('send_direct_invite', { targetUserId, mode });
         }
 
-        // ================= BẢNG XẾP HẠNG =================
+        // ================= BẢNG XẾP HẠNG & DANH HIỆU NHẬT THỰC =================
         function switchLbTimeframe(tf) {
             currentLbTimeframe = tf;
             ['today', 'week', 'month', 'all'].forEach(t => {
@@ -1843,7 +1973,7 @@
 
         function switchLbCategory(cat) {
             currentLbCategory = cat;
-            ['overall', 'word_chain', 'caro', 'king_vn'].forEach(c => {
+            ['overall', 'word_chain', 'caro', 'king_vn', 'eclipse'].forEach(c => {
                 document.getElementById(`lb-filter-${c}`).classList.remove('active');
             });
             document.getElementById(`lb-filter-${cat}`).classList.add('active');
@@ -1852,7 +1982,8 @@
                 overall: '🏆 Bảng Xếp Hạng Tổng Hợp',
                 word_chain: '🔤 Cao Thủ Nối Từ',
                 caro: '⊞ Kỳ Thủ Cờ Caro 30x30',
-                king_vn: '📚 Trạng Nguyên Vua Tiếng Việt'
+                king_vn: '📚 Trạng Nguyên Vua Tiếng Việt',
+                eclipse: '☀️🌙 Bảng Vàng Nhật Thực'
             };
             document.getElementById('lb-category-title').textContent = titles[cat];
             renderLeaderboard(cachedLeaderboard);
@@ -1862,8 +1993,20 @@
             if (!games) return 'Đa năng';
             const entries = Object.entries(games).sort((a, b) => b[1] - a[1]);
             if (entries[0][1] === 0) return 'Tân binh';
-            const labels = { word_chain: 'Trùm Nối Từ', caro: 'Kỳ Thủ Caro', king_vn: 'Vua Tiếng Việt' };
+            const labels = {
+                word_chain: 'Trùm Nối Từ',
+                caro: 'Kỳ Thủ Caro',
+                king_vn: 'Vua Tiếng Việt',
+                eclipse: 'Chúa Tể Nhật Thực'
+            };
             return labels[entries[0][0]] || 'Đa năng';
+        }
+
+        function getEclipseRankTitle(rankIndex) {
+            if (rankIndex === 0) return '👑 Chí Tôn Nhật Thực';
+            if (rankIndex === 1) return '☀️ Sứ Giả Thái Dương';
+            if (rankIndex === 2) return '🌙 Hành Giả Nguyệt Ảnh';
+            return '🔭 Người Quan Sát';
         }
 
         function renderLeaderboard(payload) {
@@ -1877,7 +2020,8 @@
                 podiumEl.innerHTML = '';
                 container.innerHTML = '<div class="lb-empty">Chưa có trận nào trong khoảng thời gian này</div>';
             } else {
-                const challengeMode = currentLbCategory === 'overall' ? 'word_chain' : currentLbCategory;
+                const isEclipseCat = (currentLbCategory === 'eclipse');
+                const challengeMode = (currentLbCategory === 'overall' || isEclipseCat) ? 'word_chain' : currentLbCategory;
                 const top3Order = [
                     { item: list[1], rank: 2, medal: '🥈', bg: '#f1f5f9', scale: '0.96' },
                     { item: list[0], rank: 1, medal: '🥇', bg: '#fef08a', scale: '1.02' },
@@ -1888,6 +2032,7 @@
                     if (!slot.item) return '<div></div>';
                     const winRate = slot.item.played > 0 ? Math.round((slot.item.wins / slot.item.played) * 100) : 100;
                     const isMe = slot.item.userId === myUserId;
+                    const roleBadge = isEclipseCat ? getEclipseRankTitle(slot.rank - 1) : getBestSpecialty(slot.item.games);
                     const challengeBtn = !isMe
                         ? `<button type="button" class="btn-quick-game" style="margin-top:8px;" ${!slot.item.online ? 'disabled' : ''} onclick="inviteUser('${slot.item.userId}', '${challengeMode}')">${slot.item.online ? '⚔️ Thách đấu' : '💤 Offline'}</button>`
                         : `<div style="margin-top:8px; font-size:11px; font-weight:700; color:#15803d;">★ Chính là bạn</div>`;
@@ -1896,7 +2041,7 @@
                         <div style="background:${slot.bg}; color:#111; border:2.5px solid var(--border-dark); border-radius:18px; padding:14px 10px; text-align:center; box-shadow:4px 4px 0 var(--border-dark); transform:scale(${slot.scale});">
                             <div style="font-size:26px;">${slot.medal}</div>
                             <div style="font-weight:700; font-size:14px; margin:4px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(slot.item.name)}</div>
-                            <div style="font-size:11px; font-weight:700; background:#fff; border:1.5px solid #222; border-radius:999px; display:inline-block; padding:2px 8px; margin-bottom:6px;">${getBestSpecialty(slot.item.games)}</div>
+                            <div style="font-size:11px; font-weight:700; background:#fff; border:1.5px solid #222; border-radius:999px; display:inline-block; padding:2px 8px; margin-bottom:6px;">${roleBadge}</div>
                             <div style="font-weight:700; font-size:15px; color:#b91c1c;">${slot.item.displayScore} điểm</div>
                             <div style="font-size:11px; color:#444; font-weight:600;">${slot.item.wins} thắng (${winRate}%)</div>
                             ${challengeBtn}
@@ -1908,7 +2053,8 @@
                 container.innerHTML = list.map((item, idx) => {
                     const winRate = item.played > 0 ? Math.round((item.wins / item.played) * 100) : 100;
                     const streakBadge = item.streak >= 2 ? `<span style="color:#d9534f; font-size:12px;"> 🔥Chuỗi ${item.streak}</span>` : '';
-                    const specialty = `<span style="background:var(--bg-cream); border:1.5px solid var(--border-dark); border-radius:999px; padding:1px 8px; font-size:11px; margin-left:6px;">${getBestSpecialty(item.games)}</span>`;
+                    const roleTag = isEclipseCat ? getEclipseRankTitle(idx) : getBestSpecialty(item.games);
+                    const specialty = `<span style="background:var(--bg-cream); border:1.5px solid var(--border-dark); border-radius:999px; padding:1px 8px; font-size:11px; margin-left:6px;">${roleTag}</span>`;
                     const isMe = item.userId === myUserId;
                     const challengeBtn = !isMe
                         ? `<button type="button" class="btn-quick-game" ${!item.online ? 'disabled' : ''} onclick="inviteUser('${item.userId}', '${challengeMode}')">${item.online ? '⚔️ Thách đấu' : 'Offline'}</button>`
@@ -2303,7 +2449,6 @@
                 label.style.color = '#222';
             }
         }
-        
 
         document.getElementById('word-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') submitWord(); });
         document.getElementById('arena-word-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') submitArenaWord(); });
@@ -2332,10 +2477,14 @@
                 if (arenaHist && document.getElementById('arena-battle-box').style.display === 'flex') {
                     arenaHist.scrollTop = arenaHist.scrollHeight;
                 }
+                const ecLogs = document.getElementById('ec-logs-box');
+                if (ecLogs && document.getElementById('eclipse-arena-box').style.display === 'flex') {
+                    ecLogs.scrollTop = ecLogs.scrollHeight;
+                }
             });
         }
 
-        // ================= SOCKET EVENTS =================
+        // ================= SOCKET EVENTS CHUNG =================
         socket.on('online_count', (count) => { document.getElementById('online-count').textContent = count; });
         socket.on('friends_list_data', (list) => renderFriendsList(list));
         socket.on('leaderboard_data', (data) => {
@@ -2458,7 +2607,6 @@
             appendMsg(msg, 'stranger');
         });
 
-
         socket.on('receive_arena_chat', (data) => {
             appendArenaChatBubble(data.senderId, data.senderName, data.text);
         });
@@ -2478,6 +2626,7 @@
             document.getElementById('friends-drawer').style.display = 'none';
             switchMainTab('arena');
             document.getElementById('arena-setup').style.display = 'none';
+            document.getElementById('eclipse-arena-box').style.display = 'none';
             document.getElementById('arena-battle-box').style.display = 'flex';
             document.getElementById('arena-history').innerHTML = '';
             document.getElementById('btn-arena-play-again').style.display = 'none';
