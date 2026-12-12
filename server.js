@@ -199,7 +199,6 @@ function ensureUserRecord(userId, nickname) {
     return userStats.get(userId);
 }
 
-// Tính tổng điểm thực tế từ toàn bộ history (chặn tối thiểu 0đ)
 function getUserTotalScore(userId) {
     if (!userId || !userStats.has(userId)) return 0;
     const user = userStats.get(userId);
@@ -220,7 +219,6 @@ function addScore(userId, nickname, basePoints, isWin = false, gameType = 'word_
     return earned;
 }
 
-// Dùng riêng cho bộ môn Nhật Thực (không nhân đôi giờ cú đêm vì dựa theo mức năng lượng đặt)
 function applyEclipseDelta(userId, nickname, deltaPoints, isWin) {
     if (!userId || userId === 'BOT_AI_PLAYER') return 0;
     const record = ensureUserRecord(userId, nickname);
@@ -257,17 +255,13 @@ function getTimeThreshold(timeframe) {
     const m = nowVn.getUTCMonth();
     const d = nowVn.getUTCDate();
 
-    if (timeframe === 'today') {
-        return Date.UTC(y, m, d) - vnOffset;
-    }
+    if (timeframe === 'today') return Date.UTC(y, m, d) - vnOffset;
     if (timeframe === 'week') {
         const day = nowVn.getUTCDay();
         const diff = d - day + (day === 0 ? -6 : 1);
         return Date.UTC(y, m, diff) - vnOffset;
     }
-    if (timeframe === 'month') {
-        return Date.UTC(y, m, 1) - vnOffset;
-    }
+    if (timeframe === 'month') return Date.UTC(y, m, 1) - vnOffset;
     return 0;
 }
 
@@ -377,7 +371,7 @@ setInterval(() => {
     io.emit('online_count', io.engine.clientsCount);
 }, 5000);
 
-// ================= BỘ MÔN NHẬT THỰC (THÁI DƯƠNG ☀️ - NGUYỆT ẢNH 🌙) =================
+// ================= BỘ MÔN NHẬT THỰC (CHIP CỘNG DỒN & KÉO NẶN MÁI VÒM) =================
 function rollSunMoonCoins() {
     const coins = Array.from({ length: 4 }, () => Math.random() < 0.5);
     const sunCount = coins.filter(Boolean).length;
@@ -390,12 +384,68 @@ function rollSunMoonCoins() {
     };
 }
 
+function computeEclipsePools(betsMap) {
+    let sunTotal = 0;
+    let moonTotal = 0;
+    for (const entry of betsMap.values()) {
+        sunTotal += entry.sun || 0;
+        moonTotal += entry.moon || 0;
+    }
+    return { sunTotal, moonTotal };
+}
+
+function settleEclipseBets(betsMap, result) {
+    const roundLogs = [];
+    for (const [sid, entry] of betsMap.entries()) {
+        const s = io.sockets.sockets.get(sid);
+        let netDelta = 0;
+        let hasWin = false;
+        const details = [];
+
+        if (entry.sun > 0 || entry.freeSun) {
+            if (result.outcome === 'sun') {
+                const winAmt = entry.sun > 0 ? entry.sun : 5;
+                netDelta += winAmt;
+                hasWin = true;
+                details.push(`☀️+${winAmt}đ`);
+            } else if (entry.sun > 0) {
+                netDelta -= entry.sun;
+                details.push(`☀️-${entry.sun}đ`);
+            }
+        }
+
+        if (entry.moon > 0 || entry.freeMoon) {
+            if (result.outcome === 'moon') {
+                const winAmt = entry.moon > 0 ? entry.moon : 5;
+                netDelta += winAmt;
+                hasWin = true;
+                details.push(`🌙+${winAmt}đ`);
+            } else if (entry.moon > 0) {
+                netDelta -= entry.moon;
+                details.push(`🌙-${entry.moon}đ`);
+            }
+        }
+
+        if (details.length > 0) {
+            applyEclipseDelta(entry.userId, entry.nickname, netDelta, hasWin);
+            const sign = netDelta >= 0 ? `+${netDelta}` : `${netDelta}`;
+            roundLogs.push(`${netDelta >= 0 ? '🎉' : '💫'} ${entry.nickname} (${details.join(', ')}) ➔ Tổng ${sign}đ`);
+        }
+
+        if (s) {
+            s.emit('ec_my_score_update', getUserTotalScore(entry.userId));
+        }
+    }
+    return roundLogs;
+}
+
 // --- CHẾ ĐỘ 1: ĐÀI QUAN SÁT CỘNG ĐỒNG 24/7 ---
 const GLOBAL_ECLIPSE_ROOM = 'eclipse_community_247';
 const globalEclipse = {
-    phase: 'betting',
+    phase: 'betting', // 'betting' (12s) | 'revealing' (5s kéo mở Mái Vòm)
     deadline: Date.now() + 12000,
-    bets: new Map(), // socketId -> { userId, nickname, choice, amount }
+    // socketId -> { userId, nickname, sun, moon, freeSun, freeMoon }
+    bets: new Map(),
     history: ['☀️', '🌙', '☀️', '☀️', '🌙', '🌙', '☀️', '🌙']
 };
 
@@ -412,42 +462,24 @@ function startGlobalEclipseLoop() {
 
     setTimeout(() => {
         globalEclipse.phase = 'revealing';
-        globalEclipse.deadline = Date.now() + 4000;
+        const revealDuration = 5000; // 5 giây để người chơi kéo mở Mái Vòm
+        globalEclipse.deadline = Date.now() + revealDuration;
 
         const result = rollSunMoonCoins();
         globalEclipse.history.push(result.outcome === 'sun' ? '☀️' : '🌙');
         if (globalEclipse.history.length > 14) globalEclipse.history.shift();
 
-        const roundLogs = [];
-        for (const [sid, bet] of globalEclipse.bets.entries()) {
-            const s = io.sockets.sockets.get(sid);
-            const isWin = (bet.choice === result.outcome);
-            const choiceText = bet.choice === 'sun' ? '☀️ Thái Dương' : '🌙 Nguyệt Ảnh';
-
-            if (isWin) {
-                const reward = bet.amount === 0 ? 5 : bet.amount;
-                applyEclipseDelta(bet.userId, bet.nickname, reward, true);
-                roundLogs.push(`🎉 ${bet.nickname} (${choiceText} • ${bet.amount}đ) ➔ +${reward}đ`);
-            } else {
-                if (bet.amount > 0) {
-                    applyEclipseDelta(bet.userId, bet.nickname, -bet.amount, false);
-                }
-                roundLogs.push(`💫 ${bet.nickname} (${choiceText} • ${bet.amount}đ) ➔ -${bet.amount}đ`);
-            }
-
-            if (s) {
-                s.emit('ec_my_score_update', getUserTotalScore(bet.userId));
-            }
-        }
+        const roundLogs = settleEclipseBets(globalEclipse.bets, result);
 
         io.to(GLOBAL_ECLIPSE_ROOM).emit('ec_community_result', {
             ...result,
             outcomeLabel: result.outcome === 'sun' ? '☀️ THÁI DƯƠNG' : '🌙 NGUYỆT ẢNH',
             history: globalEclipse.history,
-            logs: roundLogs
+            logs: roundLogs,
+            revealDuration
         });
 
-        setTimeout(startGlobalEclipseLoop, 4000);
+        setTimeout(startGlobalEclipseLoop, revealDuration);
     }, 12000);
 }
 startGlobalEclipseLoop();
@@ -946,18 +978,21 @@ io.on('connection', (socket) => {
         emitFriendsListToUser(userId);
     });
 
-    // ================= SỰ KIỆN ĐÀI QUAN SÁT NHẬT THỰC (2 CHẾ ĐỘ) =================
+    // ================= SỰ KIỆN ĐÀI QUAN SÁT NHẬT THỰC (CHIP NHIỀU LẦN & MÁI VÒM) =================
     socket.on('join_ec_community', () => {
         if (socket.ecRoom) socket.leave(socket.ecRoom);
         socket.join(GLOBAL_ECLIPSE_ROOM);
         socket.ecRoom = GLOBAL_ECLIPSE_ROOM;
         socket.ecPrivateCode = null;
 
+        const existing = globalEclipse.bets.get(socket.id) || { sun: 0, moon: 0 };
         socket.emit('ec_joined', {
             mode: 'community',
             roomCode: 'ĐÀI CỘNG ĐỒNG 24/7',
             isHost: false,
             myScore: getUserTotalScore(socket.myUserId),
+            myBets: { sun: existing.sun, moon: existing.moon },
+            pools: computeEclipsePools(globalEclipse.bets),
             phase: globalEclipse.phase,
             deadline: globalEclipse.deadline,
             history: globalEclipse.history
@@ -987,6 +1022,8 @@ io.on('connection', (socket) => {
             roomCode: code,
             isHost: true,
             myScore: getUserTotalScore(socket.myUserId),
+            myBets: { sun: 0, moon: 0 },
+            pools: { sunTotal: 0, moonTotal: 0 },
             phase: 'betting',
             deadline: null,
             history: []
@@ -1006,11 +1043,14 @@ io.on('connection', (socket) => {
         socket.ecRoom = roomChannel;
         socket.ecPrivateCode = code;
 
+        const existing = roomObj.bets.get(socket.id) || { sun: 0, moon: 0 };
         socket.emit('ec_joined', {
             mode: 'private',
             roomCode: code,
             isHost: (roomObj.hostSocketId === socket.id),
             myScore: getUserTotalScore(socket.myUserId),
+            myBets: { sun: existing.sun, moon: existing.moon },
+            pools: computeEclipsePools(roomObj.bets),
             phase: roomObj.phase,
             deadline: null,
             history: roomObj.history
@@ -1034,45 +1074,104 @@ io.on('connection', (socket) => {
         }
     });
 
+    // Cộng dồn chip nhiều lần vào Phe Thái Dương hoặc Nguyệt Ảnh
     socket.on('place_ec_bet', (data) => {
         const choice = data?.choice === 'moon' ? 'moon' : 'sun';
-        const currentScore = getUserTotalScore(socket.myUserId);
+        const totalBalance = getUserTotalScore(socket.myUserId);
 
-        let amount = 0;
-        if (data?.isAllIn) {
-            amount = currentScore;
-        } else {
-            const allowed = [0, 10, 25, 50, 100];
-            amount = Number(data?.amount) || 0;
-            if (!allowed.includes(amount)) amount = 10;
-        }
-
-        if (amount > currentScore) {
-            return socket.emit('toast_notice', `⚠️ Bạn chỉ có ${currentScore}đ, không đủ đặt mức ${amount}đ!`);
-        }
-
-        const betPayload = {
-            userId: socket.myUserId,
-            nickname: socket.myNickname || 'Người chơi',
-            choice,
-            amount
-        };
-        const choiceLabel = choice === 'sun' ? '☀️ THÁI DƯƠNG' : '🌙 NGUYỆT ẢNH';
-        const amtLabel = data?.isAllIn && amount > 0 ? `ALL-IN ${amount}đ` : `${amount}đ`;
+        let targetBetsMap = null;
+        let broadcastChannel = null;
 
         if (socket.ecRoom === GLOBAL_ECLIPSE_ROOM) {
             if (globalEclipse.phase !== 'betting') {
-                return socket.emit('toast_notice', '⏳ Đang khai mở thiên tượng, vui lòng đợi nhịp sau!');
+                return socket.emit('toast_notice', '⏳ Đang mở Mái Vòm, đợi ván sau nhé!');
             }
-            globalEclipse.bets.set(socket.id, betPayload);
-            socket.emit('ec_bet_ok', { ...betPayload, amtLabel });
-            io.to(GLOBAL_ECLIPSE_ROOM).emit('ec_room_log', `✨ ${betPayload.nickname} chọn ${choiceLabel} (${amtLabel})`);
+            targetBetsMap = globalEclipse.bets;
+            broadcastChannel = GLOBAL_ECLIPSE_ROOM;
         } else if (socket.ecPrivateCode) {
             const roomObj = privateEclipseRooms.get(socket.ecPrivateCode);
-            if (!roomObj || roomObj.phase !== 'betting') return;
-            roomObj.bets.set(socket.id, betPayload);
-            socket.emit('ec_bet_ok', { ...betPayload, amtLabel });
-            io.to(`ec_priv_${roomObj.code}`).emit('ec_room_log', `✨ ${betPayload.nickname} chọn ${choiceLabel} (${amtLabel})`);
+            if (!roomObj) return;
+            targetBetsMap = roomObj.bets;
+            broadcastChannel = `ec_priv_${roomObj.code}`;
+        } else {
+            return;
+        }
+
+        let entry = targetBetsMap.get(socket.id) || {
+            userId: socket.myUserId,
+            nickname: socket.myNickname || 'Người chơi',
+            sun: 0,
+            moon: 0,
+            freeSun: false,
+            freeMoon: false
+        };
+
+        const alreadyCommitted = entry.sun + entry.moon;
+        const remainingBalance = Math.max(0, totalBalance - alreadyCommitted);
+
+        let addAmount = 0;
+        if (data?.isAllIn) {
+            addAmount = remainingBalance;
+            if (addAmount <= 0) {
+                return socket.emit('toast_notice', '⚠️ Bạn đã dồn hết năng lượng khả dụng rồi!');
+            }
+        } else {
+            addAmount = Math.max(0, Math.floor(Number(data?.amount) || 0));
+            if (addAmount === 0) {
+                if (choice === 'sun') entry.freeSun = true;
+                else entry.freeMoon = true;
+            } else if (addAmount > remainingBalance) {
+                return socket.emit('toast_notice', `⚠️ Năng lượng khả dụng còn ${remainingBalance}đ, không đủ thả chip ${addAmount}đ!`);
+            }
+        }
+
+        if (choice === 'sun') entry.sun += addAmount;
+        else entry.moon += addAmount;
+
+        targetBetsMap.set(socket.id, entry);
+
+        const newRemaining = Math.max(0, totalBalance - (entry.sun + entry.moon));
+        socket.emit('ec_my_bets_updated', {
+            sun: entry.sun,
+            moon: entry.moon,
+            freeSun: entry.freeSun,
+            freeMoon: entry.freeMoon,
+            remainingBalance: newRemaining,
+            cleared: false
+        });
+
+        io.to(broadcastChannel).emit('ec_pools_updated', computeEclipsePools(targetBetsMap));
+    });
+
+    // Thu hồi toàn bộ chip đã đặt trong ván hiện tại
+    socket.on('clear_ec_bets', () => {
+        let targetBetsMap = null;
+        let broadcastChannel = null;
+
+        if (socket.ecRoom === GLOBAL_ECLIPSE_ROOM) {
+            if (globalEclipse.phase !== 'betting') return;
+            targetBetsMap = globalEclipse.bets;
+            broadcastChannel = GLOBAL_ECLIPSE_ROOM;
+        } else if (socket.ecPrivateCode) {
+            const roomObj = privateEclipseRooms.get(socket.ecPrivateCode);
+            if (!roomObj) return;
+            targetBetsMap = roomObj.bets;
+            broadcastChannel = `ec_priv_${roomObj.code}`;
+        } else {
+            return;
+        }
+
+        if (targetBetsMap.has(socket.id)) {
+            targetBetsMap.delete(socket.id);
+            socket.emit('ec_my_bets_updated', {
+                sun: 0,
+                moon: 0,
+                freeSun: false,
+                freeMoon: false,
+                remainingBalance: getUserTotalScore(socket.myUserId),
+                cleared: true
+            });
+            io.to(broadcastChannel).emit('ec_pools_updated', computeEclipsePools(targetBetsMap));
         }
     });
 
@@ -1091,6 +1190,7 @@ io.on('connection', (socket) => {
         });
     });
 
+    // Chủ phòng riêng chốt ván và đưa Mái Vòm cho cả phòng tự kéo nặn
     socket.on('host_reveal_ec_private', () => {
         const code = socket.ecPrivateCode;
         const roomObj = privateEclipseRooms.get(code);
@@ -1100,29 +1200,9 @@ io.on('connection', (socket) => {
         roomObj.history.push(result.outcome === 'sun' ? '☀️' : '🌙');
         if (roomObj.history.length > 14) roomObj.history.shift();
 
-        const roundLogs = [];
-        for (const [sid, bet] of roomObj.bets.entries()) {
-            const s = io.sockets.sockets.get(sid);
-            const isWin = (bet.choice === result.outcome);
-            const choiceText = bet.choice === 'sun' ? '☀️ Thái Dương' : '🌙 Nguyệt Ảnh';
-
-            if (isWin) {
-                const reward = bet.amount === 0 ? 5 : bet.amount;
-                applyEclipseDelta(bet.userId, bet.nickname, reward, true);
-                roundLogs.push(`🎉 ${bet.nickname} (${choiceText} • ${bet.amount}đ) ➔ +${reward}đ`);
-            } else {
-                if (bet.amount > 0) {
-                    applyEclipseDelta(bet.userId, bet.nickname, -bet.amount, false);
-                }
-                roundLogs.push(`💫 ${bet.nickname} (${choiceText} • ${bet.amount}đ) ➔ -${bet.amount}đ`);
-            }
-
-            if (s) {
-                s.emit('ec_my_score_update', getUserTotalScore(bet.userId));
-            }
-        }
-
+        const roundLogs = settleEclipseBets(roomObj.bets, result);
         roomObj.bets.clear();
+
         io.to(`ec_priv_${code}`).emit('ec_private_result', {
             ...result,
             outcomeLabel: result.outcome === 'sun' ? '☀️ THÁI DƯƠNG' : '🌙 NGUYỆT ẢNH',
@@ -1530,7 +1610,7 @@ io.on('connection', (socket) => {
         });
     });
 
-    // --- CHAT TRỰC TIẾP TRÊN ĐẤU TRƯỜNG (KÈM BOT AI TRẢ LỜI) ---
+    // --- CHAT TRỰC TIẾP TRÊN ĐẤU TRƯỜNG ---
     socket.on('send_arena_chat', (msg) => {
         if (!socket.room || typeof msg !== 'string') return;
         const now = Date.now();
@@ -1567,7 +1647,7 @@ io.on('connection', (socket) => {
         if (socket.room) socket.to(socket.room).emit('partner_typing', Boolean(isTyping));
     });
 
-    // --- ĐẤU TRƯỜNG VUA TRÒ CHƠI (TỰ GHÉP BOT AI SAU 8 GIÂY) ---
+    // --- ĐẤU TRƯỜNG VUA TRÒ CHƠI ---
     socket.on('find_arena_match', (data) => {
         const gameType = data?.gameType || 'word_chain';
         if (!waitingArenaQueues[gameType]) return;
