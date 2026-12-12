@@ -2,6 +2,7 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
+const fs = require('fs');
 const mongoose = require('mongoose');
 
 const app = express();
@@ -12,15 +13,39 @@ const io = new Server(server, {
 
 app.use(express.static(path.join(__dirname, 'public')));
 
-// ================= KẾT NỐI MONGODB ATLAS (SONNAMCHILL) =================
-const MONGO_URI = process.env.MONGO_URI || '';
-if (MONGO_URI) {
-    mongoose.connect(MONGO_URI)
-        .then(() => console.log('✅ Đã kết nối thành công tới MongoDB Atlas!'))
-        .catch(err => console.error('❌ Lỗi kết nối MongoDB:', err.message));
-} else {
-    console.log('⚠️ Chưa cấu hình MONGO_URI, dữ liệu sẽ lưu tạm trên RAM.');
+// ================= NẠP TỪ ĐIỂN TỪ FILE vietnamese-words.txt =================
+const WORD_DICTIONARY = new Set([
+    'thanh xuân', 'trà sữa', 'tình yêu', 'hạnh phúc', 'mặt trời', 'mặt trăng', 'vũ trụ', 'bình yên', 'nhiệt huyết', 'cảm xúc', 'nhật thực'
+]);
+
+function loadVietnameseDictionary() {
+    const possiblePaths = [
+        path.join(__dirname, 'vietnamese-words.txt'),
+        path.join(__dirname, 'public', 'vietnamese-words.txt'),
+        path.join(__dirname, 'data', 'vietnamese-words.txt')
+    ];
+
+    for (const filePath of possiblePaths) {
+        if (fs.existsSync(filePath)) {
+            try {
+                const raw = fs.readFileSync(filePath, 'utf8');
+                const lines = raw.split(/\r?\n/);
+                for (const line of lines) {
+                    const clean = line.trim().toLowerCase().replace(/^["',]+|["',]+$/g, '').replace(/\s+/g, ' ');
+                    if (clean && clean.split(' ').length === 2) {
+                        WORD_DICTIONARY.add(clean);
+                    }
+                }
+                console.log(`📚 Đã nạp ${WORD_DICTIONARY.size} từ tiếng Việt hợp lệ vào từ điển.`);
+                return;
+            } catch (err) {
+                console.error('⚠️ Lỗi đọc file vietnamese-words.txt:', err.message);
+            }
+        }
+    }
+    console.log(`📚 Đang dùng từ điển dự phòng (${WORD_DICTIONARY.size} từ).`);
 }
+loadVietnameseDictionary();
 
 // ================= SCHEMA & DỮ LIỆU NGƯỜI DÙNG =================
 const UserSchema = new mongoose.Schema({
@@ -79,7 +104,7 @@ const UserModel = mongoose.model('User', UserSchema);
 const memoryUsers = new Map();
 
 function getTimeKeys() {
-    const now = new Date(Date.now() + 7 * 3600 * 1000); // Giờ Việt Nam UTC+7
+    const now = new Date(Date.now() + 7 * 3600 * 1000); // UTC+7
     const y = now.getUTCFullYear();
     const m = String(now.getUTCMonth() + 1).padStart(2, '0');
     const d = String(now.getUTCDate()).padStart(2, '0');
@@ -116,6 +141,81 @@ function ensureUserPeriods(user) {
     if (!user.monthly || user.monthly.key !== monthKey) user.monthly = createEmptyPeriod(monthKey);
 }
 
+// ================= KẾT NỐI MONGODB & KHÔI PHỤC TỰ ĐỘNG 40 HỒ SƠ CŨ =================
+const MONGO_URI = process.env.MONGO_URI || '';
+
+async function restoreLegacyProfilesFromMongo() {
+    try {
+        const db = mongoose.connection.db;
+        const collections = await db.listCollections().toArray();
+        const { dayKey, weekKey, monthKey } = getTimeKeys();
+        let restoredCount = 0;
+
+        for (const colInfo of collections) {
+            const colName = colInfo.name;
+            if (colName.startsWith('system.')) continue;
+
+            const docs = await db.collection(colName).find({}).toArray();
+            for (const doc of docs) {
+                // Nhận diện document hồ sơ người chơi từ schema cũ hoặc hiện tại
+                const rawScore = Number(doc.score ?? doc.points ?? doc.totalScore ?? doc.pts ?? 0);
+                const rawName = doc.nickname || doc.name || doc.username || doc.playerName;
+                const rawId = doc.userId || doc.playerId || doc.uid || (doc._id ? doc._id.toString() : null);
+
+                if (!rawId || (!rawName && rawScore === 0)) continue;
+
+                let existing = await UserModel.findOne({ userId: String(rawId) });
+                if (!existing) {
+                    const legacyGames = {
+                        word_chain: Number(doc.games?.word_chain ?? doc.wordChainScore ?? doc.word_chain ?? 0),
+                        caro: Number(doc.games?.caro ?? doc.caroScore ?? doc.caro ?? 0),
+                        king_vn: Number(doc.games?.king_vn ?? doc.kingVnScore ?? doc.king_vn ?? 0),
+                        eclipse: Number(doc.games?.eclipse ?? 0)
+                    };
+
+                    existing = new UserModel({
+                        userId: String(rawId),
+                        nickname: String(rawName || 'Cao thủ ẩn danh').slice(0, 25),
+                        score: rawScore,
+                        wins: Number(doc.wins ?? doc.winCount ?? 0),
+                        played: Number(doc.played ?? doc.matchCount ?? doc.wins ?? 0),
+                        streak: Number(doc.streak ?? 0),
+                        games: legacyGames,
+                        daily: doc.daily?.key === dayKey ? doc.daily : { ...createEmptyPeriod(dayKey), score: rawScore, wins: Number(doc.wins ?? 0), played: Number(doc.played ?? 0), games: legacyGames },
+                        weekly: doc.weekly?.key === weekKey ? doc.weekly : { ...createEmptyPeriod(weekKey), score: rawScore, wins: Number(doc.wins ?? 0), played: Number(doc.played ?? 0), games: legacyGames },
+                        monthly: doc.monthly?.key === monthKey ? doc.monthly : { ...createEmptyPeriod(monthKey), score: rawScore, wins: Number(doc.wins ?? 0), played: Number(doc.played ?? 0), games: legacyGames },
+                        friends: Array.isArray(doc.friends) ? doc.friends : []
+                    });
+                    await existing.save();
+                } else if (rawScore > (existing.score || 0)) {
+                    // Nếu collection khác có điểm cao hơn, cập nhật bảo toàn điểm cao nhất
+                    existing.score = rawScore;
+                    if (rawName) existing.nickname = String(rawName).slice(0, 25);
+                    await existing.save();
+                }
+
+                memoryUsers.set(existing.userId, existing.toObject());
+                restoredCount++;
+            }
+        }
+
+        console.log(`📦 Đã khôi phục ${restoredCount} hồ sơ người chơi từ MongoDB.`);
+    } catch (err) {
+        console.error('⚠️ Lỗi khi quét khôi phục hồ sơ MongoDB:', err.message);
+    }
+}
+
+if (MONGO_URI) {
+    mongoose.connect(MONGO_URI)
+        .then(async () => {
+            console.log('✅ Đã kết nối thành công tới MongoDB Atlas!');
+            await restoreLegacyProfilesFromMongo();
+        })
+        .catch(err => console.error('❌ Lỗi kết nối MongoDB:', err.message));
+} else {
+    console.log('⚠️ Chưa cấu hình MONGO_URI, dữ liệu sẽ lưu tạm trên RAM.');
+}
+
 async function getOrCreateUser(userId, nickname) {
     if (!userId) return null;
     if (MONGO_URI && mongoose.connection.readyState === 1) {
@@ -134,6 +234,7 @@ async function getOrCreateUser(userId, nickname) {
         }
         ensureUserPeriods(user);
         await user.save();
+        memoryUsers.set(userId, user.toObject());
         return user;
     } else {
         let user = memoryUsers.get(userId);
@@ -180,7 +281,6 @@ function computeBadge(score) {
     return '🌱 Tân Binh Chill';
 }
 
-// Cập nhật điểm tổng & từng bộ môn (cho phép cộng hoặc trừ điểm, chặn tối thiểu 0đ)
 async function updateUserPoints(userId, nickname, gameType, deltaPoints, isWin, countMatch = true) {
     if (!userId || userId.startsWith('BOT_')) return;
     const user = await getOrCreateUser(userId, nickname);
@@ -223,50 +323,11 @@ async function updateUserPoints(userId, nickname, gameType, deltaPoints, isWin, 
         user.markModified('weekly');
         user.markModified('monthly');
         await user.save();
+        memoryUsers.set(userId, user.toObject());
     }
 }
 
-// ================= DỮ LIỆU TỪ ĐIỂN & CÂU HỎI =================
-const WORD_DICTIONARY = new Set([
-    'học sinh', 'sinh viên', 'viên mãn', 'mãn nguyện', 'nguyện vọng', 'vọng cổ', 'cổ tích', 'tích cực',
-    'cực kỳ', 'kỳ diệu', 'diệu kỳ', 'kỳ lạ', 'lạ lùng', 'lùng sục', 'sục sôi', 'sôi động', 'động lực',
-    'lực lượng', 'lượng giác', 'giác quan', 'quan tâm', 'tâm sự', 'sự thật', 'thật thà', 'thà rằng',
-    'rằng buộc', 'buộc tội', 'tội nghiệp', 'nghiệp vụ', 'vụ mùa', 'mùa hè', 'hè phố', 'phố cổ',
-    'cổ điển', 'điển hình', 'hình ảnh', 'ảnh hưởng', 'hưởng thụ', 'thụ động', 'động vật', 'vật lý',
-    'lý tưởng', 'tưởng tượng', 'tượng đài', 'đài hoa', 'hoa hồng', 'hồng hào', 'hào hứng', 'hứng thú',
-    'thú vị', 'vị trí', 'trí tuệ', 'tuệ nhãn', 'nhãn hiệu', 'hiệu quả', 'quả cảm', 'cảm xúc', 'xúc động',
-    'động viên', 'viên ngọc', 'ngọc trai', 'trai trẻ', 'trẻ trung', 'trung thực', 'thực tế', 'tế bào',
-    'bào chữa', 'chữa lành', 'lành mạnh', 'mạnh mẽ', 'mẽo mại', 'mại dâm', 'dâm bụt', 'bụt chùa',
-    'chùa chiền', 'chiền chiện', 'chiện trò', 'trò chơi', 'chơi bời', 'bời rời', 'rời rạc', 'rạc rài',
-    'tình yêu', 'yêu thương', 'thương nhớ', 'nhớ nhung', 'nhung lụa', 'lụa là', 'là lượt', 'lượt phượt',
-    'bạn bè', 'bè phái', 'phái đẹp', 'đẹp đẽ', 'đẽo gọt', 'gọt giũa', 'giũa mài', 'mài giũa',
-    'trà sữa', 'sữa chua', 'chua ngọt', 'ngọt ngào', 'ngào ngạt', 'ngạt thở', 'thở dài', 'dài dòng',
-    'dòng sông', 'sông núi', 'núi rừng', 'rừng xanh', 'xanh biếc', 'biếc xanh', 'xanh xao', 'xao xuyến',
-    'xuyến chi', 'chi nhánh', 'nhánh cây', 'cây cối', 'cối xay', 'xay xát', 'xát muối', 'muối tiêu',
-    'tiêu chuẩn', 'chuẩn mực', 'mực thước', 'thước kẻ', 'kẻ thù', 'thù hằn', 'hằn học', 'học tập',
-    'tập trung', 'trung tâm', 'tâm hồn', 'hồn nhiên', 'nhiên liệu', 'liệu pháp', 'pháp luật', 'luật sư',
-    'sư tử', 'tử tế', 'tế nhị', 'nhị hoa', 'hoa quả', 'quả quyết', 'quyết tâm', 'tâm huyết',
-    'huyết áp', 'áp lực', 'lực sĩ', 'sĩ diện', 'diện tích', 'tích lũy', 'lũy tre', 'tre nứa',
-    'bánh mì', 'mì tôm', 'tôm hùm', 'hùm xám', 'xám xịt', 'xịt khói', 'khói lửa', 'lửa trại',
-    'trại hè', 'hè thu', 'thu hoạch', 'hoạch định', 'định hướng', 'hướng nội', 'nội tâm', 'tâm lý',
-    'lý do', 'do dự', 'dự án', 'án mạng', 'mạng lưới', 'lưới điện', 'điện thoại', 'thoại kịch',
-    'kịch tính', 'tính cách', 'cách mạng', 'mạng sống', 'sống động', 'động cơ', 'cơ hội', 'hội ngộ',
-    'ngộ nghĩnh', 'nghĩnh ngàng', 'ngàng ngạt', 'bầu trời', 'trời đất', 'đất nước', 'nước mắt',
-    'mắt biếc', 'biển cả', 'cả tin', 'tin tưởng', 'tưởng nhớ', 'nhớ đời', 'đời sống', 'sống còn',
-    'còn lại', 'lại gần', 'gần gũi', 'gũi gần', 'mặt trời', 'trời mây', 'mây mù', 'mù mịt',
-    'mặt trăng', 'trăng sao', 'sao băng', 'băng giá', 'giá trị', 'trị giá', 'giá cả', 'cả nhà',
-    'nhà cửa', 'cửa sổ', 'sổ sách', 'sách vở', 'vở kịch', 'kịch bản', 'bản lĩnh', 'lĩnh vực',
-    'vực thẳm', 'thẳm sâu', 'sâu sắc', 'sắc đẹp', 'đẹp trai', 'trai gái', 'gái trai', 'thanh xuân',
-    'xuân xanh', 'hạnh phúc', 'phúc đức', 'đức tính', 'tính toán', 'toán học', 'học hỏi', 'hỏi thăm',
-    'thăm hỏi', 'thời gian', 'gian nan', 'nan giải', 'giải pháp', 'pháp thuật', 'thuật toán',
-    'công nghệ', 'nghệ thuật', 'thuật ngữ', 'ngữ pháp', 'pháp lý', 'lý thuyết', 'thuyết trình',
-    'trình độ', 'độ lượng', 'lượng thứ', 'thứ tha', 'tha hương', 'hương vị', 'vị tha', 'tha thiết',
-    'thiết kế', 'kế hoạch', 'hoạch toán', 'nhiệt huyết', 'nhiệt tình', 'tình cảm', 'cảm ơn',
-    'ơn nghĩa', 'nghĩa vụ', 'vũ trụ', 'trụ cột', 'cột mốc', 'mốc meo', 'meo mốc', 'bình yên',
-    'yên bình', 'bình minh', 'minh bạch', 'bạch tuyết', 'tuyết trắng', 'trắng tinh', 'tinh thần',
-    'thần thoại', 'thoại bản', 'bản năng', 'năng lượng', 'lượng tử', 'tử vi', 'vi diệu', 'nhật thực'
-]);
-
+// ================= DỮ LIỆU HỎI NHANH & VUA TIẾNG VIỆT =================
 const STARTER_WORDS = ['thanh xuân', 'trà sữa', 'tình yêu', 'hạnh phúc', 'mặt trời', 'mặt trăng', 'vũ trụ', 'bình yên', 'nhiệt huyết', 'cảm xúc'];
 
 const ICEBREAKERS = [
@@ -302,7 +363,7 @@ function scramblePhrase(phrase) {
 }
 
 // ================= TRẠNG THÁI CHUNG HỆ THỐNG =================
-const onlineUsers = new Map(); // userId -> { socketId, nickname }
+const onlineUsers = new Map();
 const waitingQueue = [];
 const arenaQueues = { word_chain: [], caro: [], king_vn: [] };
 const activeGames = new Map();
@@ -315,12 +376,10 @@ let weeklyTopic = {
 };
 const communityMessages = [];
 
-// ================= BỘ MÔN MỚI: NHẬT THỰC (THÁI DƯƠNG ☀️ - NGUYỆT ẢNH 🌙) =================
+// ================= BỘ MÔN NHẬT THỰC (THÁI DƯƠNG ☀️ - NGUYỆT ẢNH 🌙) =================
 function rollSunMoonCoins() {
     const coins = Array.from({ length: 4 }, () => Math.random() < 0.5);
     const sunCount = coins.filter(Boolean).length;
-    // Đồng điệu (số Mặt Trời chẵn: 4☀️, 4🌙, 2☀️2🌙) -> 'sun' (Thái Dương)
-    // Lệch pha (3☀️1🌙, 1☀️3🌙) -> 'moon' (Nguyệt Ảnh)
     const outcome = (sunCount % 2 === 0) ? 'sun' : 'moon';
     return {
         coins: coins.map(isSun => (isSun ? '☀️' : '🌙')),
@@ -330,12 +389,11 @@ function rollSunMoonCoins() {
     };
 }
 
-// --- CHẾ ĐỘ 1: ĐÀI QUAN SÁT CỘNG ĐỒNG 24/7 ---
 const GLOBAL_ECLIPSE_ROOM = 'eclipse_community_247';
 const globalEclipse = {
-    phase: 'betting', // 'betting' (12s) | 'revealing' (4s)
+    phase: 'betting',
     deadline: Date.now() + 12000,
-    bets: new Map(), // socketId -> { userId, nickname, choice, amount }
+    bets: new Map(),
     history: ['☀️', '🌙', '☀️', '☀️', '🌙', '🌙', '☀️', '🌙']
 };
 
@@ -393,7 +451,6 @@ function startGlobalEclipseLoop() {
 }
 startGlobalEclipseLoop();
 
-// --- CHẾ ĐỘ 2: MỞ PHÒNG RIÊNG NHẬT THỰC ---
 const privateEclipseRooms = new Map();
 
 function generateRoomCode() {
