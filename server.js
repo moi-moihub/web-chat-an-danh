@@ -15,8 +15,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 // ================= KẾT NỐI MONGODB ATLAS (SONNAMCHILL) =================
 const MONGO_URI = process.env.MONGO_URI || '';
 if (MONGO_URI) {
-    mongoose.connect(MONGO_URI, { dbName: 'sonnamchill' })
-        .then(() => console.log('✅ Đã kết nối MongoDB Atlas (sonnamchill)'))
+    mongoose.connect(MONGO_URI)
+        .then(() => console.log('✅ Đã kết nối thành công tới MongoDB Atlas!'))
         .catch(err => console.error('❌ Lỗi kết nối MongoDB:', err.message));
 } else {
     console.log('⚠️ Chưa cấu hình MONGO_URI, dữ liệu sẽ lưu tạm trên RAM.');
